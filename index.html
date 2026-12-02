@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preload" href="assets/tex/telha.webp" as="image">
 <link rel="preload" href="assets/tex/madeira.webp" as="image">
-<link rel="stylesheet" href="styles.css?v=85">
-<script src="intro.js?v=85"></script>
+<link rel="stylesheet" href="styles.css?v=86">
+<script src="intro.js?v=86"></script>
 </head>
 <body>
 <!-- Abertura: o sol do Guaratiba nasce enquanto a varanda carrega por trás -->
@@ -136,40 +136,28 @@
     <!-- baias geradas por app.js -->
     <div id="bays" class="bays"></div>
 
-    <section class="bay bay-praca" id="praca" aria-labelledby="pracaTitulo">
-      <div class="pilar" aria-hidden="true"><span class="mao e"></span><i></i></div>
-
-      <!-- Fim da varanda: um poste de placas de praia; cada seta aponta pra um lugar de verdade -->
-      <nav class="poste-placas" id="postePlacas" aria-labelledby="pracaTitulo">
-        <span class="pp-tronco" aria-hidden="true"></span>
-        <span class="pp-topo" id="ppTopo" aria-hidden="true"></span>
-        <span class="pp-lampiao" aria-hidden="true"><i></i></span>
-        <ul class="pp-lista">
-          <li class="pp dir c-amarelo grande" style="--r:-2.2deg;--d:0">
-            <div class="pp-tabua"><h2 id="pracaTitulo"><span>Música ao vivo</span><small id="ppHora">toda sexta</small></h2></div>
-          </li>
-          <li class="pp esq c-laranja" style="--r:2.4deg;--d:1">
-            <div class="pp-tabua pp-conta" id="ppConta" aria-live="polite"></div>
-          </li>
-          <li class="pp dir c-agua pequena" style="--r:-1.4deg;--d:2">
-            <div class="pp-tabua"><span id="ppTemporada">Temporada de verão</span><small>programação em breve</small></div>
-          </li>
-          <li class="pp esq c-creme" style="--r:1.6deg;--d:3">
-            <a class="pp-tabua" id="lnkMaps" href="#" target="_blank" rel="noopener noreferrer"><span>Como chegar</span><small>Av. Itália · Praia de Guaratiba</small></a>
-          </li>
-          <li class="pp dir c-verde" style="--r:-2deg;--d:4">
-            <a class="pp-tabua" id="lnkWa" href="#" target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><small>fale com o shopping</small></a>
-          </li>
-          <li class="pp esq c-coral" style="--r:1.2deg;--d:5">
-            <a class="pp-tabua" id="lnkIg" href="#" target="_blank" rel="noopener noreferrer"><span>Instagram</span><small>@shoppingguaratiba._</small></a>
-          </li>
-          <li class="pp esq c-azul" style="--r:-1.6deg;--d:6">
-            <button class="pp-tabua" id="btnVoltarInicio" type="button"><span>Voltar ao começo</span><small>da varanda</small></button>
-          </li>
-        </ul>
-        <span class="pp-areia" aria-hidden="true"></span>
-      </nav>
-
+    <section class="bay bay-praca bay-saida" id="praca" aria-labelledby="pracaTitulo">
+      <!-- o fim da varanda espelha a entrada: o mesmo oitão com o sol, as mesmas colunas e a mesma parede verde -->
+      <div class="frontao" aria-hidden="true">
+        <div class="frontao-telha"></div>
+        <svg class="frontao-borda" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="-2,101 50,1 102,101" fill="none" stroke="#3B2416" stroke-width="16" vector-effect="non-scaling-stroke" stroke-linejoin="miter"/><polyline points="-2,101 50,1 102,101" fill="none" stroke="rgba(255,220,180,.18)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="miter" transform="translate(0,-1.2)"/></svg>
+        <div class="frontao-sol" id="frontaoSol2"></div>
+      </div>
+      <div class="portico" aria-hidden="true">
+        <span class="coluna e"><i></i></span><span class="coluna d"><i></i></span>
+        <span class="arandela a1"></span><span class="arandela a2"></span><span class="arandela a3"></span>
+      </div>
+      <div class="entrada-texto saida-texto">
+        <h2 id="pracaTitulo" class="letreiro"><span class="l1">Música ao vivo</span> <span class="l2" id="saidaHora">toda sexta</span></h2>
+        <p class="entrada-sub"><strong>A praça do Guaratiba Shopping.</strong> <span class="resto">Praça de alimentação coberta e, em frente à varanda, os shows e as festas da temporada.</span></p>
+        <p class="agora"><span class="agora-num" id="saidaNum">--</span> <span class="agora-txt" id="saidaTxt">pra próxima música ao vivo</span></p>
+        <div class="saida-acoes">
+          <a class="btn-primary" id="lnkMaps" href="#" target="_blank" rel="noopener noreferrer">Como chegar <span aria-hidden="true">→</span></a>
+          <a class="btn-secondary" id="lnkWa" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp do shopping"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.4c.3-.6.9-.6 1.1 0l.6 1.5c.1.3 0 .6-.2.8l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.2-.2.5-.3.8-.2l1.5.6c.6.2.6.8 0 1.1-.9.6-2 .8-3 .3a8 8 0 0 1-3.8-3.8c-.5-1-.3-2.1.3-3z" fill="currentColor"/></svg><span>WhatsApp</span></a>
+          <a class="btn-secondary" id="lnkIg" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram do shopping"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg><span>Instagram</span></a>
+        </div>
+        <button class="btn-link saida-voltar" id="btnVoltarInicio" type="button"><span aria-hidden="true">←</span> Voltar ao começo da varanda</button>
+      </div>
       <p class="credito">Experiência digital por OFFSET studio · Texturas: Poly Haven (CC0) · Copa do coqueiro: foto de Anoopan, <a href="https://commons.wikimedia.org/wiki/File:Coconut_Tree.JPG" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY 3.0</p>
     </section>
   </div>
@@ -219,8 +207,8 @@
   </div>
 </noscript>
 
-<script src="data.js?v=85"></script>
-<script src="sky.js?v=85"></script>
-<script src="app.js?v=85"></script>
+<script src="data.js?v=86"></script>
+<script src="sky.js?v=86"></script>
+<script src="app.js?v=86"></script>
 </body>
 </html>
