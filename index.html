@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preload" href="assets/tex/telha.webp" as="image">
 <link rel="preload" href="assets/tex/madeira.webp" as="image">
-<link rel="stylesheet" href="styles.css?v=83">
-<script src="intro.js?v=83"></script>
+<link rel="stylesheet" href="styles.css?v=84">
+<script src="intro.js?v=84"></script>
 </head>
 <body>
 <!-- Abertura: o sol do Guaratiba nasce enquanto a varanda carrega por trás -->
@@ -138,29 +138,52 @@
 
     <section class="bay bay-praca" id="praca" aria-labelledby="pracaTitulo">
       <div class="pilar" aria-hidden="true"><span class="mao e"></span><i></i></div>
-      <div class="varal" aria-label="Fotos do Guaratiba Shopping">
-        <span class="corda-varal c1" aria-hidden="true"></span><span class="corda-varal c2" aria-hidden="true"></span>
-        <figure><img src="assets/fotos/fachada-dia.webp" alt="A varanda do Guaratiba Shopping de dia, com o telhado de telhas e o estacionamento" loading="lazy"><figcaption>A varanda de dia</figcaption></figure>
-        <figure><img src="assets/fotos/fachada-noite.webp" alt="A varanda iluminada à noite, com carros no estacionamento" loading="lazy"><figcaption>E de noite</figcaption></figure>
-        <figure><img src="assets/fotos/festa-criancas.webp?v=2" alt="Crianças dançando na festa do Dia das Crianças, sob a varanda" loading="lazy"><figcaption>Dia das Crianças</figcaption></figure>
-        <figure><img src="assets/fotos/acaraje-mesas.webp" alt="Pessoas nas mesas em frente ao Acarajé Costa Baiana" loading="lazy"><figcaption>Fim de tarde no acarajé</figcaption></figure>
-      </div>
-      <div class="praca-texto">
-        <h2 id="pracaTitulo">Música ao vivo<br><em>toda sexta</em></h2>
-        <p>O único espaço coberto de entretenimento da região: praça de alimentação completa e, em frente à varanda, os shows, as festas e os eventos da temporada.</p>
-        <p class="praca-end">Av. Itália · Praia de Guaratiba, Prado-BA</p>
-        <div class="praca-acoes">
-          <a class="btn-primary" id="lnkMaps" href="#" target="_blank" rel="noopener noreferrer">Como chegar</a>
-          <a class="btn-secondary" id="lnkWa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp do shopping</a>
-          <a class="btn-secondary" id="lnkIg" href="#" target="_blank" rel="noopener noreferrer">Instagram</a>
+
+      <!-- O Palco da Sexta: em frente à varanda, onde rolam os shows -->
+      <div class="palco-show" id="palcoShow">
+        <div class="ps-luzes" id="psLuzes" aria-hidden="true"></div>
+        <span class="ps-poste e" aria-hidden="true"></span><span class="ps-poste d" aria-hidden="true"></span>
+        <span class="ps-refletor e" aria-hidden="true"></span><span class="ps-refletor d" aria-hidden="true"></span>
+        <div class="ps-letreiro" aria-hidden="true"><span class="ps-l1">Música ao vivo</span><span class="ps-l2">toda sexta</span></div>
+        <div class="ps-telao" id="psTelao" role="group" aria-roledescription="carrossel" aria-label="Fotos do Guaratiba Shopping">
+          <div class="ps-tela">
+            <figure class="on"><img src="assets/fotos/fachada-dia.webp" alt="A varanda do Guaratiba Shopping de dia, com o telhado de telhas e o estacionamento" loading="lazy" decoding="async"><figcaption>A varanda de dia</figcaption></figure>
+            <figure><img src="assets/fotos/fachada-noite.webp" alt="A varanda iluminada à noite, com carros no estacionamento" loading="lazy" decoding="async"><figcaption>A varanda à noite</figcaption></figure>
+            <figure><img src="assets/fotos/festa-criancas.webp?v=2" alt="Crianças dançando na festa do Dia das Crianças, sob a varanda" loading="lazy" decoding="async"><figcaption>Dia das Crianças</figcaption></figure>
+            <figure><img src="assets/fotos/acaraje-mesas.webp" alt="Pessoas nas mesas em frente ao Acarajé Costa Baiana" loading="lazy" decoding="async"><figcaption>Fim de tarde no acarajé</figcaption></figure>
+            <span class="ps-pixels" aria-hidden="true"></span>
+          </div>
+          <div class="ps-pontos" id="psPontos"></div>
         </div>
-        <div class="praca-rodape">
-          <button class="btn-link" id="btnVoltarInicio" type="button"><span aria-hidden="true">←</span> Voltar ao começo da varanda</button>
+        <button class="ps-caixa e" type="button" aria-label="Ligar o som ambiente"><i></i><i></i></button>
+        <button class="ps-caixa d" type="button" aria-label="Ligar o som ambiente"><i></i><i></i></button>
+        <span class="ps-microfone" aria-hidden="true"><i></i></span>
+        <div class="ps-tablado" id="psTablado" aria-hidden="true"><span class="ps-degrau"></span></div>
+      </div>
+
+      <!-- A lousa da agenda, num cavalete ao lado do palco -->
+      <div class="lousa-cavalete">
+        <span class="cav-perna e" aria-hidden="true"></span><span class="cav-perna d" aria-hidden="true"></span><span class="cav-perna t" aria-hidden="true"></span>
+        <div class="lousa">
+          <p class="lousa-kicker">A praça do shopping</p>
+          <h2 id="pracaTitulo">Música ao vivo <em>toda sexta</em></h2>
+          <div class="lousa-conta" id="contaSexta" aria-live="polite"></div>
+          <ul class="lousa-agenda" id="agendaLista"></ul>
+          <p class="lousa-texto">O único espaço coberto de entretenimento da região: praça de alimentação completa e, em frente à varanda, os shows e as festas da temporada.</p>
+          <p class="lousa-end">Av. Itália · Praia de Guaratiba, Prado-BA</p>
+          <div class="lousa-acoes">
+            <a class="btn-primary" id="lnkMaps" href="#" target="_blank" rel="noopener noreferrer">Como chegar</a>
+            <a class="btn-secondary" id="lnkWa" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a class="btn-secondary" id="lnkIg" href="#" target="_blank" rel="noopener noreferrer">Instagram</a>
+          </div>
         </div>
       </div>
-      <div class="praca-postes" aria-hidden="true"></div>
+
       <div class="canteiro-praca" aria-hidden="true"><div class="grama-canteiro" data-grama="4"></div></div>
-      <p class="credito">Experiência digital por OFFSET studio · Texturas: Poly Haven (CC0) · Copa do coqueiro: foto de Anoopan, <a href="https://commons.wikimedia.org/wiki/File:Coconut_Tree.JPG" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY 3.0</p>
+      <div class="praca-fim">
+        <button class="btn-link" id="btnVoltarInicio" type="button"><span aria-hidden="true">←</span> Voltar ao começo da varanda</button>
+        <p class="credito">Experiência digital por OFFSET studio · Texturas: Poly Haven (CC0) · Copa do coqueiro: foto de Anoopan, <a href="https://commons.wikimedia.org/wiki/File:Coconut_Tree.JPG" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY 3.0</p>
+      </div>
     </section>
   </div>
 </main>
@@ -209,8 +232,8 @@
   </div>
 </noscript>
 
-<script src="data.js?v=83"></script>
-<script src="sky.js?v=83"></script>
-<script src="app.js?v=83"></script>
+<script src="data.js?v=84"></script>
+<script src="sky.js?v=84"></script>
+<script src="app.js?v=84"></script>
 </body>
 </html>
