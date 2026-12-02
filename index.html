@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preload" href="assets/tex/telha.webp" as="image">
 <link rel="preload" href="assets/tex/madeira.webp" as="image">
-<link rel="stylesheet" href="styles.css?v=93">
-<script src="intro.js?v=93"></script>
+<link rel="stylesheet" href="styles.css?v=94">
+<script src="intro.js?v=94"></script>
 </head>
 <body>
 <!-- Abertura: o sol do Guaratiba nasce enquanto a varanda carrega por trás -->
@@ -155,6 +155,9 @@
 <div class="viagem-hud" id="viagemHud" aria-hidden="true"><span class="vh-dia" id="vhDia">quarta</span><span class="vh-hora" id="vhHora">16h</span><span class="vh-dica">continue rolando · até sexta à noite</span></div>
 
 <!-- a câmera sobe: o Guaratiba Shopping inteiro visto de cima, numa sexta à noite -->
+<!-- mapa ilustrado do balneário: o caminho do shopping até a praia, com a luz da hora -->
+<div class="mapa-bal" id="mapaBal" aria-hidden="true"></div>
+
 <div class="aerea" id="aerea">
   <div class="ae-cartao" id="aeCartao">
     <p class="ae-kicker" id="aeKicker">Sexta · 20h</p>
@@ -165,7 +168,7 @@
       <a class="ae-ico" id="lnkWa" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp do shopping"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.4c.3-.6.9-.6 1.1 0l.6 1.5c.1.3 0 .6-.2.8l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.2-.2.5-.3.8-.2l1.5.6c.6.2.6.8 0 1.1-.9.6-2 .8-3 .3a8 8 0 0 1-3.8-3.8c-.5-1-.3-2.1.3-3z" fill="currentColor"/></svg></a>
       <a class="ae-ico" id="lnkIg" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram do shopping"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg></a>
     </div>
-    <p class="ae-dica">Toque numa loja do mapa pra voltar até ela · <button class="btn-link" id="btnVoltarInicio" type="button">voltar ao começo</button></p>
+    <p class="ae-dica">Toque no shopping do mapa pra voltar pra varanda · <button class="btn-link" id="btnVoltarInicio" type="button">voltar ao começo</button></p>
   </div>
 </div>
 
@@ -212,8 +215,8 @@
   </div>
 </noscript>
 
-<script src="data.js?v=93"></script>
-<script src="sky.js?v=93"></script>
-<script src="app.js?v=93"></script>
+<script src="data.js?v=94"></script>
+<script src="sky.js?v=94"></script>
+<script src="app.js?v=94"></script>
 </body>
 </html>
