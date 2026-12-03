@@ -59,7 +59,7 @@
       <rect x="-12" y="80" width="24" height="2.4" rx="1" fill="#7a4b2a"/><rect x="-1" y="82" width="2" height="17" fill="#4a2d19"/><rect x="-6" y="98.6" width="12" height="1.4" fill="#4a2d19"/>
       <path d="M-4 80 v-3 h3 v3" fill="#f4f1ea"/><circle cx="5" cy="78.4" r="1.6" fill="#e8478f"/></g>`;return`<a class="bay loja-baia casa-sorriso" id="b-${t.slug}" href="#/${t.slug}" data-slug="${t.slug}"
       style="--placa:${Et[t.logo]};--interior:${t.cor};--tinta-loja:${t.tinta}">
-      <div class="cs-telha" aria-hidden="true"></div><div class="cs-face" aria-hidden="true"></div>
+      <div class="parede"></div><div class="rodape"></div><div class="cs-telha" aria-hidden="true"></div><div class="cs-face" aria-hidden="true"></div>
       <svg class="cs-empena" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="csTelha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5542e"/><stop offset=".6" stop-color="#9a4424"/><stop offset="1" stop-color="#6e2c14"/></linearGradient>
         <linearGradient id="csMad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f3320"/><stop offset=".25" stop-color="#6a4528"/><stop offset="1" stop-color="#73502f"/></linearGradient>
