@@ -16,7 +16,7 @@ window.SHOPPING = {
 /* Agenda da lousa da praça. Para atualizar: troque as linhas abaixo (quando · o quê · detalhe). */
 window.AGENDA = [
   { quando: "Toda sexta", oque: "Música ao vivo", obs: "a partir das 20h" },
-  { quando: "Dezembro", oque: "Natal e Réveillon", obs: "programação em breve" },
+  { quando: "Natal e Réveillon", oque: "programação em breve, fique de olho" },
   { quando: "Fevereiro", oque: "Carnaval", obs: "programação em breve" },
 ];
 
