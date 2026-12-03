@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "fbx2gltf": "^0.9.7-p1",
+    "three": "^0.170.0"
+  }
+}

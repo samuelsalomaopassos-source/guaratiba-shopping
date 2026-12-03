@@ -1,0 +1,1559 @@
+{
+ "url": "http://localhost:8765/index.html?h=11",
+ "at": "2026-11-17T17:06:18.462Z",
+ "allow": [
+  "palette-claude"
+ ],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 1,
+   "filled": [
+    0.3
+   ],
+   "motion": {
+    "elements": 10,
+    "css": 1,
+    "transitions": 9,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 900,
+     "screens": 1,
+     "words": 449,
+     "img": 26,
+     "video": 0,
+     "canvas": 0,
+     "svg": 28,
+     "sections": 6,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 2,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "pane.webp",
+      "sorriso.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 1,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Guaratiba Shopping",
+     "words": 2,
+     "chars": 18,
+     "lines": 1,
+     "size": 92.2,
+     "vw": 6.4,
+     "font": "Jost",
+     "weight": 700,
+     "tracking": -0.035,
+     "leading": 0.92,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.52,
+     "top": 430,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Guaratiba Shopping",
+     "words": 2,
+     "lines": 1,
+     "size": 92.2,
+     "font": "Jost"
+    },
+    "headings": [
+     {
+      "text": "Música ao vivo toda sexta",
+      "words": 5,
+      "chars": 25,
+      "lines": 2,
+      "size": 39.6,
+      "vw": 2.8,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.29,
+      "top": 318,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Guaratiba Shopping",
+      "words": 2,
+      "chars": 18,
+      "lines": 1,
+      "size": 92.2,
+      "vw": 6.4,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.035,
+      "leading": 0.92,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.52,
+      "top": 430,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "Café & mercado",
+      "words": 3,
+      "chars": 14,
+      "lines": 2,
+      "size": 37.8,
+      "vw": 2.6,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.13,
+      "top": 468,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Moda & presentes",
+      "words": 3,
+      "chars": 16,
+      "lines": 2,
+      "size": 37.8,
+      "vw": 2.6,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.13,
+      "top": 468,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Casa & serviços",
+      "words": 3,
+      "chars": 15,
+      "lines": 2,
+      "size": 37.8,
+      "vw": 2.6,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.13,
+      "top": 468,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Comer & brindar",
+      "words": 3,
+      "chars": 15,
+      "lines": 2,
+      "size": 37.8,
+      "vw": 2.6,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.13,
+      "top": 468,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "GUARATIBA",
+      "words": 1,
+      "chars": 9,
+      "lines": 1,
+      "size": 32.4,
+      "vw": 2.3,
+      "font": "Jost",
+      "weight": 600,
+      "tracking": 0.12,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.03,
+      "top": 482,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "18",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 67.5,
+      "vw": 4.7,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.85,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.05,
+      "top": 537,
+      "tag": "span",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 8,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 1,
+     "centered": 0,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Jost",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      10,
+      13,
+      14,
+      15,
+      16,
+      17,
+      19,
+      21,
+      32,
+      38,
+      40,
+      68,
+      92
+     ],
+     "sizeCount": 13,
+     "notLoaded": [],
+     "body": {
+      "font": "Jost",
+      "size": 16,
+      "leading": 1.45,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 11.4
+     },
+     "measureChars": 53,
+     "max": {
+      "size": 92.2,
+      "vw": 6.4,
+      "font": "Jost",
+      "text": "Guaratiba Shopping"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 1,
+     "microLabelShare": 0.003,
+     "microSamples": [
+      "SHOPPING"
+     ],
+     "upperShare": 0.01,
+     "centerShare": 0.03,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#1e3a2f",
+     "bodyBgHsl": {
+      "h": 156,
+      "s": 0.32,
+      "l": 0.17
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#83c6e2",
+       "top": 0,
+       "hsl": {
+        "h": 198,
+        "s": 0.62,
+        "l": 0.7
+       }
+      },
+      {
+       "color": "#b5532c",
+       "top": 315,
+       "hsl": {
+        "h": 17,
+        "s": 0.61,
+        "l": 0.44
+       }
+      },
+      {
+       "color": "#d8cfbd",
+       "top": 756,
+       "hsl": {
+        "h": 40,
+        "s": 0.26,
+        "l": 0.79
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#1b1a17",
+       "share": 0.44
+      },
+      {
+       "color": "#fbf5e8",
+       "share": 0.26
+      },
+      {
+       "color": "#13261e",
+       "share": 0.07
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.05
+      },
+      {
+       "color": "#f3e6cc",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#f2c230",
+      "hsl": {
+       "h": 45,
+       "s": 0.88,
+       "l": 0.57
+      },
+      "fg": "#13261e"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 6,
+     "inHero": 6,
+     "radius": "pill",
+     "height": 50,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Pular para a lista de lojas",
+      "Lojas 26",
+      "Caminhar pela varanda →",
+      "Como chegar",
+      "WhatsApp do shopping"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 5,
+     "boxRadius": 6,
+     "squareMedia": 27,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "bg-image",
+      "ratio": 0.16
+     },
+     {
+      "type": "svg",
+      "ratio": 0.1
+     }
+    ],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "jost"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 900,
+    "margins": {
+     "left": null,
+     "right": null
+    },
+    "sections": [],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Guaratiba Shopping",
+      "size": 92,
+      "top": 430,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [],
+    "leftBlocks": 0,
+    "bodySize": 16,
+    "stage": true,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0.04,
+    "voidBox": {
+     "x": 0,
+     "y": 660,
+     "w": 900,
+     "h": 60
+    }
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 1,
+   "filled": [
+    0.23
+   ],
+   "motion": {
+    "elements": 9,
+    "css": 1,
+    "transitions": 8,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 1024,
+     "screens": 1,
+     "words": 449,
+     "img": 26,
+     "video": 0,
+     "canvas": 0,
+     "svg": 28,
+     "sections": 6,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 1,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "pane.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 1,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Guaratiba Shopping",
+     "words": 2,
+     "chars": 18,
+     "lines": 2,
+     "size": 84.5,
+     "vw": 11,
+     "font": "Jost",
+     "weight": 700,
+     "tracking": -0.035,
+     "leading": 0.92,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.74,
+     "top": 484,
+     "tag": "h1",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Guaratiba Shopping",
+     "words": 2,
+     "lines": 2,
+     "size": 84.5,
+     "font": "Jost"
+    },
+    "headings": [
+     {
+      "text": "Música ao vivo toda sexta",
+      "words": 5,
+      "chars": 25,
+      "lines": 2,
+      "size": 45.1,
+      "vw": 5.9,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.62,
+      "top": 411,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Guaratiba Shopping",
+      "words": 2,
+      "chars": 18,
+      "lines": 2,
+      "size": 84.5,
+      "vw": 11,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.035,
+      "leading": 0.92,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.74,
+      "top": 484,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "Café & mercado",
+      "words": 3,
+      "chars": 14,
+      "lines": 2,
+      "size": 43,
+      "vw": 5.6,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.25,
+      "top": 535,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Moda & presentes",
+      "words": 3,
+      "chars": 16,
+      "lines": 2,
+      "size": 43,
+      "vw": 5.6,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.25,
+      "top": 535,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Casa & serviços",
+      "words": 3,
+      "chars": 15,
+      "lines": 2,
+      "size": 43,
+      "vw": 5.6,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.25,
+      "top": 535,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Comer & brindar",
+      "words": 3,
+      "chars": 15,
+      "lines": 2,
+      "size": 43,
+      "vw": 5.6,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.25,
+      "top": 535,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "GUARATIBA",
+      "words": 1,
+      "chars": 9,
+      "lines": 1,
+      "size": 36,
+      "vw": 4.7,
+      "font": "Jost",
+      "weight": 600,
+      "tracking": 0.12,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.07,
+      "top": 545,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "18",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 76.8,
+      "vw": 10,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.85,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.11,
+      "top": 725,
+      "tag": "span",
+      "kind": "statement"
+     }
+    ],
+    "headingSummary": {
+     "count": 8,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 1,
+     "centered": 0,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Jost",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      10,
+      13,
+      14,
+      15,
+      16,
+      17,
+      21,
+      36,
+      43,
+      45,
+      77,
+      85
+     ],
+     "sizeCount": 12,
+     "notLoaded": [],
+     "body": {
+      "font": "Jost",
+      "size": 16,
+      "leading": 1.45,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 11.4
+     },
+     "measureChars": 53,
+     "max": {
+      "size": 84.5,
+      "vw": 11,
+      "font": "Jost",
+      "text": "Guaratiba Shopping"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 1,
+     "microLabelShare": 0.003,
+     "microSamples": [
+      "SHOPPING"
+     ],
+     "upperShare": 0.01,
+     "centerShare": 0.03,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#1e3a2f",
+     "bodyBgHsl": {
+      "h": 156,
+      "s": 0.32,
+      "l": 0.17
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#83c6e2",
+       "top": 0,
+       "hsl": {
+        "h": 198,
+        "s": 0.62,
+        "l": 0.7
+       }
+      },
+      {
+       "color": "#b5532c",
+       "top": 369,
+       "hsl": {
+        "h": 17,
+        "s": 0.61,
+        "l": 0.44
+       }
+      },
+      {
+       "color": "#d8cfbd",
+       "top": 860,
+       "hsl": {
+        "h": 40,
+        "s": 0.26,
+        "l": 0.79
+       }
+      },
+      {
+       "color": "#1e3a2f",
+       "top": 358,
+       "hsl": {
+        "h": 156,
+        "s": 0.32,
+        "l": 0.17
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#1b1a17",
+       "share": 0.44
+      },
+      {
+       "color": "#fbf5e8",
+       "share": 0.26
+      },
+      {
+       "color": "#13261e",
+       "share": 0.07
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.05
+      },
+      {
+       "color": "#f3e6cc",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#f2c230",
+      "hsl": {
+       "h": 45,
+       "s": 0.88,
+       "l": 0.57
+      },
+      "fg": "#13261e"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 6,
+     "inHero": 6,
+     "radius": "pill",
+     "height": 46,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Pular para a lista de lojas",
+      "Lojas 26",
+      "Caminhar pela varanda →",
+      "Como chegar",
+      "WhatsApp do shopping"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 5,
+     "boxRadius": 6,
+     "squareMedia": 27,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "bg-image",
+      "ratio": 0.16
+     }
+    ],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "jost"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 1024,
+    "margins": {
+     "left": null,
+     "right": null
+    },
+    "sections": [],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Guaratiba Shopping",
+      "size": 84,
+      "top": 484,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [],
+    "leftBlocks": 0,
+    "bodySize": 16,
+    "stage": true,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 1,
+   "filled": [
+    0.42
+   ],
+   "motion": {
+    "elements": 9,
+    "css": 1,
+    "transitions": 8,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 844,
+     "screens": 1,
+     "words": 449,
+     "img": 26,
+     "video": 0,
+     "canvas": 0,
+     "svg": 28,
+     "sections": 6,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 2,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [
+      "pane.webp",
+      "sorriso.webp"
+     ],
+     "blendText": 0,
+     "sideScrollers": 1,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "18",
+     "words": 1,
+     "chars": 2,
+     "lines": 1,
+     "size": 63.3,
+     "vw": 16.2,
+     "font": "Jost",
+     "weight": 700,
+     "tracking": -0.04,
+     "leading": 0.85,
+     "upper": false,
+     "italic": false,
+     "mono": false,
+     "align": "left",
+     "position": "left",
+     "widthRatio": 0.17,
+     "top": 554,
+     "tag": "span",
+     "kind": "heading"
+    },
+    "h1": {
+     "text": "Guaratiba Shopping",
+     "words": 2,
+     "lines": 2,
+     "size": 42.9,
+     "font": "Jost"
+    },
+    "headings": [
+     {
+      "text": "Música ao vivo toda sexta",
+      "words": 5,
+      "chars": 25,
+      "lines": 2,
+      "size": 37.1,
+      "vw": 9.5,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.03,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.79,
+      "top": 273,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Guaratiba Shopping",
+      "words": 2,
+      "chars": 18,
+      "lines": 2,
+      "size": 42.9,
+      "vw": 11,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.035,
+      "leading": 0.92,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.61,
+      "top": 375,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "Café & mercado",
+      "words": 3,
+      "chars": 14,
+      "lines": 2,
+      "size": 35.4,
+      "vw": 9.1,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.44,
+      "top": 420,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Moda & presentes",
+      "words": 3,
+      "chars": 16,
+      "lines": 2,
+      "size": 35.4,
+      "vw": 9.1,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.44,
+      "top": 420,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Casa & serviços",
+      "words": 3,
+      "chars": 15,
+      "lines": 2,
+      "size": 35.4,
+      "vw": 9.1,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.44,
+      "top": 420,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Comer & brindar",
+      "words": 3,
+      "chars": 15,
+      "lines": 2,
+      "size": 35.4,
+      "vw": 9.1,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.44,
+      "top": 420,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "GUARATIBA",
+      "words": 1,
+      "chars": 9,
+      "lines": 1,
+      "size": 30.4,
+      "vw": 7.8,
+      "font": "Jost",
+      "weight": 600,
+      "tracking": 0.12,
+      "leading": 1.2,
+      "upper": true,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.11,
+      "top": 435,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "18",
+      "words": 1,
+      "chars": 2,
+      "lines": 1,
+      "size": 63.3,
+      "vw": 16.2,
+      "font": "Jost",
+      "weight": 700,
+      "tracking": -0.04,
+      "leading": 0.85,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.17,
+      "top": 554,
+      "tag": "span",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 8,
+     "maxLines": 2,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 0,
+     "medianWords": 3,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Jost",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      10,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      30,
+      35,
+      37,
+      43,
+      63
+     ],
+     "sizeCount": 13,
+     "notLoaded": [],
+     "body": {
+      "font": "Jost",
+      "size": 16,
+      "leading": 1.45,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 11.4
+     },
+     "measureChars": 39,
+     "max": {
+      "size": 63.3,
+      "vw": 16.2,
+      "font": "Jost",
+      "text": "18"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 1,
+     "microLabelShare": 0.003,
+     "microSamples": [
+      "SHOPPING"
+     ],
+     "upperShare": 0.01,
+     "centerShare": 0.03,
+     "smallText": 0
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#1e3a2f",
+     "bodyBgHsl": {
+      "h": 156,
+      "s": 0.32,
+      "l": 0.17
+     },
+     "dark": true,
+     "sectionBgs": [
+      {
+       "color": "#83c6e2",
+       "top": 0,
+       "hsl": {
+        "h": 198,
+        "s": 0.62,
+        "l": 0.7
+       }
+      },
+      {
+       "color": "#b5532c",
+       "top": 279,
+       "hsl": {
+        "h": 17,
+        "s": 0.61,
+        "l": 0.44
+       }
+      },
+      {
+       "color": "#45291a",
+       "top": 338,
+       "hsl": {
+        "h": 21,
+        "s": 0.45,
+        "l": 0.19
+       }
+      },
+      {
+       "color": "#d8cfbd",
+       "top": 701,
+       "hsl": {
+        "h": 40,
+        "s": 0.26,
+        "l": 0.79
+       }
+      },
+      {
+       "color": "#f4eee2",
+       "top": 349,
+       "hsl": {
+        "h": 40,
+        "s": 0.45,
+        "l": 0.92
+       }
+      },
+      {
+       "color": "#1e3a2f",
+       "top": 270,
+       "hsl": {
+        "h": 156,
+        "s": 0.32,
+        "l": 0.17
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#1b1a17",
+       "share": 0.44
+      },
+      {
+       "color": "#fbf5e8",
+       "share": 0.26
+      },
+      {
+       "color": "#13261e",
+       "share": 0.07
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.05
+      },
+      {
+       "color": "#f3e6cc",
+       "share": 0.02
+      }
+     ],
+     "button": {
+      "bg": "#f2c230",
+      "hsl": {
+       "h": 45,
+       "s": 0.88,
+       "l": 0.57
+      },
+      "fg": "#13261e"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 6,
+     "inHero": 6,
+     "radius": "pill",
+     "height": 46,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Pular para a lista de lojas",
+      "Lojas 26",
+      "Caminhar pela varanda →",
+      "Como chegar",
+      "WhatsApp do shopping"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 0,
+     "scrims": 0,
+     "gradientSamples": [],
+     "gradientText": 0,
+     "hairlines": 0,
+     "hairlineSamples": [],
+     "outlinedBoxes": 0,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 5,
+     "boxRadius": 6,
+     "squareMedia": 27,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "bg-image",
+      "ratio": 0.17
+     }
+    ],
+    "nav": {
+     "links": 1,
+     "fixed": true,
+     "height": 56,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "jost"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 844,
+    "margins": {
+     "left": null,
+     "right": null
+    },
+    "sections": [],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Guaratiba Shopping",
+      "size": 43,
+      "top": 375,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [],
+    "leftBlocks": 0,
+    "bodySize": 16,
+    "stage": true,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": null,
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "micro-label",
+   "width": 1440,
+   "message": "1 tiny uppercase letter-spaced label(s): \"SHOPPING\"",
+   "fix": "Prefer sentence case at body size.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "size-count",
+   "width": 1440,
+   "message": "13 different font sizes (10, 13, 14, 15, 16, 17, 19, 21, 32, 38, 40, 68, 92).",
+   "fix": "A page needs about five: display, heading, lead, body, small.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "FAIL",
+   "id": "few-pictures",
+   "width": 1440,
+   "message": "Only 2 picture(s) on the page (2 photographs, footage or raster images, 0 interface fragments). Drawings in SVG do not count.",
+   "fix": "Find real pictures of the subject's world with scripts/assets.mjs (photographs, archival images, maps, engravings, footage), download them to assets/ and give them room: a hero picture, one per section that has a subject, a full-width band. At least four, usually six to twelve."
+  },
+  {
+   "level": "WARN",
+   "id": "no-footage",
+   "width": 1440,
+   "message": "No video anywhere on the page.",
+   "fix": "Look for one honest clip with scripts/assets.mjs --video (the place, the material, the process) and use it as a muted loop with a poster frame. Defend its absence only if no clip fits the subject."
+  },
+  {
+   "level": "WARN",
+   "id": "side-scroll",
+   "width": 1440,
+   "message": "1 row(s) scroll sideways with content past their edge.",
+   "fix": "Jurors and most visitors read a row cut at the edge as clipped, not as scrollable. Wrap it onto more lines, or end it inside the grid.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "name-only-title",
+   "width": 1440,
+   "message": "The h1 is a bare name (\"Guaratiba Shopping\") and nothing else on the first screen says what this is.",
+   "fix": "Keep the name if it leads, and give the line under it (18px or more) the plain words: what it is, for whom, where or when. In the study of 97 Sites of the Day, first screens that named nothing lost usability and content points.",
+   "alsoAt": [
+    768,
+    390
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "pinned-over-picture",
+   "width": 1440,
+   "message": "Pinned large text slides across pictures while the page scrolls: \"GUARATIBA\" (screen 1, 100% over a picture)",
+   "fix": "Jurors read a pinned title crossing drawings or photographs as a collision. Keep the pictures in the column the title does not occupy, or unpin it."
+  },
+  {
+   "level": "WARN",
+   "id": "still-page",
+   "width": 1440,
+   "message": "Little motion: 10 element(s) moved while the page loaded and scrolled.",
+   "fix": "Give every section an entrance for its parts (not one fade of the whole block) and add one moving picture: a looping clip or a slow move on a photograph."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "/home/claude/shop/site/.taste-skill/inspect/desktop-fold.jpg",
+   "pages": [
+    "/home/claude/shop/site/.taste-skill/inspect/desktop-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "/home/claude/shop/site/.taste-skill/inspect/tablet-fold.jpg",
+   "pages": [
+    "/home/claude/shop/site/.taste-skill/inspect/tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "/home/claude/shop/site/.taste-skill/inspect/mobile-fold.jpg",
+   "pages": [
+    "/home/claude/shop/site/.taste-skill/inspect/mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

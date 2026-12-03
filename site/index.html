@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: https://api.open-meteo.com https://marine-api.open-meteo.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guaratiba Shopping · Tudo em apenas um lugar · Praia de Guaratiba, Prado-BA</title>
+<meta name="description" content="Caminhe pela varanda do Guaratiba Shopping, na Praia de Guaratiba, em Prado (BA): 29 lojas, do café da manhã ao último brinde, com horário de cada uma em tempo real.">
+<meta name="theme-color" content="#1E3A2F">
+<meta property="og:title" content="Guaratiba Shopping · A Varanda do Sol">
+<meta property="og:description" content="29 lojas numa varanda só, na Praia de Guaratiba, Prado-BA. Veja o que está aberto agora.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://samuelsalomaopassos-source.github.io/guaratiba-shopping/assets/og.png">
+<link rel="icon" href="assets/marca/icone-32.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/marca/icone-180.png">
+<link rel="preload" href="assets/marca/sol.webp" as="image">
+<link rel="preload" href="assets/marca/palavra-creme.webp" as="image">
+<link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="preload" href="assets/tex/telha.webp" as="image">
+<link rel="preload" href="assets/tex/madeira.webp" as="image">
+<link rel="stylesheet" href="styles.css?v=99">
+<script src="intro.js?v=99"></script>
+</head>
+<body>
+<!-- Abertura: o sol do Guaratiba nasce enquanto a varanda carrega por trás -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-metade cima">
+    <div class="intro-ceu">
+      <div class="intro-sol"><img class="intro-raios-img" src="assets/marca/sol.webp" alt=""></div>
+    </div>
+  </div>
+  <div class="intro-metade baixo">
+    <p class="intro-marca"><span class="intro-palavra"><img src="assets/marca/palavra-creme.webp" alt=""></span></p>
+    <p class="intro-status"><span id="introTxt">Abrindo a varanda</span> <b id="introPct">0%</b></p>
+  </div>
+  <div class="intro-horizonte"><span class="intro-carga" id="introCarga"></span></div>
+</div>
+<a class="skip" href="#diretorio-lista">Pular para a lista de lojas</a>
+
+<!-- Céu (fixo): cor do horário, sol do logo, lua, estrelas, coqueiros -->
+<div class="sky" id="sky" aria-hidden="true">
+  <canvas id="ceu"></canvas>
+  <div class="passaros" id="passaros"></div>
+  <div class="palms" id="palms"></div>
+</div>
+
+<!-- Barra superior -->
+<header class="bar" id="bar">
+  <a class="brand" href="#inicio" aria-label="Guaratiba Shopping, início">
+    <img class="brand-logo" src="assets/marca/horizontal-creme.webp" alt="Guaratiba Shopping" width="870" height="268">
+  </a>
+  <div class="bar-actions">
+    <button class="btn-ghost" id="btnSom" type="button" aria-pressed="false" aria-label="Ligar o som ambiente">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path id="somIco" d="M4 9h4l5-4v14l-5-4H4z M16 9l5 6 M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="btn-lojas" id="btnLojas" type="button" aria-haspopup="dialog" aria-controls="diretorio"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Busca</button>
+  </div>
+</header>
+
+<!-- Relógio: o sol marca a hora -->
+<div class="clock" id="clock">
+  <label class="clock-label" for="hora"><span id="horaTxt">--h--</span> <span id="horaQuando">agora</span></label>
+  <input id="hora" type="range" min="6" max="24" step="0.25" value="12" aria-describedby="abertasTxt">
+  <button class="clock-now" id="btnAgora" type="button" hidden>Agora</button>
+  <button class="tempo-chip" id="btnTempo" type="button" aria-haspopup="dialog" aria-controls="tempo" hidden>
+    <span class="tempo-ico" id="tempoIco"></span><span id="tempoTemp">--°</span><span class="sr" id="tempoSr">Previsão do tempo</span>
+  </button>
+</div>
+
+<div class="chuva" id="chuva" aria-hidden="true"></div>
+
+<!-- Previsão do tempo -->
+<div class="tempo" id="tempo" role="dialog" aria-modal="false" aria-labelledby="tempoTitulo" hidden>
+  <div class="tempo-topo">
+    <h2 id="tempoTitulo">Tempo na Praia de Guaratiba</h2>
+    <button class="btn-ghost" id="tempoFechar" type="button" aria-label="Fechar a previsão do tempo">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="tempo-agora" id="tempoAgora"></div>
+  <div class="tempo-dica" id="tempoDica"></div>
+  <div id="tempoPraia"></div>
+  <h3>Próximas horas</h3>
+  <div class="tempo-horas" id="tempoHoras"></div>
+  <h3>Próximos dias</h3>
+  <div class="tempo-dias" id="tempoDias"></div>
+  <p class="tempo-fonte">Previsão e maré: Open-Meteo (estimativa)</p>
+</div>
+
+<!-- Sol e lua (acima da varanda para poderem ser arrastados) -->
+<div class="sun" id="sun" aria-hidden="true"></div>
+
+<!-- palco: piso, capim e varanda numa só camada; a câmera das lojas move só ela (nunca o rolador direto) -->
+<div class="palco" id="palco">
+<!-- piso e capim da frente: fora da varanda para ficarem presos à tela enquanto ela rola -->
+<div class="chao" aria-hidden="true"><div class="chao-plano"></div><div class="chao-escuro"></div></div>
+<div class="grama-frente" id="gramaFrente" aria-hidden="true"></div>
+
+<!-- A varanda -->
+<main class="walk" id="walk" tabindex="-1">
+  <div class="track" id="track">
+    <div class="roof" aria-hidden="true"></div>
+    <div class="fascia" aria-hidden="true"></div>
+    <div class="beiral" aria-hidden="true"></div>
+    <div class="fio" aria-hidden="true"></div>
+    <div class="fio-reflexo" aria-hidden="true"></div>
+    <div class="grade" aria-hidden="true"></div>
+
+    <section class="bay bay-entrada" id="inicio" aria-labelledby="titulo">
+      <div class="frontao" aria-hidden="true">
+        <div class="frontao-telha"></div>
+        <svg class="frontao-borda" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="-2,101 50,1 102,101" fill="none" stroke="#3B2416" stroke-width="16" vector-effect="non-scaling-stroke" stroke-linejoin="miter"/><polyline points="-2,101 50,1 102,101" fill="none" stroke="rgba(255,220,180,.18)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="miter" transform="translate(0,-1.2)"/></svg>
+        <div class="frontao-sol" id="frontaoSol"></div>
+      </div>
+      <div class="portico" aria-hidden="true">
+        <span class="coluna e"><i></i></span><span class="coluna d"><i></i></span>
+        <span class="arandela a1"></span><span class="arandela a2"></span><span class="arandela a3"></span>
+      </div>
+      <div class="entrada-texto">
+        <h1 id="titulo" class="letreiro letreiro-marca"><img src="assets/marca/palavra-creme.webp" alt="Guaratiba Shopping" width="831" height="254"></h1>
+        <p class="entrada-sub"><strong>O Guaratiba Shopping na sua mão.</strong> 29 lojas numa varanda só, a dois passos da Praia de Guaratiba, em Prado, Bahia.</p>
+        <p class="agora"><span class="agora-num" id="abertasN">--</span> <span class="agora-txt" id="abertasTxt">de 29 lojas abertas agora</span></p>
+        <button class="btn-primary btn-marca" id="btnCaminhar" type="button"><span class="bm-sol" aria-hidden="true"><img src="assets/marca/sol.webp" alt=""></span><span class="bm-txt">Caminhar pela varanda</span><span class="bm-seta" aria-hidden="true">→</span></button>
+      </div>
+      <div class="canteiro-totem" aria-hidden="true"><div class="grama-canteiro" data-grama="2"></div></div>
+      <div class="totem" aria-hidden="true">
+        <div class="totem-sun" id="totemSun"></div>
+        <div class="totem-palavra"><img src="assets/marca/palavra-creme.webp" alt=""></div>
+      </div>
+      <div class="palm-front" aria-hidden="true"></div>
+      <div class="palm-front esq" aria-hidden="true"></div>
+    </section>
+
+    <!-- baias geradas por app.js -->
+    <div id="bays" class="bays"></div>
+
+    <section class="bay bay-praca bay-saida" id="praca" aria-labelledby="pracaTitulo">
+      <!-- Depois da última loja a varanda acaba e a cena vira um cartão-postal (ver #postal). -->
+      
+      <div class="sr" id="saidaSr">
+        <h2 id="pracaTitulo">Fim da varanda: um postal do Guaratiba Shopping</h2>
+        <p>Continue deslizando para ver o postal com os avisos do shopping, como chegar e os contatos. Av. Itália, Praia de Guaratiba, Prado-BA.</p>
+      </div>
+      
+    </section>
+  </div>
+</main>
+</div>
+
+<!-- dica de gesto (celular): aparece depois da abertura e some no primeiro passo -->
+<div class="dica-deslize" id="dicaDeslize" aria-hidden="true">
+  <svg class="dd-mao" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1.2a5 5 0 0 1-3.9-1.9L4.6 15.6a1.5 1.5 0 0 1 2.3-1.9L9 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>Deslize pra caminhar</span>
+</div>
+
+<!-- fim da varanda: a cena vira um cartão-postal (frente: o shopping com o céu da hora; verso: avisos) -->
+<div class="postal" id="postal">
+  <div class="pc-fundo" aria-hidden="true"></div>
+  <div class="pc-palco">
+    <div class="pc-carta" id="pcCarta">
+      <div class="pc-face pc-frente" id="pcFrente">
+        <div class="pc-arte" id="pcArte"></div>
+        <div class="pc-titulo"><span>Lembrança do</span><img src="assets/marca/palavra-creme.webp" alt="Guaratiba Shopping"></div>
+        <p class="pc-legenda" id="pcLegenda">Praia de Guaratiba · Prado, Bahia</p>
+      </div>
+      <div class="pc-face pc-verso">
+        <div class="pc-msg">
+          <p class="pc-kicker">Avisos</p>
+          <ul class="pc-avisos" id="pcAvisos"></ul>
+          <div class="pc-acoes">
+            <a class="btn-primary btn-marca" id="lnkMaps" href="#" target="_blank" rel="noopener noreferrer"><span class="bm-sol" aria-hidden="true"><img src="assets/marca/sol.webp" alt=""></span><span class="bm-txt">Como chegar</span><span class="bm-seta" aria-hidden="true">→</span></a>
+            <a class="pc-ico" id="lnkWa" href="#" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp do shopping"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.4c.3-.6.9-.6 1.1 0l.6 1.5c.1.3 0 .6-.2.8l-.5.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.5c.2-.2.5-.3.8-.2l1.5.6c.6.2.6.8 0 1.1-.9.6-2 .8-3 .3a8 8 0 0 1-3.8-3.8c-.5-1-.3-2.1.3-3z" fill="currentColor"/></svg></a>
+            <a class="pc-ico" id="lnkIg" href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram do shopping"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg></a>
+          </div>
+        </div>
+        <div class="pc-end">
+          <div class="pc-selo" aria-hidden="true"><img src="assets/marca/sol.webp" alt=""><span>Guaratiba</span></div>
+          <div class="pc-carimbo" id="pcCarimbo" aria-hidden="true"></div>
+          <div class="pc-linhas">
+            <p><i>Para</i> você, que passou por aqui</p>
+            <p>Av. Itália, Praia de Guaratiba</p>
+            <p>Prado · Bahia</p>
+          </div>
+          <button class="pc-mandar" id="pcMandar" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Mandar este postal</button>
+        </div>
+      </div>
+    </div>
+    <p class="pc-dica"><button class="btn-link" id="pcVirar" type="button">virar o postal</button><span aria-hidden="true"> · </span><button class="btn-link" id="btnVoltarInicio" type="button">voltar ao começo</button></p>
+    <p class="credito pc-credito">Experiência digital por OFFSET studio · Texturas: Poly Haven (CC0) · Copa do coqueiro: foto de Anoopan, <a href="https://commons.wikimedia.org/wiki/File:Coconut_Tree.JPG" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>, CC BY 3.0</p>
+  </div>
+</div>
+
+<button class="nav-arrow prev" id="arrPrev" type="button" aria-label="Voltar pela varanda"><span aria-hidden="true">←</span></button>
+<button class="nav-arrow next" id="arrNext" type="button" aria-label="Seguir pela varanda"><span aria-hidden="true">→</span></button>
+
+<!-- Loja aberta (a porta abre) -->
+<div class="loja" id="loja" role="dialog" aria-modal="true" aria-labelledby="lojaNome" hidden>
+  <div class="loja-brilho" aria-hidden="true"></div>
+  <div class="loja-scroll" id="lojaScroll" tabindex="-1">
+    <div class="loja-topo">
+      <button class="btn-voltar" id="lojaFechar" type="button"><span aria-hidden="true">←</span> Varanda</button>
+      <div class="loja-setas">
+        <button type="button" id="lojaAnt" aria-label="Loja anterior"><span aria-hidden="true">←</span></button>
+        <button type="button" id="lojaProx" aria-label="Próxima loja"><span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <div class="loja-corpo" id="lojaCorpo"></div>
+  </div>
+</div>
+
+<!-- Diretório -->
+<div class="diretorio" id="diretorio" role="dialog" aria-modal="true" aria-labelledby="dirTitulo" hidden>
+  <div class="dir-painel">
+    <div class="dir-topo">
+      <h2 id="dirTitulo">Do que você precisa?</h2>
+      <button class="btn-ghost" id="dirFechar" type="button" aria-label="Fechar a busca">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <label class="dir-busca"><span class="sr">Diga do que precisa ou o nome da loja</span>
+      <input id="busca" type="search" placeholder="Protetor solar, presente, jantar…" enterkeyhint="search" autocomplete="off">
+    </label>
+    <div id="diretorio-lista" class="dir-lista" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div class="noscript">
+    <h2>Guaratiba Shopping</h2>
+    <p>Av. Itália, Praia de Guaratiba · Prado, Bahia. Ative o JavaScript para caminhar pela varanda. Instagram: @shoppingguaratiba._</p>
+  </div>
+</noscript>
+
+<script src="data.js?v=99"></script>
+<script src="sky.js?v=99"></script>
+<script src="app.js?v=99"></script>
+</body>
+</html>

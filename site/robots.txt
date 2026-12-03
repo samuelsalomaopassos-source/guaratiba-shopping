@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://guaratiba-shopping.netlify.app/sitemap.xml

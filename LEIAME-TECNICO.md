@@ -1,0 +1,287 @@
+# Guia técnico: Site do Guaratiba Shopping (OFFSET studio)
+
+> Este repositório é público. O handoff completo (com informações comerciais) fica no projeto privado do Claude.
+
+Atualizado em 3/dez/2026, 13h45, na conversa "Site de apresentação Shopping Guaratiba".
+Este documento tem tudo o que é preciso para continuar o projeto numa conversa nova, sem depender da conversa antiga.
+A conversa antiga continua no projeto para consulta, se algum detalhe faltar aqui.
+
+---
+
+## 0. Para o Claude que vai continuar (ler primeiro)
+
+1. **Leia este documento inteiro antes de mexer em qualquer coisa.** A seção 8 (decisões e recusas) é a mais importante.
+2. **Dê acesso de escrita ao repositório `samuelsalomaopassos-source/guaratiba-shopping`:**
+   - chame `add_repo` com `access: "push"`;
+   - clone as duas branches (seção 3).
+3. **Instale o esbuild e ajuste os caminhos do `build.sh`** (seção 4).
+4. **Converse com o Samuel em português do Brasil, direto e sem enrolação.** Ele avalia tudo pelo celular e pelo computador.
+5. **Antes de dizer que terminou:** tire prints no celular (390×844) e no computador (1440×820), confira e publique.
+6. **Detalhe que não está aqui:** busque na conversa antiga do projeto ("Site de apresentação Shopping Guaratiba"), usando palavras-chave como postal, Sorriso, telhado, grama, deslize, mapa, mar ou intro.
+
+---
+
+## 1. O projeto
+
+Site do Guaratiba Shopping (Praia de Guaratiba, Prado-BA), conceito "A Varanda do Sol", feito pela OFFSET studio. Informações comerciais ficam no handoff privado do projeto no Claude, não aqui.
+
+---
+
+## 2. Onde está tudo
+
+| O quê | Onde |
+|---|---|
+| Site no ar | https://samuelsalomaopassos-source.github.io/guaratiba-shopping/ (GitHub Pages) |
+| Site publicado (minificado) | branch `main` do repositório `samuelsalomaopassos-source/guaratiba-shopping`. Não editar direto. |
+| Código-fonte | branch `fonte` do mesmo repositório: `site/`, `build.sh`, `ferramentas/` e este HANDOFF |
+| Site do Sorriso Baiano (separado) | https://samuelsalomaopassos-source.github.io/sorriso-baiano/ (repositório `sorriso-baiano`) |
+| Handoff | conhecimento do projeto "Shopping Guaratiba" e a branch `fonte` |
+
+---
+
+## 3. Preparar a sessão nova
+
+```bash
+# depois do add_repo com access "push":
+git clone -b fonte https://github.com/samuelsalomaopassos-source/guaratiba-shopping shop      # fonte
+git clone https://github.com/samuelsalomaopassos-source/guaratiba-shopping guaratiba-shopping  # publicado (main)
+mkdir -p /tmp/esb && cd /tmp/esb && npm i esbuild
+```
+
+Estrutura da branch `fonte`:
+```
+build.sh                 copia site/ para o clone da main, minifica e gera o sw.js
+site/                    o site (é isto que se edita)
+ferramentas/prints/      scripts de print (Chrome headless)
+ferramentas/preguica/    fonte do mascote 3D (preguica.src.js, cena, praia.src.js antigo)
+HANDOFF.md               este documento
+```
+
+---
+
+## 4. Como publicar (sempre nesta ordem)
+
+1. Edite os arquivos em `shop/site/`.
+2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=99**.
+4. Rode `bash build.sh`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
+5. Faça o commit na `main`:
+   ```bash
+   cd guaratiba-shopping && git add -A && git -c user.name="Samuel Salomão" -c user.email="samuelsalomaopassos@gmail.com" commit -m "mensagem em português" && git -c push.negotiate=true push -q
+   ```
+   O commit termina com estas linhas:
+   ```
+   Co-Authored-By: Claude <noreply@anthropic.com>
+   Claude-Session: <link da sessão atual>
+   ```
+6. Faça commit e push da mesma mudança na branch `fonte`, para a fonte não ficar desatualizada.
+7. **Service worker:** depois de cada publicação, o Samuel precisa fechar a aba e abrir de novo para ver a mudança. Avisar sempre.
+8. **Push:** se der o aviso "push negotiation failed", pode ignorar, porque o push conclui assim mesmo.
+
+---
+
+## 5. Como o site funciona (site/)
+
+### Arquivos
+- `index.html`: a intro vem logo depois do `<body>`; depois o cabeçalho, a varanda (`#walk`, dentro de `#palco`), a dica de deslizar e o postal (`#postal`).
+- `data.js`: os dados editáveis.
+  - `SHOPPING`: endereço, WhatsApp (553189815364), Instagram, link do Maps, slogan e `musica: {dia:5, inicio:20, fim:24}` (horário ainda NÃO confirmado).
+  - `AGENDA`: os avisos da temporada, como quando, o quê e detalhe. Hoje tem música toda sexta, Natal e Réveillon, e Carnaval.
+  - `GRUPOS`: Café & mercado (manha), Moda & presentes (moda), Casa & serviços (servicos), Comer & brindar (noite).
+  - `LOJAS`: as 29 lojas, com slug, nome, grupo, número, logo, cor, tinta, categoria, frase, texto, o que tem, Instagram, WhatsApp ou telefone, link, horários (`h`) e `est`.
+  - Dicionário de sinônimos da busca.
+- `app.js`, por seções:
+  - **desenhos:** `coqueiro()`, `grama()` (touceiras de capim em degradê) e o `sol()` da marca.
+  - **horários:** `aberta()`, `status()` ("Aberta · fecha às 18h", "Fechada · abre amanhã às 9h"), `tabelaHorario()`.
+  - **interior vivo das lojas:** as pessoas e os objetos dentro das vitrines.
+  - **monta a varanda:** cada loja é uma `.loja-baia`, com parede, rodapé, vitrine, placa e legenda. O Sorriso Baiano tem a casa própria (`casaSorriso`).
+  - **tempo:** céu (`sky.js` em canvas), sol e lua que andam com a hora, e a régua de hora no topo, com botão "Agora". As vitrines acendem à noite e as lojas mostram se estão abertas na hora escolhida. O parâmetro `?h=21` abre direto num horário.
+  - **caminhar:** a roda do mouse vira passo lateral com inércia; no celular, deslizar na vertical também anda.
+  - **Fim da varanda, o Postal:** ver seção 8.
+  - **loja aberta:** a página de cada loja, com horários da semana, contatos, "o que tem", vizinhas e "próxima porta".
+  - **transição das lojas:** a animação de entrar e sair da loja.
+  - **diretório e busca:** o botão Busca abre a lista por grupo e a busca com sinônimos (ex.: "drink" leva à La Taverna).
+  - **toast:** avisos rápidos.
+  - **som ambiente:** gerado no navegador (mar, vento, porta). Começa mudo; o botão do topo liga e desliga.
+  - **previsão do tempo:** Open-Meteo, sem chave de API, com temperatura no topo e chuva na cena quando chove.
+  - **início:** trata os parâmetros da URL (ver abaixo) e registra o service worker.
+- `intro.js`: a abertura com o sol da marca nascendo enquanto o site carrega por trás.
+  - Fica no mínimo 2,5 s e no máximo 7 s, e só aparece 1x por sessão (sessionStorage `gsIntro`).
+  - Ao terminar, dispara o evento `intro:fim`.
+- `preguica.js`: o mascote 3D (Three.js + `guaratibinha.glb?v=6`). Carrega depois do `load` e do `intro:fim`.
+- `sky.js`: o céu em canvas, com nuvens, estrelas e pássaros.
+- `sw.js`: o service worker, gerado pelo build com versão e data. Guarda o essencial para abrir rápido e aguentar sinal fraco.
+- `la-taverna/`: o mini-site personalizado da La Taverna (index, taverna.css, taverna.js, img, fonts).
+- `assets/`:
+  - `marca/`: logo oficial em `sol.webp`, `palavra-creme.webp`, `palavra-verde.webp`, `horizontal-creme.webp`, `vertical-verde.webp` e `icone-32/180/512.png`;
+  - `logos/`: logos das lojas;
+  - `tex/`: texturas Poly Haven (CC0);
+  - `fotos/`;
+  - `fonts/`: Jost;
+  - `og.png`: imagem de compartilhamento, com a logo oficial;
+  - `favicon.svg`;
+  - copas de coqueiro: foto de Anoopan, Wikimedia Commons, CC BY 3.0. O crédito está no pé do postal.
+
+### Endereços especiais (QR codes)
+- `?porta=<slug>`: é o QR da porta de cada loja. Abre a loja com o aviso "Você está aqui", as vizinhas de verdade e quantos passos até elas.
+- `?porta=entrada`: QR da entrada. Mostra "Bem-vindo ao Guaratiba Shopping".
+- `#/<slug>`: abre a loja direto. Se a loja tem site próprio, leva até a baía dela.
+- `?em=<slug>`: posiciona a varanda na loja.
+- `?h=<hora>`: força uma hora, entre 6 e 24.
+
+---
+
+## 6. As 29 lojas (ordem da varanda)
+
+| # | Loja | slug | grupo | observação |
+|---|---|---|---|---|
+| 1 | Sorriso Baiano | `sorriso-baiano` | manha | site próprio: https://samuelsalomaopassos-source.github.io/sorriso-baiano/?de=shopping |
+| 2 | Sander Empórium | `sander-emporium` | manha |  |
+| 3 | Nutri Hort Boutique | `nutri-hort` | manha |  |
+| 4 | Peixaria Pedro do Peixe | `peixaria-pedro-do-peixe` | manha | só telefone (5573999206693) |
+| 5 | Armazém do Shopping | `armazem-do-shopping` | manha |  |
+| 6 | Farmácia Harmonize | `farmacia-harmonize` | manha |  |
+| 7 | Guaratiba Beach | `guaratiba-beach` | moda |  |
+| 8 | IP Moda Acessórios & Variedades | `ip-moda` | moda |  |
+| 9 | IP Moda & Acessórios | `ip-moda-masculina` | moda |  |
+| 10 | Tony's Cortinas | `tonys-cortinas` | moda |  |
+| 11 | Leva & Lava | `leva-e-lava` | servicos |  |
+| 12 | UtiliLar | `utililar` | servicos |  |
+| 13 | Espaço Play Kids | `espaco-play-kids` | servicos |  |
+| 14 | Instituto Oral+ | `instituto-oral-mais` | servicos |  |
+| 15 | Salão do Shopping | `salao-do-shopping` | servicos |  |
+| 16 | Rui Construções | `rui-construcoes` | servicos |  |
+| 17 | Ancorp | `ancorp` | servicos |  |
+| 18 | Empório Raízes da Terra | `emporio-raizes-da-terra` | manha |  |
+| 19 | Klar Tech | `klar-tech` | servicos |  |
+| 20 | Grupo Guaratiba | `grupo-guaratiba` | servicos |  |
+| 21 | Imóveis Estruturar | `imoveis-estruturar` | servicos |  |
+| 22 | Acarajé Costa Baiana | `acaraje-costa-baiana` | noite |  |
+| 23 | Pastelão Paulista | `pastelao-paulista` | noite |  |
+| 24 | Sabor Gelado | `sabor-gelado` | noite | só telefone (5573998423223) |
+| 25 | Wahid Shawarma | `wahid` | noite |  |
+| 26 | Crocanteiro's | `crocanteiros` | noite |  |
+| 27 | Lampião Burger | `lampiao-burger` | noite |  |
+| 28 | Caldos & Cia | `caldos-e-cia` | noite |  |
+| 29 | La Taverna | `la-taverna` | noite | site próprio: la-taverna/ |
+
+A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko não entra no site do shopping (tem projeto à parte).
+
+---
+
+## 7. Identidade visual
+
+- **Logo oficial:** veio no PDF da marca e está aplicada em todo o site: cabeçalho, entrada, totem, frontão, sol do céu, intro, favicon e imagem de compartilhamento.
+- **Cores:**
+  - amarelo `#EAC955`
+  - laranja `#E8913C`
+  - água `#57A9BB`
+  - celeste `#8ACADA`
+  - verde `#12603F`
+  - creme `#F2E2CA`
+- **Fonte:** Jost (local, em `assets/fonts`).
+- **Padrões:**
+  - botão `.btn-marca`: selo verde com o sol, texto em caixa alta espaçado, seta e um risco nas 4 cores dos raios;
+  - subtítulos da marca: caixa alta espaçada com o risco de 4 cores (`.entrada-sub strong`, `.loja-cols h3`, `.dir-lista h3`, `.tempo h3`, `.pc-kicker`);
+  - arquitetura: parede creme de reboco, telhado de telha laranja, colunas de madeira, forro de ripas, luminárias de vime nos pilares e varal de luz à noite.
+
+---
+
+## 8. Decisões tomadas e o que o Samuel RECUSOU (não refazer)
+
+**Fim da varanda = cartão-postal (feito em 3/dez, módulo `Postal` em app.js e bloco "o postal do fim da varanda" no CSS).**
+- **Como roda:** depois da última loja, a varanda some aos poucos, o postal sobe girando e, com a rolagem, vira sozinho. O botão "virar o postal" também vira.
+- **Frente:** o shopping desenhado em SVG:
+  - telhado de telha, parede creme, vitrines e colunas;
+  - o frontão do meio com o sol da marca;
+  - coqueiros em silhueta;
+  - estacionamento e grama.
+- **O céu da frente** segue a hora: de dia, céu azul com o sol da marca; no pôr do sol, laranja; à noite, estrelas, lua, vitrines acesas e varal de luz.
+- **Título da frente:** "Lembrança do" com a logo. A legenda diz "Praia de Guaratiba · Prado, Bahia · dia, hora".
+- **Verso, lado dos avisos:**
+  - lojas abertas agora ("22 de 29"), ou que horas as primeiras abrem;
+  - música ao vivo (hoje, amanhã ou "toda sexta");
+  - os itens da `AGENDA`;
+  - "De carro? Estacionamento em frente à varanda";
+  - Como chegar (Maps), WhatsApp e Instagram.
+- **Verso, lado do endereço:**
+  - selo com o sol e carimbo dos correios com a data e a hora da visita;
+  - "Para você, que passou por aqui", com o endereço;
+  - botão "Mandar este postal" (compartilhar nativo, ou WhatsApp com o link).
+- **No celular:** o postal fica em pé, e o verso empilha (endereço em cima, avisos embaixo).
+- **Por que não tem evento no fim:** o evento do shopping acontece no meio dele, não no fim. Por isso o fim não tem praça, palco nem viagem no tempo.
+
+**Recusados (NÃO voltar a propor):**
+- o mar 3D de alta qualidade (pesado demais);
+- a maquete 3D do shopping vista de cima;
+- o mapa ilustrado do balneário;
+- a "viagem no tempo até sexta" com o HUD de dia e hora;
+- os panos ou velas coloridos;
+- o telhado marrom;
+- o Sorriso Baiano de dois andares;
+- as ideias do fim que pareciam "fora do padrão do shopping" ou desproporcionais (poste de placas e outras). O Samuel quer coisas que façam sentido para o shopping real e mantenham a proporção do resto.
+
+**Geografia real:** o mar NÃO fica em frente ao shopping. Ele segue a avenida rumo a Guaratiba, a leste. O Samuel conferiu pelo Google Maps e pelo Street View.
+
+**Sorriso Baiano (1ª loja):**
+- É uma casa própria, maior que as outras baías: frontão de madeira com telha, logo redondo (Café & Bistrô), varanda listrada amarela e interior de café.
+- Atrás e dos lados da casa fica a mesma parede creme do resto do shopping (o céu não pode aparecer nos vãos).
+- O interior vai ser refeito como uma loja maior quando a dona mandar um vídeo. NÃO mexer antes disso.
+
+**Outros:**
+- Entrada: logo, textos proporcionais e botão "Caminhar pela varanda" no padrão `.btn-marca`.
+- Dica "Deslize pra caminhar" (só no celular): pílula fixa embaixo, centralizada, com a mãozinha animada. Aparece depois da intro e some no primeiro passo. Não pode ficar em cima do botão.
+- Grama do canteiro: touceiras de capim ornamental em degradê (escuro na base, claro na ponta).
+- Telhado: telha laranja original.
+
+---
+
+## 9. Como o Samuel gosta de trabalhar (resumo)
+
+- Português do Brasil. Mensagens escritas no nome dele (ex.: WhatsApp para lojistas) vão SEM emoji, com tom natural.
+- Quer detalhes com significado, ligados à marca, e interações que tenham a ver com o conceito. O nível de qualidade são sites de referência premium.
+- Prefere 3D e visuais feitos em código. Higgsfield (IA) só com plano aprovado antes: o que gerar, por quê e custo. Assets em 2K no máximo.
+- Antes de publicar ou lançar um site: rodar a revisão de segurança `lancar-site` (27 proteções) e entregar o relatório.
+- Avalia pelos prints e pelo celular. Ser honesto quando algo não ficou bom.
+- Quando ele recusa algo, desfazer exatamente como estava antes, sem "melhorias" no lugar.
+
+---
+
+## 10. Pendências (em ordem de prioridade)
+
+1. **Confirmar com a gerente de marketing:**
+   - [ ] horário da música ao vivo (hoje está sexta, 20h–24h, em `data.js > SHOPPING.musica`);
+   - [ ] o aviso "Estacionamento em frente à varanda", tirado do Street View;
+   - [ ] as datas e a programação de Natal, Réveillon e Carnaval (trocar na `AGENDA`; o postal atualiza sozinho);
+   - [ ] a foto aérea do shopping, se vier.
+3. **Sites personalizados das lojas:** reunião e site pronto até 8/dez (modelo: La Taverna).
+4. **Sorriso Baiano:** refazer o interior como loja maior quando chegar o vídeo da dona.
+5. **Revisão de segurança `lancar-site` antes de 10/dez:**
+   - [ ] o `robots.txt` aponta o sitemap para `guaratiba-shopping.netlify.app` (endereço antigo). Trocar para o endereço real (GitHub Pages ou domínio final) e conferir o `sitemap.xml`;
+   - [ ] o `netlify.toml` tem os cabeçalhos de segurança (CSP etc.), mas o GitHub Pages NÃO aplica cabeçalhos. Avaliar: CSP por `<meta>` no `index.html`, ou mudar de hospedagem / usar Cloudflare na frente se tiver domínio próprio;
+   - [ ] conferir a CSP: `connect-src` precisa liberar `api.open-meteo.com` e `marine-api.open-meteo.com`;
+   - [ ] links externos com `rel="noopener noreferrer"`, nada sensível exposto, teste no celular e no computador.
+6. **Domínio:** confirmar se vai ter domínio próprio antes do lançamento. Isso muda a imagem de compartilhamento, o sitemap e os QR codes.
+7. **Depois do lançamento:**
+   - movimento em camadas estilo Apple;
+   - casa "Em breve" para o Mercadinho do Ricardo;
+   - atualizar as vitrines com as fotos das portas que o Samuel vai tirar.
+
+---
+
+## 11. Ferramentas de print (ferramentas/prints/)
+
+Precisam de `google-chrome` headless e sobem um servidor local na porta 8765, servindo a pasta `site/`. Ajuste os caminhos `cd /home/claude/shop/site` e `/tmp/intro` dentro dos scripts.
+
+- `run2.sh 1440 820 nome b-<slug>`: print do computador centralizado numa loja. Salva `h-nome.jpg`.
+- `runp.sh 390 844 nome <p> <hora>`: print do postal na posição `p` (0 = começo do fim da varanda, ~0.35 = frente, 1 = verso) e na hora informada. Salva `p-nome.jpg`.
+- Medidas padrão: celular 390×844 e computador 1440×820.
+
+---
+
+## 12. Teste para provar que a sessão nova está funcionando
+
+Peça ao Claude da conversa nova:
+> Leia o HANDOFF.md, prepare a sessão (repositório com acesso de escrita, as duas branches e o esbuild), mude na AGENDA o texto de Natal para "Natal e Réveillon: programação em breve, fique de olho", publique e me mande um print do verso do postal no celular.
+
+Se ele fizer tudo certo (publicar na `main`, salvar na `fonte` e mostrar o print), a passagem de bastão funcionou.
