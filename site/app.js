@@ -8,7 +8,7 @@ const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PLACA = { acaraje:"#9B0004", armazem:"#FFD703", beachpet:"#E9C99F", caldos:"#F3E7D3", crocanteiros:"#F2E4CB",
   divergente:"#FFFFFF", estruturar:"#FFFFFF", farmacia:"#FFFFFF", gbeach:"#FFFFFF", grupo:"#225A99", ipmoda:"#FEFEFE",
   klar:"#07259B", lampiao:"#000000", levalava:"#F5EFDD", lilu:"#FFFFFF", nutri:"#024600", pane:"#E00224",
-  pastelao:"#000000", peixaria:"#B4DAFF", saborgelado:"#EEF0F4", sander:"#F7DFC5", sorriso:"#FFFFFF", taverna:"#361400",
+  pastelao:"#000000", peixaria:"#FFFFFF", saborgelado:"#EEF0F4", sander:"#F7DFC5", sorriso:"#FFFFFF", taverna:"#361400",
   tony:"#F5EFDD", wahid:"#000000", oral:"#1C3FA8", salao:"#0E0E0E", utililar:"#B07A45", playkids:"#3C9BE0", rui:"#F4F1EA", ancorp:"#FFFFFF", raizes:"#F6EFDF" };
 const REDONDA = new Set(["caldos"]);
 
