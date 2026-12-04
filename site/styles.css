@@ -145,13 +145,6 @@ body.escuro .clock input::-webkit-slider-runnable-track{background:rgba(251,245,
 @media (min-width:700px){ .tempo-chip{margin-left:12px} }
 @media (max-width:420px){ .clock{gap:8px;left:12px;right:12px} .clock-label{min-width:0;font-size:14px} .clock-now{padding:0 10px} .tempo-chip{padding:0 10px 0 6px} }
 
-/* chuva: riscos finos que caem na frente da cena */
-.chuva{position:fixed;inset:-10% 0 0 0;z-index:9;pointer-events:none;opacity:0;transition:opacity 1.2s;will-change:transform;
-  background:repeating-linear-gradient(103deg,rgba(210,225,240,0) 0 22px,rgba(210,225,240,.38) 22px 23px,rgba(210,225,240,0) 23px 47px),
-  repeating-linear-gradient(98deg,rgba(210,225,240,0) 0 35px,rgba(210,225,240,.22) 35px 36px,rgba(210,225,240,0) 36px 71px);
-  background-size:180px 120px,260px 160px;animation:cai .45s linear infinite}
-@keyframes cai{from{transform:translateY(0)}to{transform:translateY(10%)}}
-
 /* painel da previsão */
 .tempo{position:fixed;z-index:25;right:16px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);width:min(400px,calc(100vw - 32px));max-height:calc(100svh - 130px);overflow:auto;
   background:var(--creme-claro);color:var(--tinta);border-radius:16px;padding:18px 18px 14px;box-shadow:0 24px 60px rgba(0,0,0,.35);

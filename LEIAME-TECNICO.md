@@ -103,7 +103,7 @@ HANDOFF.md               este documento
   - **diretório e busca:** o botão Busca abre a lista por grupo e a busca com sinônimos (ex.: "drink" leva à La Taverna).
   - **toast:** avisos rápidos.
   - **som ambiente:** gerado no navegador (mar, vento, porta). Começa mudo; o botão do topo liga e desliga.
-  - **previsão do tempo:** Open-Meteo, sem chave de API, com temperatura no topo e chuva na cena quando chove.
+  - **previsão do tempo:** Open-Meteo, sem chave de API, com temperatura no topo e o céu mais fechado quando chove (sem animação de chuva desde 4/dez).
   - **início:** trata os parâmetros da URL (ver abaixo) e registra o service worker.
 - `intro.js`: a abertura com o sol da marca nascendo enquanto o site carrega por trás.
   - Fica no mínimo 2,5 s e no máximo 7 s, e só aparece 1x por sessão (sessionStorage `gsIntro`).

@@ -1570,7 +1570,6 @@ const Tempo = (() => {
     $("#tempoSr").textContent = `${d.t}, ${Math.round(x.temp)} graus${manual ? " às " + fmtH(h) : " agora"}. Abrir a previsão do tempo`;
     const cover = x.cloud != null ? Math.max(d.cover * .6, x.cloud) : d.cover;
     Ceu.set({ cover: Math.min(1, cover), rain: d.rain });
-    const ch = $("#chuva"); ch.style.opacity = d.rain ? (.35 + d.rain * .5).toFixed(2) : 0;
     if (!$("#tempo").hidden) painel();
   }
   function dica(code, temp, noiteF) {
