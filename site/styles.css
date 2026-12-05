@@ -37,6 +37,8 @@ a{color:inherit}
 /* ---------- CÉU ---------- */
 .sky{position:fixed;inset:0;z-index:0;background:linear-gradient(to top,color-mix(in srgb,var(--ceu) 70%,#fff) 30%,var(--ceu));transition:background .6s}
 #ceu{position:absolute;inset:0;width:100%;height:100%;display:block}
+.palms .palm{transition:opacity .6s ease}
+.palms .palm.fora{opacity:0!important}
 .palms{position:absolute;left:0;top:calc(var(--roofTop) - 16svh);height:19svh;width:400vw;will-change:transform}
 .palm{position:absolute;bottom:0}
 .palm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}

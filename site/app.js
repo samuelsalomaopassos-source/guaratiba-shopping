@@ -648,12 +648,24 @@ const fimPredio = (() => {
     pTelha.setAttribute("x", (-(praca.offsetLeft % tile)).toFixed(1)); pTelha.setAttribute("y", rt.toFixed(1));
   };
 })();
+/* coqueiros do fundo: depois que o prédio acaba não há telhado para escondê-los e eles ficariam
+   "flutuando" no céu; os que passam da ponta do prédio somem devagar e fica só o céu */
+const palmasFim = (() => {
+  const praca = $("#praca"), ps = [...document.querySelectorAll("#palms .palm")];
+  let pos = null; addEventListener("resize", () => { pos = null; });
+  return x => {
+    if (!pos) pos = ps.map(el => el.offsetLeft + el.offsetWidth / 2);
+    const W = innerWidth, e = praca.offsetLeft - x, desl = reduz ? 0 : x * .22;
+    const lim = e + Math.max(0, (W * .75 - Math.min(e, W * .75)) * .2) - 6;   // até a parede do fundo da lateral
+    ps.forEach((el, i) => el.classList.toggle("fora", pos[i] - desl > lim));
+  };
+})();
 let rafP = 0;
 const plano = $(".chao-plano");
 function aoRolar() {
   rafP = 0;
   const x = walk.scrollLeft;
-  fimPredio(x);
+  fimPredio(x); palmasFim(x);
   plano.style.transform = `rotateX(-52deg) translate3d(${(-(x % 520)).toFixed(1)}px,0,0)`;
   if (!reduz) {
     $("#palms").style.transform = `translate3d(${(-x * 0.22).toFixed(1)}px,0,0)`;
@@ -841,75 +853,189 @@ const Postal = (() => {
     walk.scrollTo({ left: z0 + alvo * (z1 - z0), behavior: reduz ? "auto" : "smooth" });
   }
   $("#pcVirar").addEventListener("click", vira);
-  /* Imagem do postal (frente, com o céu da hora) em JPG 1800×1200, para ir junto com o link.
+  /* Imagem do postal para mandar: frente (o shopping no céu da hora) e verso (avisos, selo, carimbo com data e hora,
+     destinatário, link e QR do site) numa imagem só, como dois cartões sobre a mesa. JPG 1800×2480.
      Fica pronta assim que o postal aparece, porque o celular só deixa compartilhar logo depois do toque. */
+  const SITE = "https://samuelsalomaopassos-source.github.io/guaratiba-shopping/";
   const carrega = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
-  let solData = null, imgPronta = null, imgChave = "", imgFazendo = null;
-  async function solDataURL() {
-    if (solData) return solData;
-    const b = await (await fetch("assets/marca/sol.webp")).blob();
-    return solData = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
-  }
-  function letras(ctx, txt, x, y, esp) {          // texto centralizado com espaçamento entre letras (funciona em qualquer navegador)
+  const paraDataURL = async src => { const b = await (await fetch(src)).blob(); return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); };
+  const cacheURL = {}; const dataURL = src => cacheURL[src] || (cacheURL[src] = paraDataURL(src));
+  let imgPronta = null, imgChave = "", imgFazendo = null;
+  function letras(ctx, txt, x, y, esp, alinha = "center") {     // texto com espaçamento entre letras (funciona em qualquer navegador)
     const ls = [...txt], ws = ls.map(c => ctx.measureText(c).width), tot = ws.reduce((a, b) => a + b, 0) + esp * (ls.length - 1);
-    let cx = x - tot / 2; ctx.textAlign = "left";
+    let cx = alinha === "center" ? x - tot / 2 : x; ctx.textAlign = "left";
     ls.forEach((c, i) => { ctx.fillText(c, cx, y); cx += ws[i] + esp; });
+    return tot;
+  }
+  function papel(ctx, W, H, linhas) {
+    ctx.fillStyle = "#fbf6ea"; ctx.fillRect(0, 0, W, H);
+    if (linhas) { ctx.fillStyle = "rgba(120,100,70,.035)"; for (let y = 0; y < H; y += 7) ctx.fillRect(0, y, W, 3); }
+    const pg = ctx.createLinearGradient(0, 0, W, H); pg.addColorStop(0, "rgba(255,255,255,.5)"); pg.addColorStop(1, "rgba(0,0,0,.03)");
+    ctx.fillStyle = pg; ctx.fillRect(0, 0, W, H);
+  }
+  async function frente(q, legenda) {
+    const W = 1800, H = 1200, m = W * .028, base = W * .064, aw = W - 2 * m, ah = H - m - base;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+    papel(ctx, W, H);
+    const sol = await dataURL("assets/marca/sol.webp");
+    const svg = arte(q).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${aw}" height="${ah}" `).replaceAll("assets/marca/sol.webp", sol);
+    const u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    try { ctx.drawImage(await carrega(u), m, m, aw, ah); } finally { URL.revokeObjectURL(u); }
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2;
+    ctx.font = `700 ${Math.round(W * .021)}px Jost, sans-serif`; ctx.fillStyle = "#FBF5E8"; ctx.textBaseline = "top";
+    letras(ctx, "LEMBRANÇA DO", W / 2, W * .075, W * .021 * .5);
+    const nome = await carrega("assets/marca/palavra-creme.webp"), nw = W * .5, nh = nw * nome.naturalHeight / nome.naturalWidth;
+    ctx.shadowBlur = W * .009; ctx.shadowOffsetY = W * .0035; ctx.shadowColor = "rgba(0,0,0,.4)";
+    ctx.drawImage(nome, (W - nw) / 2, W * .075 + W * .021 * 1.25 + W * .012, nw, nh);
+    ctx.restore();
+    ctx.font = `400 ${Math.round(W * .017)}px Jost, sans-serif`; ctx.fillStyle = "#7a6650"; ctx.textBaseline = "middle";
+    letras(ctx, legenda, W / 2, H - base / 2, W * .017 * .1);
+    return cv;
+  }
+  // quebra de linha com trechos em negrito (rótulo verde + texto)
+  function paragrafo(ctx, partes, x, y, maxW, lh, tam) {
+    const pal = []; partes.forEach(([t, neg]) => t.split(/(\s+)/).filter(Boolean).forEach(w => pal.push([w, neg])));
+    let cx = x, cy = y;
+    pal.forEach(([w, neg]) => {
+      ctx.font = `${neg ? 700 : 400} ${tam}px Jost, sans-serif`; const ww = ctx.measureText(w).width;
+      if (/^\s+$/.test(w)) { if (cx > x) cx += ww; return; }
+      if (cx + ww > x + maxW && cx > x) { cx = x; cy += lh; }
+      ctx.fillStyle = neg ? "#12603F" : "#2b2a24"; ctx.fillText(w, cx, cy); cx += ww;
+    });
+    return cy + lh;
+  }
+  function paragrafoCor(ctx, txt, x, y, maxW, lh, cor, fonte) {
+    ctx.font = fonte; ctx.fillStyle = cor; let linha = "";
+    txt.split(" ").forEach(w => { const t = linha ? linha + " " + w : w; if (ctx.measureText(t).width > maxW && linha) { ctx.fillText(linha, x, y); y += lh; linha = w; } else linha = t; });
+    if (linha) ctx.fillText(linha, x, y);
+  }
+  async function verso(d) {
+    const W = 1800, H = 1200, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+    papel(ctx, W, H, true);
+    const top = 79, lado = 83, fundo = H - 72, colE = 856, div = lado + colE + 32, xD = div + 34, fimD = W - lado;
+    ctx.fillStyle = "#d8c8aa"; ctx.fillRect(div - 2, top, 4, fundo - top);
+    ctx.textBaseline = "alphabetic";
+    // AVISOS
+    ctx.font = "700 27px Jost, sans-serif"; ctx.fillStyle = "#c8502a";
+    letras(ctx, "AVISOS", lado, top + 26, 27 * .16, "left");
+    ["#EAC955", "#E8913C", "#8ACADA", "#57A9BB"].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(lado + i * 22, top + 42, 22, 6); });
+    let y = top + 120;
+    const cores = ["#EAC955", "#E8913C", "#57A9BB", "#8ACADA"];
+    [...document.querySelectorAll("#pcAvisos li")].forEach((li, i) => {
+      const st = li.querySelector("strong"), rot = st ? st.textContent : "", resto = li.textContent.slice(rot.length);
+      ctx.fillStyle = cores[i % 4]; ctx.beginPath(); ctx.arc(lado + 10, y - 11, 9.5, 0, 7); ctx.fill();
+      y = paragrafo(ctx, [[rot, true], [resto, false]], lado + 42, y, colE - 70, 46, 35) + 22;
+    });
+    // passeio: link escrito e QR do site (só quando o postal saiu do endereço oficial)
+    const temQR = location.href.startsWith(SITE) || window.__qrTeste === true;
+    const qy = fundo - 214;
+    // a mensagem, escrita no cartão como num postal de verdade (assim ela vai junto com a imagem)
+    if (qy - y > 150) {
+      ctx.font = "italic 500 38px Jost, sans-serif"; ctx.fillStyle = "#2b4a8a";
+      const my = y + Math.max(20, (qy - y - 150) / 2);
+      paragrafoCor(ctx, "Te mandei um postal da Praia de Guaratiba. Vem dar uma passeada pela varanda!", lado, my + 30, colE - 60, 52, "#2b4a8a", "italic 500 38px Jost, sans-serif");
+    }
+    if (temQR) {
+      const qr = await carrega("assets/marca/qr-site.png");
+      ctx.fillStyle = "#fffdf7"; ctx.fillRect(lado - 8, qy - 8, 230, 230); ctx.drawImage(qr, lado, qy, 214, 214);
+    }
+    const tx = temQR ? lado + 250 : lado;
+    ctx.font = "700 34px Jost, sans-serif"; ctx.fillStyle = "#12603F"; ctx.fillText("Passeie pela varanda", tx, qy + 52);
+    ctx.font = "400 26px Jost, sans-serif"; ctx.fillStyle = "#7a6650";
+    ctx.fillText(temQR ? "aponte a câmera ou abra o link:" : "abra o link:", tx, qy + 96);
+    const link = (temQR ? SITE : location.origin + location.pathname).replace(/^https?:\/\//, "").replace(/\/$/, "");
+    ctx.font = "600 25px Jost, sans-serif"; ctx.fillStyle = "#2b2a24";
+    const corte = link.indexOf("/");
+    if (corte > 0) { ctx.fillText(link.slice(0, corte), tx, qy + 146); ctx.fillText(link.slice(corte), tx, qy + 182); } else ctx.fillText(link, tx, qy + 146);
+    // selo picotado com o sol da marca
+    const sw = 234, sh = 292, sx = fimD - sw, sy = top;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2;
+    ctx.fillStyle = "#fffdf7"; ctx.fillRect(sx, sy, sw, sh); ctx.restore();
+    ctx.fillStyle = "#fbf6ea"; const rb = 9.5, passo = 28.5;
+    for (let xx = sx + passo / 2; xx < sx + sw; xx += passo) { ctx.beginPath(); ctx.arc(xx, sy, rb, 0, 7); ctx.arc(xx, sy + sh, rb, 0, 7); ctx.fill(); }
+    for (let yy = sy + passo / 2; yy < sy + sh; yy += passo) { ctx.beginPath(); ctx.arc(sx, yy, rb, 0, 7); ctx.arc(sx + sw, yy, rb, 0, 7); ctx.fill(); }
+    const sg = ctx.createLinearGradient(0, sy, 0, sy + sh); sg.addColorStop(0, "#8ACADA"); sg.addColorStop(1, "#57A9BB");
+    ctx.fillStyle = sg; ctx.fillRect(sx + 29, sy + 29, sw - 58, sh - 58);
+    const sol = await carrega("assets/marca/sol.webp"); const so = (sw - 58) * .72;
+    ctx.drawImage(sol, sx + (sw - so) / 2, sy + 52, so, so);
+    ctx.font = "700 21px Jost, sans-serif"; ctx.fillStyle = "#FBF5E8"; letras(ctx, "GUARATIBA", sx + sw / 2, sy + sh - 52, 21 * .2);
+    // carimbo dos correios com a data e a hora (o mesmo do site), com a fonte embutida
+    const fonte = await dataURL("assets/fonts/jost-latin.woff2");
+    const cw = W * .23, ch = cw * 110 / 200;
+    const cs = carimbo(d).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" style="color:rgba(36,66,118,.72)" font-family="Jost" `)
+      .replace("<g ", `<style>@font-face{font-family:Jost;src:url(${fonte}) format("woff2");font-weight:300 800}</style><g `);
+    const cu = URL.createObjectURL(new Blob([cs], { type: "image/svg+xml" }));
+    try {
+      const ci = await carrega(cu);
+      ctx.save(); ctx.translate(fimD - W * .105 - cw / 2, top + W * .08 + ch / 2); ctx.rotate(-11 * Math.PI / 180);
+      ctx.drawImage(ci, -cw / 2, -ch / 2, cw, ch); ctx.restore();
+    } catch (e) {} finally { URL.revokeObjectURL(cu); }
+    // destinatário
+    const linhas = [["Para", "você, que passou por aqui"], [null, "Av. Itália, Praia de Guaratiba"], [null, "Prado · Bahia"]];
+    let ly = fundo - linhas.length * 78;
+    linhas.forEach(([rot, txt]) => {
+      let lx = xD;
+      if (rot) { ctx.font = "700 26px Jost, sans-serif"; ctx.fillStyle = "#c8502a"; lx += letras(ctx, rot.toUpperCase(), xD, ly + 54, 26 * .14, "left") + 14; }
+      ctx.font = "400 34px Jost, sans-serif"; ctx.fillStyle = "#2b2a24"; ctx.fillText(txt, lx, ly + 54);
+      ctx.fillStyle = "#cdbd9f"; ctx.fillRect(xD, ly + 72, fimD - xD, 3);
+      ly += 78;
+    });
+    return cv;
   }
   async function geraImagem() {
-    const q = Math.round(hora * 4) / 4, legenda = $("#pcLegenda").textContent, chave = q + "|" + legenda;
+    const q = Math.round(hora * 4) / 4, legenda = $("#pcLegenda").textContent, chave = q + "|" + legenda + "|" + $("#pcAvisos").textContent;
     if (imgPronta && imgChave === chave) return imgPronta;
     if (imgFazendo && imgFazendo.chave === chave) return imgFazendo.p;
     const p = (async () => {
-      const W = 1800, H = 1200, m = W * .028, base = W * .064, aw = W - 2 * m, ah = H - m - base;
-      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-      const ctx = cv.getContext("2d");
-      // papel do postal
-      ctx.fillStyle = "#fbf6ea"; ctx.fillRect(0, 0, W, H);
-      const pg = ctx.createLinearGradient(0, 0, W, H); pg.addColorStop(0, "rgba(255,255,255,.5)"); pg.addColorStop(1, "rgba(0,0,0,.03)");
-      ctx.fillStyle = pg; ctx.fillRect(0, 0, W, H);
-      // a arte (o shopping na luz da hora), com o sol da marca embutido
-      const sol = await solDataURL();
-      const svg = arte(q).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${aw}" height="${ah}" `).replaceAll("assets/marca/sol.webp", sol);
-      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-      try { ctx.drawImage(await carrega(url), m, m, aw, ah); } finally { URL.revokeObjectURL(url); }
-      // título: LEMBRANÇA DO + nome oficial
-      await document.fonts.load(`700 ${Math.round(W * .021)}px Jost`).catch(() => {});
-      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2;
-      ctx.font = `700 ${Math.round(W * .021)}px Jost, sans-serif`; ctx.fillStyle = "#FBF5E8"; ctx.textBaseline = "top";
-      letras(ctx, "LEMBRANÇA DO", W / 2, W * .075, W * .021 * .5);
-      const nome = await carrega("assets/marca/palavra-creme.webp"), nw = W * .5, nh = nw * nome.naturalHeight / nome.naturalWidth;
-      ctx.shadowBlur = W * .009; ctx.shadowOffsetY = W * .0035; ctx.shadowColor = "rgba(0,0,0,.4)";
-      ctx.drawImage(nome, (W - nw) / 2, W * .075 + W * .021 * 1.25 + W * .012, nw, nh);
-      ctx.restore();
-      // legenda no rodapé do papel
-      ctx.font = `400 ${Math.round(W * .017)}px Jost, sans-serif`; ctx.fillStyle = "#7a6650"; ctx.textBaseline = "middle";
-      letras(ctx, legenda, W / 2, H - base / 2, W * .017 * .1);
-      const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .92));
-      return new File([blob], "postal-guaratiba-shopping.jpg", { type: "image/jpeg" });
+      await document.fonts.load("700 30px Jost").catch(() => {}); await document.fonts.load("400 30px Jost").catch(() => {});
+      const [f, v] = await Promise.all([frente(q, legenda), verso(new Date())]);
+      const W = 1800, cw = 1640, chh = cw / 1.5, gap = 120, mt = 100, H = Math.round(mt * 2 + chh * 2 + gap);
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1E3A2F"); bg.addColorStop(1, "#14291f");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      const cartao = (img, cy, ang) => {
+        ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(ang * Math.PI / 180);
+        ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 22;
+        ctx.fillStyle = "#fbf6ea"; ctx.fillRect(-cw / 2, -chh / 2, cw, chh);
+        ctx.shadowColor = "transparent"; ctx.drawImage(img, -cw / 2, -chh / 2, cw, chh); ctx.restore();
+      };
+      cartao(f, mt + chh / 2, -1.2);
+      cartao(v, mt + chh + gap + chh / 2, .9);
+      const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .9));
+      return { arq: new File([blob], "postal-guaratiba-shopping.jpg", { type: "image/jpeg" }), cv };
     })();
     imgFazendo = { chave, p };
     try { imgPronta = await p; imgChave = chave; return imgPronta; } finally { if (imgFazendo && imgFazendo.p === p) imgFazendo = null; }
   }
   const preparaImagem = () => { const f = () => geraImagem().catch(() => {}); ("requestIdleCallback" in window) ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 400); };
-  window.__postalImagem = geraImagem;   // usado nos testes
+  window.__postalImagem = () => geraImagem().then(r => r.arq);   // usado nos testes
+  const ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const toque = matchMedia("(pointer:coarse)").matches;
   $("#pcMandar").addEventListener("click", async () => {
     const url = location.origin + location.pathname;
-    const texto = "Te mandei um postal do Guaratiba Shopping, na Praia de Guaratiba (Prado, BA). Dá uma passeada pela varanda:";
-    let arq = null;
-    try { arq = await geraImagem(); } catch (e) {}
-    // 1) celular: a imagem do postal + o texto com o link, juntos (o link vai no texto porque alguns apps ignoram o campo url quando há imagem)
-    if (arq && navigator.canShare && navigator.canShare({ files: [arq] })) {
-      try { await navigator.share({ files: [arq], title: "Postal do Guaratiba Shopping", text: `${texto} ${url}` }); return; }
+    const texto = `Te mandei um postal do Guaratiba Shopping, na Praia de Guaratiba (Prado, BA). Dá uma passeada pela varanda: ${url}`;
+    let r = null;
+    try { r = await geraImagem(); } catch (e) {}
+    // celular: a imagem (frente e verso) numa mensagem só. No Android o texto com o link vai na legenda;
+    // no iPhone o WhatsApp separa imagem e texto em duas mensagens, então vai só a imagem (o link e o QR estão no verso).
+    if (r && toque && navigator.canShare && navigator.canShare({ files: [r.arq] })) {
+      const dados = ehIOS ? { files: [r.arq] } : { files: [r.arq], text: texto };
+      try { await navigator.share(dados); return; }
       catch (e) { if (e && e.name === "AbortError") return; if (e && e.name === "NotAllowedError") { toast("O postal está pronto. Toque de novo para mandar."); return; } }
     }
-    // 2) sem envio de imagem (alguns computadores): baixa a imagem e abre o WhatsApp com o link
-    if (arq) {
-      const a = document.createElement("a"), u = URL.createObjectURL(arq);
-      a.href = u; a.download = arq.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
-      toast("Imagem do postal baixada. Anexe na conversa junto com o link.", 4200);
+    // computador: copia a imagem e abre o WhatsApp com a mensagem; é só colar na conversa
+    if (r) {
+      let copiou = false;
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": new Promise(ok => r.cv.toBlob(ok, "image/png")) })]);
+          copiou = true;
+        }
+      } catch (e) {}
+      if (!copiou) { const a = document.createElement("a"), u = URL.createObjectURL(r.arq); a.href = u; a.download = r.arq.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+      toast(copiou ? "Postal copiado. No WhatsApp, cole a imagem (Ctrl+V) na conversa: a mensagem vai junto, na legenda." : "Imagem do postal baixada. No WhatsApp, anexe a imagem e mande com a mensagem na legenda.", 6000);
     }
-    if (navigator.share && !arq) { try { await navigator.share({ title: "Postal do Guaratiba Shopping", text: texto, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-    window.open(`https://wa.me/?text=${encodeURIComponent(texto + " " + url)}`, "_blank", "noopener");
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
   });
   let raf = 0;
   walk.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; atualiza(); }); }, { passive: true });
