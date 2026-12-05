@@ -828,6 +828,18 @@ function vocAqui(l) {
   const sug = melhor >= 0 ? `<p class="aqui-sug">A ${passos(melhor)} passos daqui: <button type="button" data-ir="${bays[melhor].dataset.slug}">${loja(melhor).nome}</button> · ${loja(melhor).cat.toLowerCase()}</p>` : "";
   return `<div class="aqui-box"><p class="aqui-tit"><span class="aqui-pin" aria-hidden="true"></span>Você está na porta desta loja</p><div class="aqui-viz">${vz.join("")}</div>${sug}</div>`;
 }
+/* "Como funciona": valor, tempo, passo a passo e pagamento (campo opcional guia em data.js) */
+function guiaLoja(g) {
+  return `<section class="loja-guia" aria-label="Como funciona">
+      <h3>Como funciona</h3>
+      <div class="guia-topo">
+        ${g.valor ? `<div class="guia-card"><small>Valor</small><strong>${g.valor}</strong>${g.valorObs ? `<span>${g.valorObs}</span>` : ""}</div>` : ""}
+        ${g.tempo ? `<div class="guia-card"><small>Tempo</small><strong>${g.tempo.replace(/^de /, "")}</strong><span>por ciclo</span></div>` : ""}
+      </div>
+      ${g.passos ? `<ol class="guia-passos">${g.passos.map((p, i) => `<li><span class="guia-n" aria-hidden="true">${i + 1}</span><span>${p}</span></li>`).join("")}</ol>` : ""}
+      ${g.pagamento ? `<div class="guia-pag"><small>Formas de pagamento</small><ul>${g.pagamento.map(p => `<li>${p}</li>`).join("")}</ul>${g.pagamentoObs ? `<p>${g.pagamentoObs}</p>` : ""}</div>` : ""}
+    </section>`;
+}
 function corpoLoja(l) {
   const st = status(l, diaHoje, hora);
   const acoes = [];
@@ -853,6 +865,7 @@ function corpoLoja(l) {
       <p class="loja-texto">${l.texto}</p>
       <div class="loja-acoes">${acoes.join("")}</div>
     </div>
+    ${l.guia ? guiaLoja(l.guia) : ""}
     <div class="loja-cols">
       <div><h3>O que você encontra</h3><ul>${l.tem.map(t => `<li>${t}</li>`).join("")}</ul></div>
       <div><h3>Horário</h3><div class="horario">${tabelaHorario(l, diaHoje)}</div></div>

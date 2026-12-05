@@ -456,6 +456,19 @@ body.entrando::after{opacity:1}
 .loja-acoes a:hover,.loja-acoes button:hover{transform:translateY(-2px)}
 .acao-1{background:var(--tinta-loja);color:var(--cor);box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .acao-2{background:color-mix(in srgb,var(--tinta-loja) 14%,transparent);color:var(--tinta-loja)}
+/* "Como funciona" da loja (guia em data.js) */
+.loja-guia{margin:0 0 30px;padding:22px 20px 20px;border-radius:12px;background:color-mix(in srgb,var(--tinta-loja) 6%,transparent);border:1px solid color-mix(in srgb,var(--tinta-loja) 14%,transparent)}
+.guia-topo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.guia-card{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:10px;background:var(--creme-claro,#fffaf2);box-shadow:0 1px 0 color-mix(in srgb,var(--tinta-loja) 12%,transparent)}
+.guia-card small,.guia-pag small{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.65}
+.guia-card strong{font-size:clamp(22px,6vw,30px);font-weight:700;line-height:1.1;color:var(--tinta-loja)}
+.guia-card span{font-size:14px;line-height:1.3;opacity:.8}
+.guia-passos{list-style:none;display:grid;gap:10px;margin:0 0 18px;padding:0;counter-reset:none}
+.guia-passos li{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.4}
+.guia-n{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--tinta-loja);margin-top:-2px}
+.guia-pag ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0}
+.guia-pag li{font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--tinta-loja) 35%,transparent);color:var(--tinta-loja)}
+.guia-pag p{font-size:14px;opacity:.75;margin:10px 0 0}
 .loja-cols{display:grid;gap:28px}
 .loja-cols h3{font-size:22px;font-weight:700;margin-bottom:12px}
 .loja-cols ul{list-style:none;display:grid;gap:8px}
@@ -482,6 +495,7 @@ body.entrando::after{opacity:1}
   .loja-placa{position:sticky;top:100px;grid-row:span 2}
   .loja-cols{grid-template-columns:1fr 1fr}
   .loja-vizinhas{grid-column:1/-1}
+  .loja-guia ~ .loja-cols{grid-column:1/-1}   /* loja com "Como funciona": as colunas descem e ocupam a largura toda */
 }
 
 /* ---------- DIRETÓRIO ---------- */
@@ -801,14 +815,14 @@ html.intro-visto .intro-sol,html.intro-visto .intro-raios-img,html.intro-visto .
 @media (max-width:699px){ .btn-marca{font-size:13px;letter-spacing:.12em;gap:10px} }
 @media (prefers-reduced-motion:reduce){ .btn-marca,.btn-marca::after,.bm-sol img,.bm-seta{transition:none} }
 /* subtítulos da marca: caixa alta espaçada como o "SHOPPING" da logo, com o friso das quatro cores dos raios */
-.entrada-sub strong,.loja-cols h3,.dir-lista h3,.tempo h3,.pc-kicker{
+.entrada-sub strong,.loja-cols h3,.loja-guia h3,.dir-lista h3,.tempo h3,.pc-kicker{
   display:flex;flex-direction:column;align-items:flex-start;gap:7px;
   font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;line-height:1.3}
-.entrada-sub strong::after,.loja-cols h3::after,.dir-lista h3::after,.tempo h3::after,.pc-kicker::after{
+.entrada-sub strong::after,.loja-cols h3::after,.loja-guia h3::after,.dir-lista h3::after,.tempo h3::after,.pc-kicker::after{
   content:"";width:52px;height:3px;border-radius:2px;flex:0 0 auto;
   background:linear-gradient(90deg,#EAC955 0 25%,#E8913C 25% 50%,#8ACADA 50% 75%,#57A9BB 75%)}
 .entrada-sub strong{color:var(--amarelo);font-size:.82em;margin-bottom:10px}
-.loja-cols h3{font-size:14px;margin-bottom:14px}
+.loja-cols h3,.loja-guia h3{font-size:14px;margin-bottom:14px}
 .dir-lista h3{padding:22px 8px 8px}
 .tempo h3{margin:18px 0 10px}
 .pc-kicker{color:#c8502a;gap:6px}
