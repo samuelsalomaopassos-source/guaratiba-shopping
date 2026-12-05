@@ -1093,6 +1093,25 @@ function guiaLoja(g) {
       ${g.pagamento ? `<div class="guia-pag"><small>Formas de pagamento</small><ul>${g.pagamento.map(p => `<li>${p}</li>`).join("")}</ul>${g.pagamentoObs ? `<p>${g.pagamentoObs}</p>` : ""}</div>` : ""}
     </section>`;
 }
+/* destaque no topo da loja (campo opcional alerta em data.js), ex.: emergências do Instituto Oral+ */
+function alertaLoja(a) {
+  return `<div class="loja-alerta" role="note">
+      <p class="alerta-kicker"><span class="alerta-pulso" aria-hidden="true"></span>${a.kicker}</p>
+      <p class="alerta-txt">${a.texto}</p>
+      <div class="alerta-acoes">
+        ${a.tel ? `<a href="tel:+${a.tel}">Ligar ${a.telTexto}</a>` : ""}
+        ${a.wa ? `<a href="https://wa.me/${a.wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
+      </div>
+    </div>`;
+}
+/* "Atendimento": avisos da loja (emergência, agendamento) e nota legal (campo opcional atend em data.js) */
+function atendLoja(a) {
+  return `<section class="loja-guia loja-atend" aria-label="Atendimento">
+      <h3>${a.titulo || "Atendimento"}</h3>
+      <div class="atend-itens">${a.itens.map(it => `<div class="atend-item${it.destaque ? " destaque" : ""}"><small>${it.rotulo}</small><p>${it.texto}</p></div>`).join("")}</div>
+      ${a.nota ? `<p class="atend-nota">${a.nota}</p>` : ""}
+    </section>`;
+}
 function corpoLoja(l) {
   const st = status(l, diaHoje, hora);
   const acoes = [];
@@ -1112,6 +1131,7 @@ function corpoLoja(l) {
       <h2 id="lojaNome">${l.nome}</h2>
       <p class="loja-meta">${l.num ? `Loja ${l.num} · ` : ""}${l.cat}</p>
       <p class="loja-status ${st.on ? "" : "fechada"}">${st.txt}${manual ? ` <small>(às ${fmtH(Math.min(hora, 23.99))})</small>` : ""}</p>
+      ${l.alerta ? alertaLoja(l.alerta) : ""}
       ${l.slug === portaSlug ? vocAqui(l) : ""}
       ${l.site ? `<a class="site-exclusivo" href="${l.site}" data-site><span class="se-foto" aria-hidden="true"${l.slug !== "la-taverna" ? ` style="background:url(assets/logos/${l.logo}.webp) 50% 50%/80% no-repeat,${l.cor}"` : ""}></span><span class="se-txt"><small>Site exclusivo da loja</small><strong>Entrar no site ${l.nome}</strong><span>${l.siteTexto || "Carta completa com preços, adega e a noite ao vivo"}</span></span><span class="se-seta" aria-hidden="true">→</span></a>` : ""}
       <blockquote class="loja-frase">“${l.frase}”</blockquote>
@@ -1119,6 +1139,7 @@ function corpoLoja(l) {
       <div class="loja-acoes">${acoes.join("")}</div>
     </div>
     ${l.guia ? guiaLoja(l.guia) : ""}
+    ${l.atend ? atendLoja(l.atend) : ""}
     <div class="loja-cols">
       <div><h3>O que você encontra</h3><ul>${l.tem.map(t => `<li>${t}</li>`).join("")}</ul></div>
       <div><h3>Horário</h3><div class="horario">${tabelaHorario(l, diaHoje)}</div></div>

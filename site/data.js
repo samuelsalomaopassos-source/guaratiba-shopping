@@ -107,9 +107,15 @@ window.LOJAS = [
     h:["0-6 15-21"], est:true },
   { slug:"instituto-oral-mais", nome:"Instituto Oral+", grupo:"servicos", num:"2", logo:"oral", cor:"#1C3FA8", tinta:"#FFFFFF",
     cat:"Odontologia e estética", frase:"Saúde integrada.",
-    texto:"Odontologia e saúde coletiva, com atendimento de emergências odontológicas, aparelho, clareamento e implantes. Também serviços estéticos como bioestimuladores, preenchedores e botox.",
-    tem:["Emergências odontológicas","Aparelho dental","Implantes","Estética facial"],
-    wa:"5573988337952", h:["1-5 8-18","6 8-12"], est:true },
+    texto:"Tratamento odontológico e estético: aparelho, clareamento e implantes, e também estética facial com bioestimuladores, preenchedores e botox.",
+    tem:["Emergências odontológicas","Tratamento odontológico","Aparelho, clareamento e implantes","Estética facial"],
+    ig:"institutooralmais", wa:"5573988337952", h:["1-6 9-18"],
+    /* destaque pedido pela loja: emergências no verão */
+    alerta:{ kicker:"Emergência odontológica no verão", texto:"Dor de dente nas férias? Atendemos urgências, também fora do horário comercial.",
+      tel:"5573988337952", telTexto:"(73) 9 8833-7952", wa:"5573988337952" },
+    atend:{ itens:[
+      { rotulo:"Agendamento", texto:"Somente pacientes particulares. Agende pelo WhatsApp ou venha até o instituto." },
+    ], nota:"Responsável técnico: Fagner Martins de Oliveira · CRO‑BA&nbsp;32197" } },
   { slug:"salao-do-shopping", nome:"Salão do Shopping", grupo:"servicos", num:"8", logo:"salao", cor:"#0E0E0E", tinta:"#E8C25A",
     cat:"Salão de beleza", frase:"Beleza sem sair da praia.",
     texto:"Design de sobrancelha, extensão de cílios, manicure e pedicure, unhas de gel, progressiva, coloração, cortes e tratamentos capilares.",
@@ -204,7 +210,7 @@ window.ORDEM_VARANDA = [
 window.NECESSIDADES = [
   { k:["agua","filtro","filtro de agua","agua salobra","abrandador","poco","analise de agua","agua amarela"], s:[["ancorp","Análise de água e filtros automáticos"]] },
   { k:["natural","integral","granel","grao","graos","tempero","organico","produtos naturais","emporio"], s:[["emporio-raizes-da-terra","Produtos naturais e da terra"],["sander-emporium","Café e produtos de empório"]] },
-  { k:["dentista","dente","odontologia","dor de dente","aparelho","clareamento","implante","botox","preenchimento","estetica"], s:[["instituto-oral-mais","Odontologia, emergências e estética facial"]] },
+  { k:["dentista","dente","odontologia","dor de dente","aparelho","clareamento","implante","botox","preenchimento","estetica","urgencia","emergencia","plantao","dente quebrado","canal","siso"], s:[["instituto-oral-mais","Dentista com urgência também fora do horário"]] },
   { k:["salao","cabelo","unha","manicure","pedicure","sobrancelha","cilios","progressiva","escova","corte de cabelo","beleza"], s:[["salao-do-shopping","Cabelo, unhas, sobrancelha e cílios"]] },
   { k:["brinquedo","brincar","piscina de bolinha","pula pula","tobogã","toboga","festa infantil","recreacao"], s:[["espaco-play-kids","Piscina de bolinhas, tobogã e brinquedos"]] },
   { k:["panela","utensilio","cozinha","toalha","copo","garrafa","organizador","utilidades","lampada","balde"], s:[["utililar","Utilidades para a casa de praia"]] },

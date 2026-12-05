@@ -471,6 +471,27 @@ body.entrando::after{opacity:1}
 .guia-pag ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0}
 .guia-pag li{font-size:15px;font-weight:600;padding:7px 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--tinta-loja) 35%,transparent);color:var(--tinta-loja)}
 .guia-pag p{font-size:14px;opacity:.75;margin:10px 0 0}
+/* destaque no topo da loja (alerta em data.js) */
+.loja-alerta{margin-top:16px;padding:16px 18px 16px;border-radius:12px;background:var(--tinta-loja);color:var(--cor);box-shadow:0 12px 28px rgba(0,0,0,.22);max-width:52ch}
+.alerta-kicker{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.alerta-pulso{flex:0 0 9px;height:9px;border-radius:50%;background:#E8913C;box-shadow:0 0 0 0 rgba(232,145,60,.6);animation:alertaPulso 2s ease-out infinite}
+@keyframes alertaPulso{70%{box-shadow:0 0 0 9px rgba(232,145,60,0)}100%{box-shadow:0 0 0 0 rgba(232,145,60,0)}}
+.alerta-txt{font-size:18px;line-height:1.4;font-weight:600;margin:8px 0 12px}
+.alerta-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.alerta-acoes a{min-height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;font-weight:700;font-size:15px;text-decoration:none;color:var(--cor);border:1.5px solid color-mix(in srgb,var(--cor) 45%,transparent);transition:transform .25s var(--ease)}
+.alerta-acoes a:first-child{background:var(--cor);color:var(--tinta-loja);border-color:transparent}
+.alerta-acoes a:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.alerta-pulso{animation:none}}
+/* "Atendimento" da loja (atend em data.js) */
+.atend-itens{display:grid;gap:10px}
+.atend-item{padding:14px 16px;border-radius:10px;background:color-mix(in srgb,var(--tinta-loja) 9%,transparent)}
+.atend-item small{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.atend-item p{font-size:17px;line-height:1.45;margin:4px 0 0}
+.atend-item a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.atend-item.destaque{background:var(--tinta-loja);color:var(--cor);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.atend-item.destaque small{opacity:.8}
+.atend-nota{font-size:13px;line-height:1.4;opacity:.7;margin:14px 0 0}
+@media (min-width:900px){.atend-itens{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 .loja-cols{display:grid;gap:28px}
 .loja-cols h3{font-size:22px;font-weight:700;margin-bottom:12px}
 .loja-cols ul{list-style:none;display:grid;gap:8px}
