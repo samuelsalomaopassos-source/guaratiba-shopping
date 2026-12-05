@@ -975,3 +975,36 @@ body.mapa-mao .walk{cursor:pointer}
   .pc-credito{display:none}
 }
 @media (prefers-reduced-motion:reduce){ .pc-carta{transform:rotateZ(-1.6deg) rotateY(calc(var(--v) * 180deg))} }
+
+/* ---------- assinatura: by OFFSET studio ---------- */
+/* na abertura: o nome entra "fora de registro" (como numa impressão offset desalinhada) e se alinha */
+.intro-status{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 30px)}
+.intro-assina{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;line-height:1;letter-spacing:.2em;
+  color:rgba(251,243,226,.4);opacity:0;animation:introSome .8s 1.2s ease forwards}
+.intro-assina span{font-weight:300}
+.intro-assina b{position:relative;display:inline-block;margin:0 .15em 0 .4em;font-weight:600;letter-spacing:.36em;color:rgba(251,243,226,.82)}
+.intro-assina b::before,.intro-assina b::after{content:attr(data-t);position:absolute;left:0;top:0;pointer-events:none;
+  animation:introRegistro 1.4s 1.2s cubic-bezier(.65,0,.35,1) both}
+.intro-assina b::before{color:#EAC955;--dx:3px;--dy:-2px}
+.intro-assina b::after{color:#57A9BB;--dx:-3px;--dy:2px}
+@keyframes introRegistro{0%,35%{transform:translate(var(--dx),var(--dy));opacity:.9}100%{transform:none;opacity:0}}
+html.intro-visto .intro-assina{animation-delay:0s;animation-duration:.3s}
+html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after{animation:none;opacity:0}
+@media (prefers-reduced-motion:reduce){
+  .intro-assina{animation-duration:.01s!important;animation-delay:0s!important}
+  .intro-assina b::before,.intro-assina b::after{animation:none;opacity:0}
+}
+/* no verso do postal: crédito de gráfica correndo pela linha do meio, com a marca de registro da impressão offset */
+.pc-msg{position:relative}
+.pc-edicao{position:absolute;right:-.11cqw;top:50%;transform:translate(50%,-50%) rotate(180deg);writing-mode:vertical-rl;
+  display:flex;align-items:center;gap:.7cqw;padding:1.2cqw 0;background:#fbf6ea;color:#ab9a7d;text-decoration:none;white-space:nowrap;
+  font-size:max(9px,1.05cqw);line-height:1;letter-spacing:.16em;transition:color .2s}
+.pc-edicao b{font-weight:700;letter-spacing:.28em;color:#8f7d60;transition:color .2s}
+.pc-reg{width:1.15em;height:1.15em;flex:0 0 auto}
+.pc-edicao:hover,.pc-edicao:focus-visible,.pc-edicao:hover b,.pc-edicao:focus-visible b{color:var(--verde-marca,#12603F)}
+.pc-assina{text-decoration:none;color:inherit}
+.pc-assina b{font-weight:700;letter-spacing:.18em}
+@media (max-aspect-ratio:4/5){
+  .pc-msg{position:static}
+  .pc-edicao{right:auto;top:auto;left:50%;bottom:1.3cqw;transform:translateX(-50%);writing-mode:horizontal-tb;padding:0 2cqw;gap:1.4cqw;font-size:max(9px,2.2cqw)}
+}

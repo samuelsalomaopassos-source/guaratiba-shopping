@@ -913,7 +913,21 @@ const Postal = (() => {
     const W = 1800, H = 1200, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
     papel(ctx, W, H, true);
     const top = 79, lado = 83, fundo = H - 72, colE = 856, div = lado + colE + 32, xD = div + 34, fimD = W - lado;
-    ctx.fillStyle = "#d8c8aa"; ctx.fillRect(div - 2, top, 4, fundo - top);
+    // crédito de gráfica correndo pela linha do meio, de baixo para cima, como nos postais impressos em offset
+    {
+      const tam = 21, partes = [["by ", 400, .16, "#ab9a7d"], ["OFFSET", 700, .3, "#8f7d60"], [" studio", 400, .16, "#ab9a7d"], ["   ·   offsetstudio.com.br", 400, .08, "#ab9a7d"]];
+      const mede = ([t, p, e]) => { ctx.font = `${p} ${tam}px Jost, sans-serif`; return [...t].reduce((a, c) => a + ctx.measureText(c).width, 0) + tam * e * (t.length - 1); };
+      const reg = 22, gapR = 14, larg = partes.reduce((a, pt, i) => a + mede(pt) + (i ? tam * pt[2] : 0), 0) + reg + gapR;
+      const cy = (top + fundo) / 2, vao = larg / 2 + 18;   // a linha do meio se abre para o crédito
+      ctx.fillStyle = "#d8c8aa"; ctx.fillRect(div - 2, top, 4, cy - vao - top); ctx.fillRect(div - 2, cy + vao, 4, fundo - cy - vao);
+      ctx.save(); ctx.translate(div, cy); ctx.rotate(-Math.PI / 2);
+      let x = -larg / 2;
+      ctx.strokeStyle = "#ab9a7d"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(x + reg / 2, 0, reg * .3, 0, 7); ctx.moveTo(x + reg / 2, -reg / 2); ctx.lineTo(x + reg / 2, reg / 2); ctx.moveTo(x, 0); ctx.lineTo(x + reg, 0); ctx.stroke();
+      x += reg + gapR; ctx.textBaseline = "middle";
+      partes.forEach((pt, i) => { const [t, p, e, c] = pt; if (i) x += tam * e; ctx.font = `${p} ${tam}px Jost, sans-serif`; ctx.fillStyle = c; x += letras(ctx, t, x, 1, tam * e, "left"); });
+      ctx.restore();
+    }
     ctx.textBaseline = "alphabetic";
     // AVISOS
     ctx.font = "700 27px Jost, sans-serif"; ctx.fillStyle = "#c8502a";
