@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
 <link rel="preload" href="assets/tex/telha.webp" as="image">
 <link rel="preload" href="assets/tex/madeira.webp" as="image">
-<link rel="stylesheet" href="styles.css?v=105">
-<script src="intro.js?v=105"></script>
+<link rel="stylesheet" href="styles.css?v=106">
+<script src="intro.js?v=106"></script>
 </head>
 <body>
 <!-- Abertura: o sol do Guaratiba nasce enquanto a varanda carrega por trás -->
@@ -138,6 +138,23 @@
 
     <section class="bay bay-praca bay-saida" id="praca" aria-labelledby="pracaTitulo">
       <!-- Depois da última loja a varanda acaba e a cena vira um cartão-postal (ver #postal). -->
+      <!-- fim do prédio com volume: pilar de canto e a lateral (oitão, testeira, telhas e parede) em perspectiva, desenhada por app.js -->
+      <div class="pilar pilar-fim" aria-hidden="true"><span class="mao e"></span><i></i></div>
+      <div class="fim-predio" id="fimPredio" aria-hidden="true">
+        <svg class="fp-parede"><defs><pattern id="fpReboco" patternUnits="userSpaceOnUse" width="420" height="420"><image href="assets/tex/reboco.webp" width="420" height="420"/></pattern>
+          <linearGradient id="fpLuz" x1="0" x2="1"><stop offset="0" stop-color="#ffc478" stop-opacity=".34"/><stop offset=".7" stop-color="#ffb060" stop-opacity="0"/></linearGradient>
+          <linearGradient id="fpCanto" x1="0" x2="1"><stop offset="0" stop-color="#1c120a" stop-opacity=".28"/><stop offset=".18" stop-color="#1c120a" stop-opacity="0"/></linearGradient>
+          <linearGradient id="fpBeiral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a04" stop-opacity=".42"/><stop offset=".4" stop-color="#140a04" stop-opacity=".08"/><stop offset="1" stop-color="#140a04" stop-opacity=".16"/></linearGradient></defs>
+          <polygon class="fp-muro" fill="#efe9dc"/><polygon class="fp-muro" fill="url(#fpReboco)" opacity=".9"/>
+          <polygon class="fp-muro fp-luz" fill="url(#fpLuz)"/><polygon class="fp-muro" fill="url(#fpCanto)"/>
+          <polygon class="fp-muro" fill="url(#fpBeiral)"/><polygon class="fp-rodape" fill="#8a8073"/></svg>
+        <svg class="fp-telha"><defs><pattern id="fpTelha" patternUnits="userSpaceOnUse" width="100" height="100"><image href="assets/tex/telha.webp" width="100" height="100"/></pattern></defs>
+          <polygon class="fp-agua" fill="#9b4424"/><polygon class="fp-agua" fill="url(#fpTelha)"/>
+          <polygon class="fp-capa" fill="#8a3a1c"/><polygon class="fp-capa" fill="url(#fpTelha)" opacity=".55"/><polyline class="fp-fio" fill="none" stroke="#4a1c0c" stroke-width="2"/></svg>
+        <svg class="fp-madeira"><defs><pattern id="fpMadeira" patternUnits="userSpaceOnUse" width="600" height="600"><image href="assets/tex/madeira.webp" width="600" height="600"/></pattern></defs>
+          <polygon class="fp-test" fill="#5b3a22"/><polygon class="fp-test" fill="url(#fpMadeira)" opacity=".8"/><polyline class="fp-test-luz" fill="none" stroke="rgba(255,226,190,.25)" stroke-width="1.5"/></svg>
+        <svg class="fp-grade"><polygon class="fp-tudo"/></svg>
+      </div>
       
       <div class="sr" id="saidaSr">
         <h2 id="pracaTitulo">Fim da varanda: um postal do Guaratiba Shopping</h2>
@@ -235,8 +252,8 @@
   </div>
 </noscript>
 
-<script src="data.js?v=105"></script>
-<script src="sky.js?v=105"></script>
-<script src="app.js?v=105"></script>
+<script src="data.js?v=106"></script>
+<script src="sky.js?v=106"></script>
+<script src="app.js?v=106"></script>
 </body>
 </html>

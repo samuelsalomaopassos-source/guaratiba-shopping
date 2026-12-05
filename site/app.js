@@ -601,11 +601,59 @@ walk.addEventListener("wheel", e => {
   walk.addEventListener("touchend", solta, { passive: true });
   walk.addEventListener("touchcancel", solta, { passive: true });
 })();
+/* Fim do prédio com volume: quando a ponta da varanda passa do meio da tela, aparece a lateral
+   em perspectiva (ponto de fuga na linha do chão, a 3/4 da tela). Oitão do telhado
+   com a capa de telhas, testeira de madeira e a parede de reboco na sombra. */
+const fimPredio = (() => {
+  const box = $("#fimPredio"), praca = $("#praca"); if (!box) return () => {};
+  const q = c => [...box.querySelectorAll(c)];
+  const muro = q(".fp-muro"), rodape = q(".fp-rodape"), agua = q(".fp-agua"), capa = q(".fp-capa"),
+    fio = q(".fp-fio"), test = q(".fp-test"), testLuz = q(".fp-test-luz"), tudo = q(".fp-tudo");
+  const pTelha = $("#fpTelha"), pTelhaImg = pTelha.querySelector("image");
+  let M = null, ult = "";
+  const medir = () => {
+    const r = $(".roof"), f = $(".fascia"), cs = getComputedStyle(r);
+    M = { rt: parseFloat(cs.top), rh: parseFloat(cs.height), fh: parseFloat(getComputedStyle(f).height), ft: parseFloat(getComputedStyle($(".chao")).top) };
+  };
+  addEventListener("resize", () => { M = null; ult = ""; });
+  const pts = a => a.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" ");
+  const set = (els, a, attr = "points") => els.forEach(el => el.setAttribute(attr, typeof a === "string" ? a : pts(a)));
+  return function (x) {
+    const W = innerWidth, e = praca.offsetLeft - x;
+    if (e > W + 40 || e < -W * .6) return;
+    if (!M) medir();
+    const { rt, rh, fh, ft } = M, cx = W * .75, vy = ft, ee = Math.min(e, cx);   // ponto de fuga um pouco à direita: a lateral aparece antes do postal
+    const sr = .9, sb = .8;                                   // fundo do oitão (cumeeira) e da parede de trás
+    const P = (y, sc) => [cx + (ee - cx) * sc - e, vy + (y - vy) * sc];
+    const yE = rt + rh, Yr = vy + (rt - vy) / sr;             // beiral na frente e a cumeeira (3D)
+    const t = fh * 1.35, cap = rh * .13;                      // testeira e capa de telhas
+    const chave = `${Math.round(ee)}|${W}|${rt}`; if (chave === ult) return; ult = chave;
+    const FE = P(yE, 1), R = P(Yr, sr), BE = P(yE, sb), BB = P(ft, sb), FB = [0, ft];
+    const d = (p, dy, sc) => [p[0], p[1] + dy * sc];
+    const RR = [R[0], rt];
+    // parede da lateral (debaixo da testeira até o chão)
+    set(muro, [FB, d(FE, t, 1), d(RR, t, sr), d(BE, t, sb), BB]);
+    set(rodape, [[0, ft - ft * .026], d(BB, -ft * .026, sb), BB, FB]);
+    // água da frente do telhado que passa da ponta (triângulo) e a capa de telhas do oitão
+    set(agua, [[0, rt], RR, FE]);
+    set(capa, [d(FE, -cap, 1), d(RR, -cap * .6, sr), d(BE, -cap, sb), BE, RR, FE]);
+    set(fio, [FE, RR, BE]);
+    // testeira de madeira acompanhando o caimento
+    set(test, [FE, RR, BE, d(BE, t, sb), d(RR, t, sr), d(FE, t, 1)]);
+    set(testLuz, [FE, RR, BE]);
+    set(tudo, [FB, FE, d(FE, -cap, 1), d(RR, -cap * .6, sr), d(BE, -cap, sb), BB]);
+    // telha com o mesmo tamanho e alinhamento da textura do telhado
+    const tile = rh * 3.3; pTelha.setAttribute("width", tile); pTelha.setAttribute("height", tile);
+    pTelhaImg.setAttribute("width", tile); pTelhaImg.setAttribute("height", tile);
+    pTelha.setAttribute("x", (-(praca.offsetLeft % tile)).toFixed(1)); pTelha.setAttribute("y", rt.toFixed(1));
+  };
+})();
 let rafP = 0;
 const plano = $(".chao-plano");
 function aoRolar() {
   rafP = 0;
   const x = walk.scrollLeft;
+  fimPredio(x);
   plano.style.transform = `rotateX(-52deg) translate3d(${(-(x % 520)).toFixed(1)}px,0,0)`;
   if (!reduz) {
     $("#palms").style.transform = `translate3d(${(-x * 0.22).toFixed(1)}px,0,0)`;
@@ -765,7 +813,7 @@ const Postal = (() => {
   }
   function atualiza() {
     const x = walk.scrollLeft;
-    const z0 = zona.offsetLeft - innerWidth * .7, z1 = zona.offsetLeft + zona.offsetWidth - innerWidth;
+    const z0 = zona.offsetLeft - innerWidth * .45, z1 = zona.offsetLeft + zona.offsetWidth - innerWidth;
     zSpan = [z0, z1];
     const p = cl((x - z0) / Math.max(1, z1 - z0));
     window.GSViagem.p = p;

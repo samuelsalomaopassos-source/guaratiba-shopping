@@ -728,6 +728,17 @@ body.escuro .saida-dica{background:rgba(16,13,22,.72);color:var(--creme-claro)}
 body.escuro .bay-saida .credito{color:var(--creme-claro)}
 .bay-saida .credito a{color:inherit}
 
+/* fim do prédio com volume (a lateral em perspectiva é calculada em app.js > fimPredio) */
+.pilar-fim{left:-11px}
+.fim-predio{position:absolute;left:0;top:0;width:100vw;height:100%;pointer-events:none;z-index:2}
+.fim-predio svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+/* a lateral fica na sombra; de tarde, com o sol do lado dela, clareia um pouco */
+.fp-parede{filter:brightness(calc((.6 + var(--dia) * .42 + var(--noite) * .3) * (.72 + max(0, var(--sx)) * var(--dia) * .2)))}
+.fp-luz{opacity:var(--noite)}
+.fp-telha{filter:brightness(calc((.42 + var(--dia) * .62 + var(--noite) * .14) * .88)) saturate(1.05)}
+.fp-madeira{filter:brightness(calc(.35 + var(--dia) * .5 + var(--noite) * .25))}
+.fp-grade .fp-tudo{fill:var(--grade)}
+
 /* ---------- abertura: o sol nasce enquanto a varanda carrega ---------- */
 .intro{position:fixed;inset:0;z-index:9999;pointer-events:auto;--h:54%;
   animation:introSeguranca 0s 9s forwards}
