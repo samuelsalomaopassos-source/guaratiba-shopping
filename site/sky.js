@@ -1,5 +1,5 @@
 /* Céu em WebGL: gradiente atmosférico pela altura do sol, halo, nuvens volumétricas (fbm),
-   estrelas e lua. Fallback: cor CSS do .sky. */
+   estrelas e o halo da lua. Fallback: cor CSS do .sky. */
 window.Ceu = (() => {
   const cv = document.getElementById("ceu");
   const gl = cv && (cv.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false }) || cv.getContext("experimental-webgl"));
@@ -56,11 +56,8 @@ void main(){
   col+=vec3(.55,.6,.85)*via*.10*uNight*smoothstep(.1,.5,y);
   col+=vec3(1.,.97,.9)*st*uNight*smoothstep(.0,.2,y);
   col+=vec3(.95,.55,.25)*pow(1.-y,6.)*.10*uNight;
-  // lua com halo
+  // halo da lua (o disco é desenhado em SVG por cima, em resolução cheia: #lua)
   vec2 mp=vec2(uMoon.x*asp,uMoon.y); float md=distance(q,mp);
-  float disc=smoothstep(.034,.03,md); float lit=smoothstep(.0,.02,distance(q,mp+vec2(.016,.008))-.028);
-  float crat=md<.04?n((q-mp)*120.)*.18:0.;
-  col=mix(col,vec3(.95,.94,.88)-crat,disc*lit*uMoonVis);
   col+=vec3(.55,.68,.95)*(exp(-md*7.)*.20+exp(-md*22.)*.15)*uMoonVis;
   // nuvens: cúmulos iluminados pelo sol (luz medida na direção do sol) + véus altos
   vec2 cp=vec2(q.x*1.6+uScroll*.00016+uTime*.008,(uv.y-uHorizon)*5.2);

@@ -74,6 +74,10 @@ a{color:inherit}
 @keyframes bate2{from{transform:rotate(-18deg)}to{transform:rotate(14deg)}}
 @keyframes voa{0%{transform:translate(0,0)}50%{transform:translate(60vw,-3vh)}100%{transform:translate(125vw,1vh)}}
 
+/* lua: desenho em SVG nítido, dentro do .sky (atrás dos coqueiros e pássaros); o halo largo vem do céu (sky.js) */
+.lua{position:absolute;left:0;top:0;width:clamp(40px,6.6svh,64px);aspect-ratio:1;pointer-events:none;transform:translate(-50%,-50%);will-change:transform;
+  opacity:calc(var(--lua-vis,0) * (1 - var(--lua-nuvem,.2) * .55));transition:opacity .5s}
+.lua-svg{width:100%;height:100%;display:block;overflow:visible;transform:rotate(-8deg)}
 .sun{position:fixed;z-index:1;width:clamp(58px,8vw,96px);aspect-ratio:1;left:0;top:0;touch-action:none;cursor:grab;transform:translate(-50%,-50%);border-radius:50%;transition:opacity .5s;will-change:transform}
 .sun:active{cursor:grabbing}
 .sun::before{content:"";position:absolute;inset:-40%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.75),rgba(255,214,140,.25) 40%,rgba(255,214,140,0) 68%)}

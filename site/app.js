@@ -308,6 +308,48 @@ NA_ORDEM.forEach((l, i) => {
 baysEl.innerHTML = html;
 $("#totemSun").innerHTML = sol("#F4F1EA");
 $("#sun").innerHTML = sol("#FFF4D6", "sol");
+/* lua em SVG (nítida em qualquer tela): crescente com terminador suave, mares, crateras suaves,
+   textura de regolito e a luz cinzenta da Terra no lado escuro */
+$("#lua").innerHTML = `<svg viewBox="-60 -60 120 120" class="lua-svg">
+  <defs>
+    <radialGradient id="luaBase" cx="-.28" cy=".22" r=".95" fx="-.4" fy=".3"><stop offset="0" stop-color="#FFFDF4"/><stop offset=".55" stop-color="#EEEBDD"/><stop offset="1" stop-color="#C9C6BA"/></radialGradient>
+    <radialGradient id="luaBorda" r=".5" cx=".5" cy=".5"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3A3F52" stop-opacity=".35"/></radialGradient>
+    <radialGradient id="luaCinza" cx=".55" cy=".4" r=".7"><stop offset="0" stop-color="#1F2843"/><stop offset="1" stop-color="#121931"/></radialGradient>
+    <filter id="luaDesfoca" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="luaMar" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="luaBrilho" filterUnits="userSpaceOnUse" x="-110" y="-110" width="220" height="220"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="luaCrat" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".45"/></filter>
+    <filter id="luaGrao"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .34  0 0 0 0 .32  0 0 0 -1.25 .78"/></filter>
+    <clipPath id="luaDisco"><circle r="50"/></clipPath>
+    <mask id="luaFase" maskUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120">
+      <circle r="50" fill="#fff"/><circle cx="25" cy="-12.5" r="44" fill="#000" filter="url(#luaDesfoca)"/>
+    </mask>
+  </defs>
+  <g filter="url(#luaBrilho)" opacity=".85"><circle r="52" fill="#DDE7FF" mask="url(#luaFase)"/></g>
+  <g clip-path="url(#luaDisco)">
+    <circle r="50" fill="url(#luaCinza)" opacity=".8"/>
+    <g mask="url(#luaFase)">
+      <circle r="50" fill="url(#luaBase)"/>
+      <g fill="#9C9A92" filter="url(#luaMar)" opacity=".55">
+        <ellipse cx="-22" cy="-20" rx="15" ry="11" transform="rotate(-20 -22 -20)"/>
+        <ellipse cx="-34" cy="2" rx="9" ry="13"/>
+        <ellipse cx="-12" cy="6" rx="11" ry="8"/>
+        <ellipse cx="-26" cy="24" rx="12" ry="7" transform="rotate(25 -26 24)"/>
+        <ellipse cx="6" cy="-24" rx="10" ry="7"/>
+        <ellipse cx="-4" cy="26" rx="8" ry="6"/>
+      </g>
+      <rect x="-50" y="-50" width="100" height="100" filter="url(#luaGrao)" opacity=".45"/>
+      <g filter="url(#luaCrat)">
+        <circle cx="-18" cy="36" r="3.4" fill="#F7F5EC" opacity=".55"/><circle cx="-17.2" cy="36.8" r="2.2" fill="#A9A79E" opacity=".55"/>
+        <circle cx="-38" cy="-14" r="3" fill="#A9A69C" opacity=".45"/><circle cx="-38.9" cy="-14.9" r="3" fill="none" stroke="#FFFDF4" stroke-opacity=".35" stroke-width=".8"/>
+        <circle cx="-9" cy="-37" r="2.4" fill="#A9A69C" opacity=".4"/>
+        <circle cx="-30" cy="13" r="1.8" fill="#A4A198" opacity=".35"/><circle cx="-41" cy="22" r="1.5" fill="#A4A198" opacity=".35"/>
+        <circle cx="-21" cy="-5" r="1.4" fill="#A4A198" opacity=".3"/><circle cx="-26" cy="-35" r="1.6" fill="#A4A198" opacity=".35"/>
+      </g>
+      <circle r="50" fill="url(#luaBorda)"/>
+    </g>
+  </g>
+</svg>`;
 document.querySelectorAll(".palm-front").forEach((el, i) => el.innerHTML = `<div class="palm" style="inset:0">${coqueiro({ anima: true, cor: "#2a5232", cor2: "#3b6a3c", tronco: "#7a634a", coco: "#56662b", seed: 7 + i * 5, inv: i === 1 })}</div>`);
 $("#frontaoSol").innerHTML = sol();
 $("#lnkMaps").href = S.maps;
@@ -326,7 +368,7 @@ $("#lnkIg").href = `https://instagram.com/${S.instagram}`;
   let p = "";
   for (let i = 0; i < 13; i++) {
     const x = i * 30 + ((i * 37) % 12), h = 70 + ((i * 53) % 30), far = i % 3 === 0;
-    p += `<div class="palm balanca" style="--d:${(5 + (i % 4)).toFixed(1)}s;animation-delay:${(-18 + x * .03 + (i % 3) * .25).toFixed(2)}s;left:${x}vw;height:${far ? h * .8 : h}%;width:${(h * .14).toFixed(1)}svh;opacity:${far ? .78 : 1}">${coqueiro({ cor: far ? "#22312b" : "#121c17", seed: i + 3, inv: i % 2 })}</div>`;
+    p += `<div class="palm balanca" style="--d:${(5 + (i % 4)).toFixed(1)}s;animation-delay:${(-18 + x * .03 + (i % 3) * .25).toFixed(2)}s;left:${x}vw;height:${far ? h * .8 : h}%;width:${(h * .14).toFixed(1)}svh;opacity:${far ? "calc(1 - .22 * (1 - var(--noite,0)))" : 1}">${coqueiro({ cor: far ? "#22312b" : "#121c17", seed: i + 3, inv: i % 2 })}</div>`;
   }
   $("#palms").innerHTML = p;
   let b = "";
@@ -398,6 +440,9 @@ function aplicarHora({ leve = false } = {}) {
   sunEl.style.opacity = s.vis ? 1 : 0; sunEl.style.pointerEvents = s.vis ? "auto" : "none";
   const hm = hora < 12 ? hora + 24 : hora;
   const m = posAstro(hm, 18.5, 30);
+  const luaEl = $("#lua");
+  luaEl.style.transform = `translate3d(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px,0) translate(-50%,-50%)`;
+  luaEl.style.setProperty("--lua-vis", m.vis ? n.toFixed(2) : 0);
   const roof = roofTop();
   const ht0 = fmtH(hora === 24 ? 23.99 : hora);
   $("#horaTxt").textContent = hora >= 24 ? "0h" : ht0;
@@ -1570,6 +1615,7 @@ const Tempo = (() => {
     $("#tempoSr").textContent = `${d.t}, ${Math.round(x.temp)} graus${manual ? " às " + fmtH(h) : " agora"}. Abrir a previsão do tempo`;
     const cover = x.cloud != null ? Math.max(d.cover * .6, x.cloud) : d.cover;
     Ceu.set({ cover: Math.min(1, cover), rain: d.rain });
+    setVar("--lua-nuvem", Math.min(1, cover).toFixed(2));   // céu fechado apaga a lua
     if (!$("#tempo").hidden) painel();
   }
   function dica(code, temp, noiteF) {
