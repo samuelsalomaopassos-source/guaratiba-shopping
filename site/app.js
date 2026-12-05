@@ -802,7 +802,7 @@ const Postal = (() => {
   window.GSViagem = { p: 0 };
   function pinta() {
     const q = Math.round(hora * 4) / 4;
-    if (q !== ultimaArte) { ultimaArte = q; $("#pcArte").innerHTML = arte(q); }
+    if (q !== ultimaArte) { ultimaArte = q; $("#pcArte").innerHTML = arte(q); if (ativo) preparaImagem(); }
   }
   function entra() {
     const d = new Date();
@@ -810,6 +810,7 @@ const Postal = (() => {
     $("#pcCarimbo").innerHTML = carimbo(d);
     $("#pcLegenda").textContent = `Praia de Guaratiba · Prado, Bahia · ${DIAS[d.getDay()]}, ${fmtH(d.getHours() + d.getMinutes() / 60)}`;
     pinta();
+    preparaImagem();
   }
   function atualiza() {
     const x = walk.scrollLeft;
@@ -840,10 +841,74 @@ const Postal = (() => {
     walk.scrollTo({ left: z0 + alvo * (z1 - z0), behavior: reduz ? "auto" : "smooth" });
   }
   $("#pcVirar").addEventListener("click", vira);
+  /* Imagem do postal (frente, com o céu da hora) em JPG 1800×1200, para ir junto com o link.
+     Fica pronta assim que o postal aparece, porque o celular só deixa compartilhar logo depois do toque. */
+  const carrega = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+  let solData = null, imgPronta = null, imgChave = "", imgFazendo = null;
+  async function solDataURL() {
+    if (solData) return solData;
+    const b = await (await fetch("assets/marca/sol.webp")).blob();
+    return solData = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); });
+  }
+  function letras(ctx, txt, x, y, esp) {          // texto centralizado com espaçamento entre letras (funciona em qualquer navegador)
+    const ls = [...txt], ws = ls.map(c => ctx.measureText(c).width), tot = ws.reduce((a, b) => a + b, 0) + esp * (ls.length - 1);
+    let cx = x - tot / 2; ctx.textAlign = "left";
+    ls.forEach((c, i) => { ctx.fillText(c, cx, y); cx += ws[i] + esp; });
+  }
+  async function geraImagem() {
+    const q = Math.round(hora * 4) / 4, legenda = $("#pcLegenda").textContent, chave = q + "|" + legenda;
+    if (imgPronta && imgChave === chave) return imgPronta;
+    if (imgFazendo && imgFazendo.chave === chave) return imgFazendo.p;
+    const p = (async () => {
+      const W = 1800, H = 1200, m = W * .028, base = W * .064, aw = W - 2 * m, ah = H - m - base;
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      // papel do postal
+      ctx.fillStyle = "#fbf6ea"; ctx.fillRect(0, 0, W, H);
+      const pg = ctx.createLinearGradient(0, 0, W, H); pg.addColorStop(0, "rgba(255,255,255,.5)"); pg.addColorStop(1, "rgba(0,0,0,.03)");
+      ctx.fillStyle = pg; ctx.fillRect(0, 0, W, H);
+      // a arte (o shopping na luz da hora), com o sol da marca embutido
+      const sol = await solDataURL();
+      const svg = arte(q).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${aw}" height="${ah}" `).replaceAll("assets/marca/sol.webp", sol);
+      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+      try { ctx.drawImage(await carrega(url), m, m, aw, ah); } finally { URL.revokeObjectURL(url); }
+      // título: LEMBRANÇA DO + nome oficial
+      await document.fonts.load(`700 ${Math.round(W * .021)}px Jost`).catch(() => {});
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2;
+      ctx.font = `700 ${Math.round(W * .021)}px Jost, sans-serif`; ctx.fillStyle = "#FBF5E8"; ctx.textBaseline = "top";
+      letras(ctx, "LEMBRANÇA DO", W / 2, W * .075, W * .021 * .5);
+      const nome = await carrega("assets/marca/palavra-creme.webp"), nw = W * .5, nh = nw * nome.naturalHeight / nome.naturalWidth;
+      ctx.shadowBlur = W * .009; ctx.shadowOffsetY = W * .0035; ctx.shadowColor = "rgba(0,0,0,.4)";
+      ctx.drawImage(nome, (W - nw) / 2, W * .075 + W * .021 * 1.25 + W * .012, nw, nh);
+      ctx.restore();
+      // legenda no rodapé do papel
+      ctx.font = `400 ${Math.round(W * .017)}px Jost, sans-serif`; ctx.fillStyle = "#7a6650"; ctx.textBaseline = "middle";
+      letras(ctx, legenda, W / 2, H - base / 2, W * .017 * .1);
+      const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .92));
+      return new File([blob], "postal-guaratiba-shopping.jpg", { type: "image/jpeg" });
+    })();
+    imgFazendo = { chave, p };
+    try { imgPronta = await p; imgChave = chave; return imgPronta; } finally { if (imgFazendo && imgFazendo.p === p) imgFazendo = null; }
+  }
+  const preparaImagem = () => { const f = () => geraImagem().catch(() => {}); ("requestIdleCallback" in window) ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 400); };
+  window.__postalImagem = geraImagem;   // usado nos testes
   $("#pcMandar").addEventListener("click", async () => {
     const url = location.origin + location.pathname;
     const texto = "Te mandei um postal do Guaratiba Shopping, na Praia de Guaratiba (Prado, BA). Dá uma passeada pela varanda:";
-    if (navigator.share) { try { await navigator.share({ title: "Postal do Guaratiba Shopping", text: texto, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    let arq = null;
+    try { arq = await geraImagem(); } catch (e) {}
+    // 1) celular: a imagem do postal + o texto com o link, juntos (o link vai no texto porque alguns apps ignoram o campo url quando há imagem)
+    if (arq && navigator.canShare && navigator.canShare({ files: [arq] })) {
+      try { await navigator.share({ files: [arq], title: "Postal do Guaratiba Shopping", text: `${texto} ${url}` }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; if (e && e.name === "NotAllowedError") { toast("O postal está pronto. Toque de novo para mandar."); return; } }
+    }
+    // 2) sem envio de imagem (alguns computadores): baixa a imagem e abre o WhatsApp com o link
+    if (arq) {
+      const a = document.createElement("a"), u = URL.createObjectURL(arq);
+      a.href = u; a.download = arq.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+      toast("Imagem do postal baixada. Anexe na conversa junto com o link.", 4200);
+    }
+    if (navigator.share && !arq) { try { await navigator.share({ title: "Postal do Guaratiba Shopping", text: texto, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     window.open(`https://wa.me/?text=${encodeURIComponent(texto + " " + url)}`, "_blank", "noopener");
   });
   let raf = 0;
