@@ -686,8 +686,77 @@ function casaSorriso(l) {
       <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span></span>
     </a>`;
 }
+/* ---------- Sorriso Baiano: fachada de pergolado (6/dez), como a casa é vista da calçada do shopping ----------
+   Calha de alumínio no alto, o toldo preto enrolado na frente da viga, pilares de madeira rústica (o da esquerda
+   tomado de folhagem com flores), a placa redonda luminosa no canto (com as cores oficiais do Café & Bistrô:
+   turbante vinho e faixa dourada, a paleta do manual que mais bate com a placa de verdade), varal de lâmpadas,
+   cascata de luzinhas e o meio-fio branco do deck. O telhado de telha do shopping continua por cima, como na foto da frente.
+   Para voltar à casa de empena (versão até a v=111), basta trocar FACHADA_SORRISO para "empena". */
+const FACHADA_SORRISO = "pergolado";
+function casaSorrisoPergolado(l) {
+  const f = n => n.toFixed(1);
+  // varal de lâmpadas logo abaixo do toldo, de pilar a pilar
+  const varal = (() => {
+    let d = "", bulbs = "";
+    for (let k = 0; k < 5; k++) {
+      const x0 = k * 20, x1 = x0 + 20, sag = 4.2;
+      d += `M${x0} 1 Q${x0 + 10} ${1 + sag * 2} ${x1} 1 `;
+      for (let j = 1; j < 4; j++) { const t = j / 4, x = x0 + 20 * t, y = 1 + 2 * sag * 2 * t * (1 - t); bulbs += `<circle cx="${f(x)}" cy="${f(y + 1.4)}" r="1"/>`; }
+    }
+    return `<svg class="cs-varal" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d140d" stroke-width=".4"/><g class="cs-bulbos">${bulbs}</g></svg>`;
+  })();
+  // pilar da esquerda tomado de folhagem com flores vermelhas e rosa (como na foto da frente)
+  const trepadeira = (() => {
+    const r = rnd(58), verdes = ["#24452a", "#2f5a2a", "#3f6b35", "#4f7f3f", "#5d8a45"], flores = ["#c8243a", "#e0364a", "#ef5d9a", "#f27fb0", "#d93a80"];
+    const meia = y => (17 + 4 * Math.sin(y / 23) + 2.5 * Math.sin(y / 9 + 1)) * (y > 170 ? Math.max(.25, 1 - (y - 170) / 70) : 1);
+    let fundo = "", folhas = "", fl = "";
+    for (let k = 0; k < 110; k++) { const y = r() * 232, w = meia(y), x = 40 + (r() * 2 - 1) * w;
+      fundo += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(5 + r() * 3)}" ry="${f(3 + r() * 2)}" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`; }
+    for (let k = 0; k < 190; k++) { const y = r() * 236, w = meia(y) + 2, x = 40 + (r() * 2 - 1) * w;
+      folhas += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(3.8 + r() * 2.6)}" ry="${f(1.9 + r() * 1.3)}" fill="${verdes[1 + Math.floor(r() * 4)]}" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`; }
+    for (let k = 0; k < 44; k++) { const y = 4 + r() * 200, w = meia(y), x = 40 + (r() * 2 - 1) * w * .9, c = flores[Math.floor(r() * 5)];
+      fl += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.3 + r() * 1.5)}" fill="${c}"/><circle cx="${f(x - .6)}" cy="${f(y - .7)}" r="${f(.9)}" fill="#ffd2dc" opacity=".55"/>`; }
+    // ramos soltos que escapam da coluna
+    let ramos = "";
+    for (let k = 0; k < 4; k++) { const x0 = 40 + (k % 2 ? 14 : -14), y0 = 40 + k * 38, x1 = x0 + (k % 2 ? 9 : -9);
+      ramos += `<path d="M${x0} ${y0}q${(x1 - x0) / 2} 8 ${x1 - x0} 22" fill="none" stroke="#2f5a2a" stroke-width="1.3"/><circle cx="${x1}" cy="${y0 + 22}" r="2.4" fill="${flores[k + 1]}"/>`; }
+    return `<svg class="cs-trepadeira" viewBox="0 0 80 240" aria-hidden="true"><g fill="#1b3320" opacity=".9">${fundo}</g>${ramos}${folhas}${fl}</svg>`;
+  })();
+  // flores rosa penduradas no alto do pilar da direita
+  const penca = (() => {
+    const r = rnd(23), cores = ["#e8478f", "#f06aa6", "#d93a80", "#f58bbb"];
+    let g = "";
+    for (let k = 0; k < 46; k++) { const t = r(), y = t * 80, x = 25 + (r() * 2 - 1) * (11 - t * 6), verde = r() < .32;
+      g += verde ? `<ellipse cx="${f(x)}" cy="${f(y)}" rx="3.2" ry="1.6" fill="${["#2f5a2a", "#3f6b35", "#4f7f3f"][k % 3]}" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`
+        : `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 1.6)}" fill="${cores[k % 4]}"/>`; }
+    return `<svg class="cs-penca" viewBox="0 0 50 90" aria-hidden="true">${g}</svg>`;
+  })();
+  // cascata de luzinhas na quina da direita (fios de alturas diferentes, lâmpadas miúdas)
+  const cascata = (() => {
+    const r = rnd(31);
+    let fios = "", gotas = "";
+    for (let i = 0; i < 12; i++) { const x = 3 + i * 6.4 + (r() - .5) * 1.4, L = 24 + r() * 40;
+      fios += `M${f(x)} 0V${f(L)}`;
+      for (let y = 4 + r() * 3; y < L; y += 5.2 + r() * 1.6) gotas += `<circle cx="${f(x)}" cy="${f(y)}" r=".95"/>`; }
+    return `<svg class="cs-cascata" viewBox="0 0 80 70" aria-hidden="true"><path d="${fios}" fill="none" stroke="#2a221b" stroke-width=".35" opacity=".8"/><g class="cs-gotas">${gotas}</g></svg>`;
+  })();
+  return `<a class="bay loja-baia casa-sorriso pergolado" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"
+      style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
+      <div class="parede"></div><div class="rodape"></div>
+      <div class="vitrine"><div class="interior">${csInterior()}</div><span class="vidro"></span><span class="enrolar"></span></div>
+      ${varal}
+      <span class="cs-pilar e" aria-hidden="true"></span><span class="cs-pilar d" aria-hidden="true"></span>
+      ${trepadeira}${penca}${cascata}
+      <span class="cs-toldo" aria-hidden="true"><i></i></span><span class="cs-calha" aria-hidden="true"></span>
+      <span class="cs-luminoso" aria-hidden="true"><span class="cs-disco"><img src="assets/logos/${l.logo}.webp" alt="" loading="lazy" decoding="async"></span></span>
+      <span class="cs-meiofio" aria-hidden="true"></span>
+      <span class="aviso">Aberto</span>
+      <span class="derrame"></span>
+      <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span></span>
+    </a>`;
+}
 NA_ORDEM.forEach((l, i) => {
-  if (l.slug === "sorriso-baiano") { html += casaSorriso(l); return; }
+  if (l.slug === "sorriso-baiano") { html += (FACHADA_SORRISO === "empena" ? casaSorriso : casaSorrisoPergolado)(l); return; }
   html += `<a class="bay loja-baia" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"
     style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
     <div class="parede"></div><div class="rodape"></div>

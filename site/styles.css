@@ -716,21 +716,92 @@ body.escuro .selo-site{color:#E9A64A}
 .casa-sorriso .cs-tora{box-shadow:calc(var(--sx) * -14px) 8px 16px rgba(0,0,0,calc(var(--so) + .25))}
 .casa-sorriso .cs-viga{box-shadow:calc(var(--sx) * -10px) 10px 14px rgba(0,0,0,calc(var(--so) + .3))}
 
+/* Sorriso Baiano, fachada de pergolado (6/dez): calha, toldo preto enrolado, pilares de madeira rústica, placa redonda
+   luminosa no canto, varal, cascata de luzinhas e meio-fio branco. Só vale com a classe .pergolado (FACHADA_SORRISO no app.js). */
+.casa-sorriso.pergolado{--cs-calha:calc(var(--roofTop) + var(--roofH) * .46);--cs-toldoB:calc(var(--shopTop) + 2.4svh);--cs-pw:min(3.8svh,8.5%)}
+.casa-sorriso.pergolado .cs-pilar{position:absolute;top:calc(var(--cs-calha) + 2svh);bottom:calc(100% - var(--floorTop) - .6svh);width:var(--cs-pw);z-index:6;
+  background:linear-gradient(to bottom,rgba(12,8,5,.6),rgba(12,8,5,.42) 46%,rgba(118,106,90,.3) 64%,rgba(156,146,128,.34) 86%,rgba(92,82,68,.42)),
+    var(--mhv) 40% 0/150px auto,#3a2a1e;
+  filter:brightness(calc(.55 + var(--dia) * .5 + var(--noite) * .16));box-shadow:calc(var(--sx) * -12px) 8px 14px rgba(0,0,0,calc(var(--so) + .28))}
+.casa-sorriso.pergolado .cs-pilar.e{left:3%}.casa-sorriso.pergolado .cs-pilar.d{right:3%}
+/* a quina do pilar quadrado (a face de lado, mais escura) e a luz: sol de um lado e, à noite, as lâmpadas de cima */
+.casa-sorriso.pergolado .cs-pilar::before{content:"";position:absolute;top:0;bottom:0;width:24%;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.32))}
+.casa-sorriso.pergolado .cs-pilar.e::before{right:0}.casa-sorriso.pergolado .cs-pilar.d::before{left:0}
+.casa-sorriso.pergolado .cs-pilar::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(255,228,175,calc(max(0, var(--sx) * -1) * var(--dia) * .4)),rgba(0,0,0,0) 40%),
+  linear-gradient(270deg,rgba(255,228,175,calc(max(0, var(--sx)) * var(--dia) * .4)),rgba(0,0,0,0) 40%),
+  linear-gradient(to bottom,rgba(255,196,120,calc(var(--noite) * .38)),rgba(0,0,0,0) 34%)}
+.casa-sorriso.pergolado.fechada .cs-pilar::after{background:
+  linear-gradient(90deg,rgba(255,228,175,calc(max(0, var(--sx) * -1) * var(--dia) * .4)),rgba(0,0,0,0) 40%),
+  linear-gradient(270deg,rgba(255,228,175,calc(max(0, var(--sx)) * var(--dia) * .4)),rgba(0,0,0,0) 40%)}
+/* toldo de lona preta, enrolado e amarrado na frente da viga */
+.casa-sorriso.pergolado .cs-toldo{position:absolute;left:-1.6%;right:-1.6%;top:calc(var(--cs-calha) + .7svh);bottom:calc(100% - var(--cs-toldoB) + 1.6svh);z-index:8;
+  background:linear-gradient(to bottom,rgba(255,255,255,calc(.05 + var(--dia) * .05)),rgba(0,0,0,0) 26%,rgba(0,0,0,0) 70%,rgba(0,0,0,.28)),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0,rgba(0,0,0,.14) 23px,rgba(255,255,255,.035) 47px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,0) 0,rgba(0,0,0,.1) 41px,rgba(255,255,255,.02) 61px,rgba(0,0,0,0) 83px),
+    #201e1b;
+  box-shadow:0 .3svh .6svh rgba(0,0,0,.35);filter:brightness(calc(.78 + var(--dia) * .5 + var(--noite) * .08))}
+.casa-sorriso.pergolado .cs-toldo i{position:absolute;left:0;right:0;bottom:-1.6svh;height:2.4svh;border-radius:1.2svh;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 calc(14.28% - .7svh),rgba(0,0,0,.35) calc(14.28% - .7svh),rgba(186,178,160,.26) calc(14.28% - .45svh) calc(14.28% - .2svh),rgba(0,0,0,.35) 14.28%),
+    linear-gradient(to bottom,#0b0a09,#28251f 34%,#403b34 50%,#1b1916 76%,#090807);
+  box-shadow:0 .5svh .9svh rgba(0,0,0,.45)}
+.casa-sorriso.pergolado .cs-toldo::after{content:"";position:absolute;left:0;right:0;bottom:-1.6svh;height:55%;pointer-events:none;z-index:1;border-radius:0 0 1.2svh 1.2svh;
+  background:linear-gradient(to top,rgba(255,190,110,calc(var(--noite) * .2)),rgba(0,0,0,0))}
+.casa-sorriso.pergolado.fechada .cs-toldo::after{opacity:0}
+/* calha de alumínio na beira da cobertura */
+.casa-sorriso.pergolado .cs-calha{position:absolute;left:-2.6%;right:-2.6%;top:var(--cs-calha);height:1.1svh;z-index:9;border-radius:2px;
+  background:linear-gradient(to bottom,#f0ede6,#c9c5bc 30%,#a19d94 62%,#6f6b63);box-shadow:0 .4svh .7svh rgba(0,0,0,.4);
+  filter:brightness(calc(.48 + var(--dia) * .56 + var(--noite) * .1))}
+/* a placa redonda luminosa no canto, como na esquina da casa */
+.casa-sorriso.pergolado .cs-luminoso{position:absolute;left:2.4%;top:calc(var(--cs-calha) - 3.4svh);width:min(12.5svh,31%);aspect-ratio:1;z-index:10;pointer-events:none}
+.casa-sorriso.pergolado .cs-disco{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#f6f5f1;
+  box-shadow:0 0 0 .34svh #34363a,0 0 0 .52svh rgba(255,255,255,.16),0 .8svh 1.4svh rgba(0,0,0,.45),0 0 calc(var(--noite) * 4.5svh) calc(var(--noite) * .4svh) rgba(206,226,255,calc(var(--noite) * .6));
+  filter:brightness(calc(.86 + var(--dia) * .16 + var(--noite) * .22))}
+.casa-sorriso.pergolado .cs-disco img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.casa-sorriso.pergolado .cs-disco::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,rgba(255,255,255,calc(var(--dia) * .1)),rgba(0,0,0,0) 55%,rgba(0,0,0,calc(.05 + var(--dia) * .05)))}
+.casa-sorriso.pergolado.fechada .cs-disco{filter:brightness(calc(.45 + var(--dia) * .5)) saturate(.85);box-shadow:0 0 0 .34svh #34363a,0 .8svh 1.4svh rgba(0,0,0,.45)}
+/* varal de pilar a pilar, logo abaixo do rolo do toldo */
+.casa-sorriso.pergolado .cs-varal{left:5%;width:90%;top:calc(var(--cs-toldoB) - .4svh);height:3.6svh}
+.casa-sorriso.pergolado.fechada .cs-bulbos{fill:#a39b8b;filter:none}
+/* folhagem com flores no pilar da esquerda e o cacho rosa no da direita */
+.casa-sorriso.pergolado .cs-trepadeira{position:absolute;left:calc(3% + var(--cs-pw) / 2);top:calc(var(--cs-toldoB) - 1.4svh);height:23svh;aspect-ratio:80/240;transform:translateX(-50%);z-index:7;pointer-events:none;overflow:visible;
+  filter:brightness(calc(.6 + var(--dia) * .45 + var(--noite) * .14)) saturate(1.05)}
+.casa-sorriso.pergolado .cs-penca{position:absolute;right:calc(3% + var(--cs-pw) / 2);top:calc(var(--cs-toldoB) - 1.2svh);height:9svh;aspect-ratio:50/90;transform:translateX(50%);z-index:7;pointer-events:none;overflow:visible;
+  filter:brightness(calc(.6 + var(--dia) * .45 + var(--noite) * .14))}
+.casa-sorriso.pergolado.fechada :is(.cs-trepadeira,.cs-penca){filter:brightness(calc(.4 + var(--dia) * .62)) saturate(.9)}
+/* cascata de luzinhas na quina da direita: de dia quase some, à noite acende (só com a casa aberta) */
+.casa-sorriso.pergolado .cs-cascata{position:absolute;right:-2%;top:calc(var(--cs-toldoB) - .6svh);height:9svh;aspect-ratio:80/70;z-index:7;pointer-events:none;overflow:visible}
+.casa-sorriso.pergolado .cs-gotas{fill:#d3ccbc;opacity:calc(.22 + var(--dia) * .48)}
+.casa-sorriso.pergolado:not(.fechada) .cs-gotas{fill:color-mix(in srgb,#ffe7a8 calc(40% + var(--noite) * 60%),#f1ece0);opacity:calc(.75 + var(--noite) * .25);
+  filter:drop-shadow(0 0 calc(var(--noite) * 2.5px) rgba(255,205,120,calc(var(--noite) * .95)))}
+/* meio-fio branco do deck */
+.casa-sorriso.pergolado .cs-meiofio{position:absolute;left:-1%;right:-1%;top:calc(var(--floorTop) - 1.4svh);height:2.5svh;z-index:6;border-radius:.4svh;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 calc(19.8% - 2px),rgba(96,90,78,.3) calc(19.8% - 2px) 19.8%),
+    linear-gradient(to bottom,rgba(0,0,0,0) 62%,rgba(120,110,92,.18)),
+    linear-gradient(to bottom,#fbfaf6,#ece9e1 22%,#dcd8ce 70%,#c4bfb3);
+  box-shadow:0 .6svh 1.2svh rgba(0,0,0,.28);filter:brightness(calc(.55 + var(--dia) * .48 + var(--noite) * .2))}
+.casa-sorriso.pergolado .cs-meiofio::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(255,200,130,calc(var(--noite) * .22)),rgba(0,0,0,0)),var(--grade);opacity:.8}
+.casa-sorriso.pergolado.fechada .cs-meiofio::after{background:var(--grade)}
+
 /* interior do Sorriso Baiano (refeito em 5/dez com o vídeo da casa): três planos em perspectiva (café, varanda e frente),
    cada um um SVG na escala da altura da vitrine. Na caminhada o fundo escorrega mais que a frente, como numa janela de verdade. */
-.casa-sorriso{--cs-lamp:color-mix(in srgb,#ffe3a2 calc(30% + var(--noite) * 70%),#d6cfc0)}
+.casa-sorriso{--cs-lamp:#ffe7ad}
 .casa-sorriso .interior{background:#2c221b}
 .casa-sorriso .interior svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .casa-sorriso .interior > .cs-fundo{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -12.5%),0,0)}
 .casa-sorriso .interior > .cs-varanda{left:-10%;right:-10%;transform:translate3d(calc(var(--px,0) * -6%),0,0)}
 .casa-sorriso .interior > .cs-frente{left:-10%;right:-10%;transform:translate3d(calc(var(--px,0) * -3.2%),0,0)}
-/* as luzes seguem a hora: lâmpadas acendem, halos e reflexos crescem à noite; as vitrines refrigeradas ficam sempre acesas */
+/* luzes acesas sempre que a casa está aberta (6/dez: ela funciona do fim da tarde para a noite); ao anoitecer halos e reflexos
+   crescem. As vitrines refrigeradas ficam sempre acesas */
 .casa-sorriso .cs-bulbo{fill:var(--cs-lamp)}
-.casa-sorriso .cs-halo{opacity:calc(.08 + var(--noite) * .92)}
-.casa-sorriso .cs-luz{opacity:calc(.3 + var(--noite) * .7)}
-.casa-sorriso .cs-tinta{opacity:calc(var(--noite) * .14)}
+.casa-sorriso .cs-halo{opacity:calc(.4 + var(--noite) * .6)}
+.casa-sorriso .cs-luz{opacity:calc(.55 + var(--noite) * .45)}
+.casa-sorriso .cs-tinta{opacity:calc(.04 + var(--noite) * .12)}
 .casa-sorriso .cs-frio{opacity:calc(.55 + var(--noite) * .45)}
-.casa-sorriso .cs-filamento{stroke:color-mix(in srgb,#fff0b0 calc(25% + var(--noite) * 75%),#b9a47a)}
+.casa-sorriso .cs-filamento{stroke:#fff0b0}
+.casa-sorriso.fechada .cs-filamento{stroke:#8f8572}
 /* fechada: a varanda é aberta, então não tem porta de enrolar; as luzes apagam e não fica ninguém */
 .casa-sorriso .enrolar{display:none}
 .casa-sorriso.fechada{--cs-lamp:#8c8475}

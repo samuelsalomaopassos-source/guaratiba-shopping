@@ -34,7 +34,7 @@ window.LOJAS = [
     cat:"Café & bistrô", frase:"Café, afeto & Bahia.",
     texto:"Restaurante especializado em café da manhã e brunch, da mesma família do Restaurante e do Beach Club Sorriso Baiano.",
     tem:["Café da manhã completo","Brunch","Comidinhas baianas","Cafés e sucos"],
-    ig:"sorrisobaianocafebistro", h:["0-6 7-15"], est:true },
+    ig:"sorrisobaianocafebistro", h:["0-6 7-19"], est:true },
   { slug:"sander-emporium", nome:"Sander Empórium", grupo:"manha", num:"22", logo:"sander", cor:"#EBDDCB", tinta:"#3B2A1E",
     cat:"Café & empório", frase:"Café, acolhimento, bons momentos.",
     texto:"Um empório com café passado na hora, para sentar sem pressa e levar alguma coisa boa para casa.",

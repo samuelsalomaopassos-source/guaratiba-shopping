@@ -94,7 +94,7 @@ HANDOFF.md               este documento
   - **desenhos:** `coqueiro()`, `grama()` (touceiras de capim em degradê) e o `sol()` da marca.
   - **horários:** `aberta()`, `status()` ("Aberta · fecha às 18h", "Fechada · abre amanhã às 9h"), `tabelaHorario()`.
   - **interior vivo das lojas:** as pessoas e os objetos dentro das vitrines.
-  - **monta a varanda:** cada loja é uma `.loja-baia`, com parede, rodapé, vitrine, placa e legenda. O Sorriso Baiano tem a casa própria (`casaSorriso`), com o interior em perspectiva (`csInterior()`).
+  - **monta a varanda:** cada loja é uma `.loja-baia`, com parede, rodapé, vitrine, placa e legenda. O Sorriso Baiano tem a casa própria, com o interior em perspectiva (`csInterior()`). Desde a v=112 a fachada é o pergolado (`casaSorrisoPergolado`); a casa de empena antiga continua no código (`casaSorriso`) e volta trocando a constante `FACHADA_SORRISO` para `"empena"`.
   - **tempo:** céu (`sky.js` em canvas), sol e lua que andam com a hora, e a régua de hora no topo, com botão "Agora". As vitrines acendem à noite e as lojas mostram se estão abertas na hora escolhida. O parâmetro `?h=21` abre direto num horário.
   - **caminhar:** a roda do mouse vira passo lateral com inércia; no celular, deslizar na vertical também anda.
   - **Fim da varanda, o Postal:** ver seção 8.
@@ -224,9 +224,11 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
 **Geografia real:** o mar NÃO fica em frente ao shopping. Ele segue a avenida rumo a Guaratiba, a leste. O Samuel conferiu pelo Google Maps e pelo Street View.
 
 **Sorriso Baiano (1ª loja):**
-- É uma casa própria, maior que as outras baías: frontão de madeira com telha, logo redondo (Café & Bistrô), varanda listrada amarela e interior de café.
+- É uma casa própria, maior que as outras baías, com varanda listrada amarela e interior de café.
+- Fachada (v=112, 6/dez): pergolado como a casa é de verdade, vista da calçada. O telhado de telha do shopping continua por cima; na frente, calha de alumínio (`.cs-calha`), toldo de lona preta enrolado e amarrado (`.cs-toldo`), pilares quadrados de madeira rústica (`.cs-pilar`, o da esquerda tomado de folhagem com flores `.cs-trepadeira`, o da direita com cacho rosa `.cs-penca`), a placa redonda luminosa no canto esquerdo (`.cs-luminoso`, com o logo oficial do Café & Bistrô: turbante vinho e faixa dourada, a paleta do manual que mais bate com a placa real; NÃO recolorir pela foto noturna, que puxa para lilás e verde), varal de lâmpadas, cascata de luzinhas na quina direita (`.cs-cascata`) e meio-fio branco (`.cs-meiofio`). Tudo isso só vale com a classe `.pergolado`.
+- Para voltar à casa de empena (frontão de tábuas com o logo no meio, até a v=111): no `app.js`, `const FACHADA_SORRISO = "empena";`. O CSS das duas versões convive.
 - Atrás e dos lados da casa fica a mesma parede creme do resto do shopping (o céu não pode aparecer nos vãos).
-- Interior refeito em 5/dez (v=111) a partir do vídeo e das fotos da casa: `csInterior()` no app.js, em três planos (café `.cs-fundo`, varanda `.cs-varanda` e frente `.cs-frente`), cada um um SVG com `viewBox="-1000 0 2000 1000"` e `slice` (escala pela altura da vitrine, corta só as sobras dos lados). Objetos em centímetros reais, numa perspectiva só (`csY`, `csX`, `csK`). Luzes seguem a hora pelas classes `cs-bulbo`, `cs-halo`, `cs-luz`, `cs-tinta`, `cs-frio` e `cs-filamento`. Fechada, não tem porta de enrolar (a varanda real é aberta): as luzes apagam e as pessoas somem.
+- Interior refeito em 5/dez (v=111) a partir do vídeo e das fotos da casa: `csInterior()` no app.js, em três planos (café `.cs-fundo`, varanda `.cs-varanda` e frente `.cs-frente`), cada um um SVG com `viewBox="-1000 0 2000 1000"` e `slice` (escala pela altura da vitrine, corta só as sobras dos lados). Objetos em centímetros reais, numa perspectiva só (`csY`, `csX`, `csK`). Luzes pelas classes `cs-bulbo`, `cs-halo`, `cs-luz`, `cs-tinta`, `cs-frio` e `cs-filamento`: desde a v=112 ficam acesas sempre que a casa está aberta e crescem ao anoitecer. Fechada, não tem porta de enrolar (a varanda real é aberta): as luzes apagam (placa, varal e cascata também) e as pessoas somem.
 - `--px` (posição da vitrine para a paralaxe) é registrada com `@property` como não herdada e repassada só a `.interior` e aos planos: assim a caminhada não recalcula o estilo dos ~2 mil elementos do interior a cada quadro.
 
 **Outros:**
@@ -256,7 +258,7 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
    - [ ] as datas e a programação de Natal, Réveillon e Carnaval (trocar na `AGENDA`; o postal atualiza sozinho);
    - [ ] a foto aérea do shopping, se vier.
 3. **Sites personalizados das lojas:** reunião e site pronto até 8/dez (modelo: La Taverna).
-4. **Sorriso Baiano:** confirmar o horário real (o cadastrado, 7h–15h, é estimado; a casa abre à noite).
+4. **Sorriso Baiano:** confirmar o horário real com a dona (o cadastrado desde a v=112, 7h–19h todos os dias, é estimado; ela funciona do fim da tarde para a noite). Trocar `h` e tirar `est` no `data.js`.
 5. **Revisão de segurança `lancar-site` antes de 10/dez:**
    - [ ] o `robots.txt` aponta o sitemap para `guaratiba-shopping.netlify.app` (endereço antigo). Trocar para o endereço real (GitHub Pages ou domínio final) e conferir o `sitemap.xml`;
    - [ ] o `netlify.toml` tem os cabeçalhos de segurança (CSP etc.), mas o GitHub Pages NÃO aplica cabeçalhos. Avaliar: CSP por `<meta>` no `index.html`, ou mudar de hospedagem / usar Cloudflare na frente se tiver domínio próprio;
