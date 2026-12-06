@@ -94,7 +94,7 @@ HANDOFF.md               este documento
   - **desenhos:** `coqueiro()`, `grama()` (touceiras de capim em degradê) e o `sol()` da marca.
   - **horários:** `aberta()`, `status()` ("Aberta · fecha às 18h", "Fechada · abre amanhã às 9h"), `tabelaHorario()`.
   - **interior vivo das lojas:** as pessoas e os objetos dentro das vitrines.
-  - **monta a varanda:** cada loja é uma `.loja-baia`, com parede, rodapé, vitrine, placa e legenda. O Sorriso Baiano tem a casa própria (`casaSorriso`).
+  - **monta a varanda:** cada loja é uma `.loja-baia`, com parede, rodapé, vitrine, placa e legenda. O Sorriso Baiano tem a casa própria (`casaSorriso`), com o interior em perspectiva (`csInterior()`).
   - **tempo:** céu (`sky.js` em canvas), sol e lua que andam com a hora, e a régua de hora no topo, com botão "Agora". As vitrines acendem à noite e as lojas mostram se estão abertas na hora escolhida. O parâmetro `?h=21` abre direto num horário.
   - **caminhar:** a roda do mouse vira passo lateral com inércia; no celular, deslizar na vertical também anda.
   - **Fim da varanda, o Postal:** ver seção 8.
@@ -226,7 +226,8 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
 **Sorriso Baiano (1ª loja):**
 - É uma casa própria, maior que as outras baías: frontão de madeira com telha, logo redondo (Café & Bistrô), varanda listrada amarela e interior de café.
 - Atrás e dos lados da casa fica a mesma parede creme do resto do shopping (o céu não pode aparecer nos vãos).
-- O interior vai ser refeito como uma loja maior quando a dona mandar um vídeo. NÃO mexer antes disso.
+- Interior refeito em 5/dez (v=111) a partir do vídeo e das fotos da casa: `csInterior()` no app.js, em três planos (café `.cs-fundo`, varanda `.cs-varanda` e frente `.cs-frente`), cada um um SVG com `viewBox="-1000 0 2000 1000"` e `slice` (escala pela altura da vitrine, corta só as sobras dos lados). Objetos em centímetros reais, numa perspectiva só (`csY`, `csX`, `csK`). Luzes seguem a hora pelas classes `cs-bulbo`, `cs-halo`, `cs-luz`, `cs-tinta`, `cs-frio` e `cs-filamento`. Fechada, não tem porta de enrolar (a varanda real é aberta): as luzes apagam e as pessoas somem.
+- `--px` (posição da vitrine para a paralaxe) é registrada com `@property` como não herdada e repassada só a `.interior` e aos planos: assim a caminhada não recalcula o estilo dos ~2 mil elementos do interior a cada quadro.
 
 **Outros:**
 - Entrada: logo, textos proporcionais e botão "Caminhar pela varanda" no padrão `.btn-marca`.
@@ -255,7 +256,7 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
    - [ ] as datas e a programação de Natal, Réveillon e Carnaval (trocar na `AGENDA`; o postal atualiza sozinho);
    - [ ] a foto aérea do shopping, se vier.
 3. **Sites personalizados das lojas:** reunião e site pronto até 8/dez (modelo: La Taverna).
-4. **Sorriso Baiano:** refazer o interior como loja maior quando chegar o vídeo da dona.
+4. **Sorriso Baiano:** confirmar o horário real (o cadastrado, 7h–15h, é estimado; a casa abre à noite).
 5. **Revisão de segurança `lancar-site` antes de 10/dez:**
    - [ ] o `robots.txt` aponta o sitemap para `guaratiba-shopping.netlify.app` (endereço antigo). Trocar para o endereço real (GitHub Pages ou domínio final) e conferir o `sitemap.xml`;
    - [ ] o `netlify.toml` tem os cabeçalhos de segurança (CSP etc.), mas o GitHub Pages NÃO aplica cabeçalhos. Avaliar: CSP por `<meta>` no `index.html`, ou mudar de hospedagem / usar Cloudflare na frente se tiver domínio próprio;
