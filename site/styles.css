@@ -255,6 +255,10 @@ body.escuro .clock input::-webkit-slider-runnable-track{background:rgba(251,245,
   background:linear-gradient(to bottom,color-mix(in srgb,var(--interior) 55%,#000) 0,var(--interior) 38%,color-mix(in srgb,var(--interior) 70%,#000) 100%);filter:brightness(calc(.62 + var(--dia) * .25 + var(--noite) * .38))}
 /* sala em três planos (fundo, gente, frente) que deslizam com a caminhada: --px vai de -1 a 1 */
 .interior > div{position:absolute;top:0;bottom:0}
+/* --px muda a cada quadro da caminhada. Registrada como não herdada, ela não obriga o navegador a recalcular o estilo
+   de tudo o que há dentro da vitrine (o interior do Sorriso Baiano tem 2 mil elementos): só os planos a recebem */
+@property --px{syntax:"<number>";inherits:false;initial-value:0}
+.vitrine > .interior,.interior > div{--px:inherit}
 .viva .interior > div{will-change:transform}
 .pl-fundo{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -7%),0,0)}
 .pl-gente{left:-8%;right:-8%;transform:translate3d(calc(var(--px,0) * -15%),0,0)}
@@ -670,21 +674,6 @@ body.escuro .selo-site{color:#E9A64A}
 .casa-sorriso .cs-placa .placa-in::after{display:none}
 .casa-sorriso .vitrine{left:5%;right:5%;top:calc(var(--shopTop) + .4svh);bottom:calc(100% - var(--floorTop) + 1.2svh);background:#1b2c45;box-shadow:none;border:0;padding:0}
 .casa-sorriso .vitrine .vidro{display:none}
-.casa-sorriso .interior{background:linear-gradient(#1f3554,#182b46)}
-.casa-sorriso .cs-tabuas{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 30px,rgba(0,0,0,.12) 30px 32px)}
-.casa-sorriso .cs-lousa{position:absolute;left:41%;width:18%;top:17%;height:24%;background:#1c1f1b;border:5px solid #7a5232;border-radius:3px;color:#f1e6cf;display:grid;place-content:center;text-align:center;line-height:1.1;font-family:var(--fonte,inherit)}
-.casa-sorriso .cs-lousa b{font-size:clamp(11px,1.9svh,18px)}.casa-sorriso .cs-lousa i{font-size:clamp(8px,1.2svh,12px);opacity:.8}
-.casa-sorriso .cs-estante{position:absolute;left:8%;right:8%;top:24%;height:28%;
-  background:linear-gradient(#7a5232,#7a5232) 0 30%/30% 4px no-repeat,linear-gradient(#7a5232,#7a5232) 0 80%/30% 4px no-repeat,linear-gradient(#7a5232,#7a5232) 100% 30%/30% 4px no-repeat,linear-gradient(#7a5232,#7a5232) 100% 80%/30% 4px no-repeat,
-  radial-gradient(circle at 6% 22%,#d9b37a 0 6px,rgba(0,0,0,0) 7px),radial-gradient(circle at 14% 22%,#c46a3a 0 6px,rgba(0,0,0,0) 7px),radial-gradient(circle at 22% 22%,#e0c79a 0 6px,rgba(0,0,0,0) 7px),
-  radial-gradient(circle at 78% 22%,#c46a3a 0 6px,rgba(0,0,0,0) 7px),radial-gradient(circle at 86% 22%,#d9b37a 0 6px,rgba(0,0,0,0) 7px),radial-gradient(circle at 94% 22%,#8a5a35 0 6px,rgba(0,0,0,0) 7px);opacity:.85}
-.casa-sorriso .lumi{width:22%;height:62%}.casa-sorriso .lumi.l1{left:14%}.casa-sorriso .lumi.l2{right:14%}.casa-sorriso .lumi.cs-l3{left:39%}
-.casa-sorriso .pessoa.atend{width:9%;height:15%;bottom:31%}
-.casa-sorriso .pessoa.cliente{width:6.2%;height:44%;bottom:2%}
-.casa-sorriso .cs-balcao{position:absolute;left:24%;right:24%;bottom:12%;height:22%;border-radius:3px 3px 0 0;
-  background:linear-gradient(#8a5a35 0 10%,#5e3b22 10% 14%,#6f4729 14%),#6f4729;box-shadow:0 -2px 0 rgba(255,255,255,.12),0 8px 14px rgba(0,0,0,.35)}
-.casa-sorriso .cs-maquina{position:absolute;left:62%;bottom:100%;width:12%;height:62%;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#9aa3a8,#e1e6e8 40%,#8c959a);box-shadow:inset 0 -4px 0 #555}
-.casa-sorriso .cs-mesas{position:absolute;left:0;right:0;bottom:0;width:100%;height:52%}
 .casa-sorriso .cs-varal{position:absolute;left:4%;width:92%;top:calc(var(--shopTop) + .2svh);height:4.5svh;z-index:6;overflow:visible;pointer-events:none}
 .casa-sorriso .cs-bulbos{fill:#ffe3a0;filter:drop-shadow(0 0 calc(1px + var(--noite) * 4px) rgba(255,205,110,calc(.35 + var(--noite) * .65)))}
 .casa-sorriso .cs-tora{position:absolute;top:calc(var(--shopTop) - .5svh);bottom:calc(100% - var(--floorTop) - 1.4svh);width:2.8svh;z-index:6;border-radius:6px 6px 4px 4px;
@@ -727,15 +716,27 @@ body.escuro .selo-site{color:#E9A64A}
 .casa-sorriso .cs-tora{box-shadow:calc(var(--sx) * -14px) 8px 16px rgba(0,0,0,calc(var(--so) + .25))}
 .casa-sorriso .cs-viga{box-shadow:calc(var(--sx) * -10px) 10px 14px rgba(0,0,0,calc(var(--so) + .3))}
 
-/* interior do Sorriso Baiano */
-.casa-sorriso .interior{background:#3a2a20}
-.casa-sorriso .cs-cena{position:absolute;inset:0;width:100%;height:100%;filter:brightness(calc(.72 + var(--dia) * .3 + var(--noite) * .2))}
-.casa-sorriso .cs-brilho{opacity:calc(.35 + var(--noite) * .65)}
-.casa-sorriso .cs-lamp{filter:drop-shadow(0 0 calc(1px + var(--noite) * 3px) rgba(255,210,120,.9))}
-.casa-sorriso .interior > .cs-frente{position:absolute;left:-4%;right:-4%;top:auto;bottom:0;height:34%;z-index:3}
-.casa-sorriso .cs-balcaosvg{position:absolute;inset:0;width:100%;height:100%}
-.casa-sorriso .pessoa.atend{width:9%;height:16%;bottom:22%;z-index:2}
-.casa-sorriso .pessoa.cliente{width:6.4%;height:38%;bottom:3%;z-index:4}
+/* interior do Sorriso Baiano (refeito em 5/dez com o vídeo da casa): três planos em perspectiva (café, varanda e frente),
+   cada um um SVG na escala da altura da vitrine. Na caminhada o fundo escorrega mais que a frente, como numa janela de verdade. */
+.casa-sorriso{--cs-lamp:color-mix(in srgb,#ffe3a2 calc(30% + var(--noite) * 70%),#d6cfc0)}
+.casa-sorriso .interior{background:#2c221b}
+.casa-sorriso .interior svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.casa-sorriso .interior > .cs-fundo{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -12.5%),0,0)}
+.casa-sorriso .interior > .cs-varanda{left:-10%;right:-10%;transform:translate3d(calc(var(--px,0) * -6%),0,0)}
+.casa-sorriso .interior > .cs-frente{left:-10%;right:-10%;transform:translate3d(calc(var(--px,0) * -3.2%),0,0)}
+/* as luzes seguem a hora: lâmpadas acendem, halos e reflexos crescem à noite; as vitrines refrigeradas ficam sempre acesas */
+.casa-sorriso .cs-bulbo{fill:var(--cs-lamp)}
+.casa-sorriso .cs-halo{opacity:calc(.08 + var(--noite) * .92)}
+.casa-sorriso .cs-luz{opacity:calc(.3 + var(--noite) * .7)}
+.casa-sorriso .cs-tinta{opacity:calc(var(--noite) * .14)}
+.casa-sorriso .cs-frio{opacity:calc(.55 + var(--noite) * .45)}
+.casa-sorriso .cs-filamento{stroke:color-mix(in srgb,#fff0b0 calc(25% + var(--noite) * 75%),#b9a47a)}
+/* fechada: a varanda é aberta, então não tem porta de enrolar; as luzes apagam e não fica ninguém */
+.casa-sorriso .enrolar{display:none}
+.casa-sorriso.fechada{--cs-lamp:#8c8475}
+.casa-sorriso.fechada .interior{filter:brightness(calc(.4 + var(--dia) * .42))}
+.casa-sorriso.fechada :is(.cs-halo,.cs-luz,.cs-tinta,.cs-barista,.cs-pessoas){opacity:0}
+.casa-sorriso.fechada .cs-frio{opacity:.12}
 
 /* ---------- Fim da varanda: a cena vira cartão-postal ---------- */
 :root{--pracaW:200vw}

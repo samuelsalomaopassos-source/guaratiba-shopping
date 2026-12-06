@@ -176,60 +176,465 @@ html += `<section class="bay bay-grupo" id="g-inicio" aria-labelledby="h-inicio"
     <div class="vaso"><div class="palm">${coqueiro({ anima: true, cor: "#2f5a35", cor2: "#3d6e3f", tronco: "#6b5640", coco: "#5a6b2e", seed: 9 })}</div></div>
     <p class="grupo-chao">${LOJAS.length} lojas</p>
   </section>`;
-/* interior do Sorriso Baiano Café & Bistrô, desenhado a partir das fotos da casa:
-   forro de lona listrada amarela e creme, pendentes de vidro, varal de lâmpadas, jardim vertical com flores,
-   balcão de madeira com máquina de espresso, prateleiras de café e garrafas, mesas altas de madeira e deck */
-function csCena() {
-  const listras = Array.from({ length: 14 }, (_, k) => `<path d="M${k * 30 - 10} 0 L${k * 30 + 5} 0 L${200 + (k * 30 - 200) * 1.25 + 8} 92 L${200 + (k * 30 - 200) * 1.25 - 10} 92Z" fill="#f2c230"/>`).join("");
-  const pendente = (x, h) => `<g transform="translate(${x} 0)"><line x1="0" y1="0" x2="0" y2="${h}" stroke="#2a1c12" stroke-width=".8"/>
-      <path d="M-11 ${h + 9} Q-11 ${h} 0 ${h} Q11 ${h} 11 ${h + 9}Z" fill="#fff6e4" opacity=".92"/><ellipse cx="0" cy="${h + 9}" rx="11" ry="2" fill="#ffe6b0"/>
-      <ellipse class="cs-brilho" cx="0" cy="${h + 12}" rx="26" ry="16" fill="url(#csLuz)"/></g>`;
-  const jardim = (x) => { let g = ""; const r = rnd(x); for (let k = 0; k < 38; k++) { const y = 96 + r() * 120, dx = (r() - .5) * 22, verde = r() < .72;
-      g += `<circle cx="${(x + dx).toFixed(1)}" cy="${y.toFixed(1)}" r="${(verde ? 4 + r() * 3 : 2.4 + r() * 1.6).toFixed(1)}" fill="${verde ? ["#2f5a2a", "#3f6b35", "#4f7f3f", "#24481f"][k % 4] : ["#c8283c", "#e0485a", "#f06aa6"][k % 3]}"/>`; }
-    return `<g><rect x="${x - 2}" y="92" width="4" height="128" fill="#5a3a22"/>${g}</g>`; };
-  const garrafas = (x, y) => Array.from({ length: 6 }, (_, k) => `<g transform="translate(${x + k * 9} ${y})"><rect x="-2.5" y="-14" width="5" height="14" rx="1.5" fill="${["#3d6b3a", "#7a2e1f", "#c77a2a", "#2b4d6b", "#8a5a2a", "#5a2a4a"][k]}"/><rect x="-1" y="-19" width="2" height="5" fill="#2a1c12"/></g>`).join("");
-  const potes = (x, y) => Array.from({ length: 5 }, (_, k) => `<g transform="translate(${x + k * 11} ${y})"><rect x="-4" y="-12" width="8" height="12" rx="1.5" fill="#e9dcc2" opacity=".85"/><rect x="-4" y="-7" width="8" height="7" fill="${["#3b2416", "#5a3820", "#3b2416", "#7a4b2a", "#3b2416"][k]}"/><rect x="-4.5" y="-14" width="9" height="2.6" rx="1" fill="#8a5a35"/></g>`).join("");
-  return `<svg class="cs-cena" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <radialGradient id="csLuz"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
-      <linearGradient id="csParede" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a20"/><stop offset="1" stop-color="#5a4030"/></linearGradient>
-      <linearGradient id="csPiso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5232"/><stop offset="1" stop-color="#4e321c"/></linearGradient>
-      <linearGradient id="csBalcao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a40"/><stop offset=".12" stop-color="#6f4729"/><stop offset="1" stop-color="#4a2f1b"/></linearGradient>
-    </defs>
-    <rect width="400" height="300" fill="url(#csParede)"/>
-    <g opacity=".22">${Array.from({ length: 20 }, (_, k) => `<rect x="${k * 20}" y="92" width="1.2" height="140" fill="#000"/>`).join("")}</g>
-    <path d="M0 0 H400 V92 H0Z" fill="#fbf3dc"/><g clip-path="inset(0)">${listras}</g>
-    <path d="M0 88 H400 V96 H0Z" fill="#5a3a22"/><path d="M0 96 H400 V99 H0Z" fill="#2e1c10" opacity=".6"/>
-    <g fill="#ffe7a6">${Array.from({ length: 12 }, (_, k) => `<circle class="cs-lamp" cx="${18 + k * 33}" cy="${66 + Math.sin(k * 1.3) * 6}" r="2.4"/>`).join("")}</g>
-    <path d="M0 64 Q66 76 133 66 T266 66 T400 64" fill="none" stroke="#2a1c12" stroke-width=".7"/>
-    <g><rect x="150" y="112" width="100" height="62" rx="3" fill="#1e221d" stroke="#7a5232" stroke-width="4"/>
-      <text x="200" y="134" text-anchor="middle" fill="#f4ead2" font-size="13" font-family="Georgia,serif" font-style="italic">Café &amp; Bistrô</text>
-      <text x="200" y="149" text-anchor="middle" fill="#f2c230" font-size="7" letter-spacing="1.5">ESPRESSO · BRUNCH · SUSHI</text>
-      <text x="200" y="163" text-anchor="middle" fill="#d9cdb4" font-size="6.5" font-style="italic">café, afeto &amp; Bahia</text></g>
-    <g><rect x="22" y="124" width="104" height="4" fill="#8a5a35"/><rect x="22" y="152" width="104" height="4" fill="#8a5a35"/>${potes(34, 124)}${garrafas(30, 152)}
-      <rect x="274" y="124" width="104" height="4" fill="#8a5a35"/><rect x="274" y="152" width="104" height="4" fill="#8a5a35"/>${garrafas(286, 124)}${potes(290, 152)}</g>
-    ${jardim(8)}${jardim(392)}
-    ${pendente(92, 98)}${pendente(200, 92)}${pendente(308, 98)}
-    <path d="M0 232 H400 V300 H0Z" fill="url(#csPiso)"/>
-    <g opacity=".35">${Array.from({ length: 14 }, (_, k) => `<line x1="${200 + (k - 7) * 18}" y1="232" x2="${200 + (k - 7) * 60}" y2="300" stroke="#2a180c" stroke-width="1"/>`).join("")}</g>
-  </svg>`;
+/* ---------- Sorriso Baiano por dentro (refeito em 5/dez com o vídeo e as fotos da casa) ----------
+   É a vista de quem para na calçada e olha para dentro: a varanda coberta de lona listrada amarela e branca, com o
+   varal de lâmpadas, os pendentes de louça azul e branca, os globos de vidro e as flores penduradas; o balcão comprido
+   de madeira com os vasinhos vermelhos de rosas e os banquinhos de corda trançada, com a poltrona listrada de azul na
+   frente; e, ao fundo, o café aberto: a estante de ferro cheia de taças, a baiana no balcão com as capivarinhas e a
+   plaquinha "Guaratibe-se", as duas vitrines refrigeradas acesas, a adega, a parede de pedra e as luminárias de palha.
+   A cena tem uma perspectiva só (olho a 1,5 m do chão) e cinco planos. Cada plano é um SVG na mesma escala
+   (1000 = altura da vitrine) e mais largo que qualquer tela: em qualquer proporção o desenho mantém o tamanho e só
+   corta as sobras dos lados. Na caminhada, o fundo escorrega mais que a frente, como numa janela de verdade. */
+const CSP = { f: 1239, hz: 537 };
+const csY = (h, z) => CSP.hz - CSP.f * (h - 150) / z;      // altura (cm) a uma distância z (cm) → y na vitrine (0 a 1000)
+const csX = (x, z) => CSP.f * x / z;                       // deslocamento lateral (cm) → x a partir do centro
+const csK = z => CSP.f / z;                                // centímetros → unidades, naquela distância
+const r1 = v => Math.round(v * 10) / 10;
+const csSvg = (corpo, defs = "") => `<svg viewBox="-1000 0 2000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${defs ? `<defs>${defs}</defs>` : ""}${corpo}</svg>`;
+const csHalo = (id, cor, a) => `<radialGradient id="${id}"><stop offset="0" stop-color="${cor}" stop-opacity="${a}"/><stop offset=".38" stop-color="${cor}" stop-opacity="${(a * .32).toFixed(2)}"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></radialGradient>`;
+const csLin = (id, paradas, vertical = true) => `<linearGradient id="${id}" x1="0" y1="0" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}">${paradas.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ""}/>`).join("")}</linearGradient>`;
+
+/* objetos pequenos (x, y da base na tela e k = unidades por cm naquela distância) */
+const csTaca = (x, yb, k, tipo) => {
+  if (tipo === 0) { const a = 20 * k, w = 4.2 * k, t = yb - a; return `M${r1(x - w)} ${r1(t)}Q${r1(x - w)} ${r1(t + .55 * a)} ${r1(x)} ${r1(t + .5 * a)}Q${r1(x + w)} ${r1(t + .55 * a)} ${r1(x + w)} ${r1(t)}M${r1(x)} ${r1(t + .5 * a)}V${r1(yb)}M${r1(x - 3.2 * k)} ${r1(yb)}H${r1(x + 3.2 * k)}`; }
+  if (tipo === 1) { const a = 16 * k, w = 6 * k, t = yb - a; return `M${r1(x - w)} ${r1(t)}L${r1(x)} ${r1(t + .45 * a)}L${r1(x + w)} ${r1(t)}M${r1(x)} ${r1(t + .45 * a)}V${r1(yb)}M${r1(x - 3.2 * k)} ${r1(yb)}H${r1(x + 3.2 * k)}`; }
+  const a = 13 * k, w = 6 * k, t = yb - a; return `M${r1(x - w)} ${r1(t)}Q${r1(x)} ${r1(t + .42 * a)} ${r1(x + w)} ${r1(t)}M${r1(x)} ${r1(t + .2 * a)}V${r1(yb)}M${r1(x - 3 * k)} ${r1(yb)}H${r1(x + 3 * k)}`;
+};
+const csGarrafa = (x, yb, k, a, cor, rot) => {
+  const h = a * k, w = a * .14 * k, cb = yb - h * .6, gw = w * .36;
+  return `<path d="M${r1(x - w)} ${r1(yb)}V${r1(cb + w * .6)}Q${r1(x - w)} ${r1(cb)} ${r1(x - gw)} ${r1(cb - w * .5)}V${r1(yb - h)}H${r1(x + gw)}V${r1(cb - w * .5)}Q${r1(x + w)} ${r1(cb)} ${r1(x + w)} ${r1(cb + w * .6)}V${r1(yb)}Z" fill="${cor}"/>` +
+    (rot ? `<rect x="${r1(x - w)}" y="${r1(yb - h * .4)}" width="${r1(w * 2)}" height="${r1(h * .2)}" fill="${rot}"/>` : "") +
+    `<rect x="${r1(x - w * .62)}" y="${r1(cb + w * .5)}" width="${r1(Math.max(.8, w * .28))}" height="${r1(h * .42)}" fill="#fff" opacity=".2"/>`;
+};
+const csXicara = (x, yb, k, cor) => { const w = 7.5 * k, h = 6.5 * k;
+  return `<rect x="${r1(x - w / 2)}" y="${r1(yb - h)}" width="${r1(w)}" height="${r1(h)}" rx="${r1(2 * k)}" fill="${cor}"/><path d="M${r1(x + w / 2)} ${r1(yb - h * .8)}q${r1(2.6 * k)} ${r1(.3 * k)} 0 ${r1(3.6 * k)}" fill="none" stroke="${cor}" stroke-width="${r1(1.2 * k)}"/>`; };
+const csFlores = (R, cx, cy, raio, n, cores, folhas = .3) => {
+  let g = "";
+  for (let i = 0; i < n; i++) {
+    const a = R() * Math.PI * 2, d = Math.sqrt(R()) * raio, verde = R() < folhas;
+    const cor = verde ? ["#2f5a26", "#3f6f31", "#4e8139"][i % 3] : cores[Math.floor(R() * cores.length)];
+    g += `<circle cx="${r1(cx + Math.cos(a) * d)}" cy="${r1(cy + Math.sin(a) * d * .9)}" r="${r1(raio * (verde ? .2 : .14 + R() * .1))}" fill="${cor}"/>`;
+  }
+  return g;
+};
+
+/* ---------- plano do fundo: o café ---------- */
+function csCafe() {
+  const R = rnd(31);
+  // profundidades (cm): boca do café, parede do fundo, estante, balcão, baiana, barista, vitrines, adega, luminárias
+  const Z = { boca: 560, parede: 760, estante: 752, balcao: 728, baiana: 732, barista: 745, vitr: 662, adega: 700, balde: 650, palha: 690 };
+  const zF = Z.parede, kF = csK(zF), yT = csY(290, zF), yC = csY(0, zF);   // parede do fundo: do forro (309) ao chão (782)
+  let s = "";
+  // forro de ripas do café, visto de baixo (aparece entre a persiana e a parede), com o trilho de spots
+  const yBoca = csY(272, Z.boca);
+  s += `<rect x="-1000" y="230" width="2000" height="${r1(yT - 228)}" fill="url(#csForro)"/>`;
+  let rip = "";
+  for (let x = -640; x <= 640; x += 9) rip += `M${r1(csX(x, 640))} ${r1(csY(290, 640))}L${r1(csX(x, zF))} ${r1(yT)}`;
+  s += `<path d="${rip}" stroke="#5a3417" stroke-width="1.1" opacity=".55"/>`;
+  [668, 712].forEach(z => s += `<rect x="-1000" y="${r1(csY(290, z) - 3)}" width="2000" height="6" fill="#4a2c13"/><rect x="-1000" y="${r1(csY(290, z) + 3)}" width="2000" height="2" fill="#2a170a" opacity=".6"/>`);
+  [-300, -110, 80, 270].forEach(x => { const X = csX(x, 700), y = csY(290, 700); s += `<rect x="${r1(X - 4)}" y="${r1(y - 1)}" width="8" height="13" rx="2.4" fill="#111"/><circle class="cs-bulbo" cx="${r1(X)}" cy="${r1(y + 12)}" r="2.3"/>`; });
+  // persiana de bambu enrolada na boca do café
+  s += `<rect x="-1000" y="236" width="2000" height="${r1(yBoca - 236)}" fill="#9a6a37"/>`;
+  let pr = ""; for (let y = 238; y < yBoca - 1; y += 3) pr += `M-1000 ${r1(y)}H1000`;
+  for (let x = -960; x <= 960; x += 150) pr += `M${x} 236V${r1(yBoca)}`;
+  s += `<path d="${pr}" stroke="#6a4220" stroke-width=".9" opacity=".65"/><rect x="-1000" y="${r1(yBoca - 3)}" width="2000" height="4" fill="#24150a" opacity=".55"/>`;
+  // parede grafite e chão de porcelanato
+  s += `<rect x="-1000" y="${r1(yT)}" width="2000" height="${r1(yC - yT)}" fill="url(#csParede)"/>`;
+  s += `<rect x="-1000" y="${r1(yC)}" width="2000" height="${r1(csY(0, Z.boca) - yC + 2)}" fill="url(#csPiso)"/>`;
+  let jt = "";
+  [730, 690, 650, 610].forEach(z => jt += `M-1000 ${r1(csY(0, z))}H1000`);
+  for (let x = -600; x <= 600; x += 60) jt += `M${r1(csX(x, zF))} ${r1(yC)}L${r1(csX(x, Z.boca))} ${r1(csY(0, Z.boca))}`;
+  s += `<path d="${jt}" stroke="#5f5953" stroke-width="1" opacity=".5"/><rect x="-1000" y="${r1(csY(0, Z.boca) - 2)}" width="2000" height="4" fill="#1c1c1c"/>`;
+  // lado esquerdo: a vidraça do café para a rua, escura, e a parede de pedra atrás do caixa
+  const p0 = csX(-335, zF), p1 = csX(-190, zF);
+  s += `<rect x="-1000" y="${r1(yT)}" width="${r1(p0 + 1000)}" height="${r1(yC - yT)}" fill="url(#csVidroRua)"/>`;
+  for (let i = 0; i < 9; i++) s += `<circle class="cs-luz" cx="${r1(-990 + R() * (p0 + 960))}" cy="${r1(yT + 70 + R() * 220)}" r="${r1(1.6 + R() * 2.2)}" fill="#ffd58a"/>`;
+  s += `<rect x="${r1(p0 - 4)}" y="${r1(yT)}" width="8" height="${r1(yC - yT)}" fill="#141414"/>`;
+  s += `<rect x="${r1(p0)}" y="${r1(yT)}" width="${r1(p1 - p0)}" height="${r1(yC - yT)}" fill="url(#csPedra)"/><rect x="${r1(p0)}" y="${r1(yT)}" width="${r1(p1 - p0)}" height="${r1(yC - yT)}" fill="url(#csPedraLuz)"/>`;
+  // quadros, cardápios e fotos de pão na parede, entre a estante e a geladeira
+  const q = (x, h, w, a, cor) => `<rect x="${r1(csX(x, zF))}" y="${r1(csY(h, zF))}" width="${r1(w * kF)}" height="${r1(a * kF)}" fill="#161616"/><rect x="${r1(csX(x, zF) + 1.6)}" y="${r1(csY(h, zF) + 1.6)}" width="${r1(w * kF - 3.2)}" height="${r1(a * kF - 3.2)}" fill="${cor}"/>`;
+  s += q(130, 214, 14, 10, "#dccca3") + q(146, 216, 10, 10, "#2f4f7a") + q(131, 196, 12, 9, "#e5d9be") + q(146, 196, 11, 9, "#cdb88f");
+  s += q(129, 174, 8, 12, "#f2eee5") + q(139, 174, 8, 12, "#f2eee5") + q(149, 174, 8, 12, "#f2eee5");
+  [[158, 205, "#d08a4c"], [163, 190, "#b8743a"], [158, 176, "#e0a868"]].forEach(([x, h, c]) => s += `<rect x="${r1(csX(x, zF))}" y="${r1(csY(h, zF))}" width="${r1(8 * kF)}" height="${r1(10 * kF)}" fill="${c}"/><ellipse cx="${r1(csX(x + 4, zF))}" cy="${r1(csY(h - 5.5, zF))}" rx="${r1(2.6 * kF)}" ry="${r1(2 * kF)}" fill="#f3d39a" opacity=".85"/>`);
+  // luz quente das luminárias de palha na parede
+  const palhas = [[-262, 202], [-205, 212], [-72, 206], [38, 214], [130, 208], [205, 213]];
+  let poca = "";
+  palhas.forEach(([x, h]) => poca += `<ellipse cx="${r1(csX(x, zF))}" cy="${r1(csY(h - 45, zF))}" rx="${r1(75 * kF)}" ry="${r1(70 * kF)}"/>`);
+  s += `<g class="cs-luz" fill="url(#csPoca)">${poca}</g>`;
+  // estante de ferro com prateleiras de madeira: taças, garrafas, xícaras e pratos (como na foto da casa)
+  const zS = Z.estante, kS = csK(zS), xs = [-95, -22, 52, 125].map(x => csX(x, zS));
+  const tb = [252, 220, 188, 156, 124].map(h => csY(h, zS));
+  let taca = "", vidro = "", it = "";
+  // fileira de cima: martinis e coupes, a caixinha de xícaras coloridas, a chaleira verde-água, taças de vinho
+  for (let i = 0; i < 4; i++) taca += csTaca(csX(-88 + i * 8.5, zS), tb[1], kS, i % 2 ? 2 : 1);
+  it += `<rect x="${r1(csX(-56, zS))}" y="${r1(tb[1] - 14 * kS)}" width="${r1(11 * kS)}" height="${r1(14 * kS)}" fill="#2a2016"/>` + ["#d6583e", "#e3b440", "#5aa36a", "#4a78c2"].map((c, i) => `<circle cx="${r1(csX(-53.4 + i * 2.6, zS))}" cy="${r1(tb[1] - 8.5 * kS)}" r="${r1(1.5 * kS)}" fill="${c}"/>`).join("");
+  for (let i = 0; i < 5; i++) taca += csTaca(csX(-36 + i * 9, zS), tb[1], kS, 1);
+  for (let i = 0; i < 2; i++) taca += csTaca(csX(13 + i * 9, zS), tb[1], kS, 2);
+  it += `<path d="M${r1(csX(58, zS))} ${r1(tb[1])}v${r1(-14 * kS)}q${r1(6.5 * kS)} ${r1(-6 * kS)} ${r1(13 * kS)} 0v${r1(14 * kS)}z" fill="#bfdcc6"/><path d="M${r1(csX(71, zS))} ${r1(tb[1] - 11 * kS)}l${r1(4 * kS)} ${r1(-4 * kS)}" stroke="#bfdcc6" stroke-width="${r1(1.6 * kS)}"/><rect x="${r1(csX(61, zS))}" y="${r1(tb[1] - 19 * kS)}" width="${r1(7 * kS)}" height="${r1(3.4 * kS)}" rx="1" fill="#9fbfa8"/>`;
+  for (let i = 0; i < 5; i++) taca += csTaca(csX(82 + i * 9, zS), tb[1], kS, 0);
+  // segunda: caixa azul, jarra de inox, o pacote de café preto, taças e algumas garrafas
+  it += `<rect x="${r1(csX(-92, zS))}" y="${r1(tb[2] - 21 * kS)}" width="${r1(8 * kS)}" height="${r1(21 * kS)}" fill="#22345e"/><rect x="${r1(csX(-91, zS))}" y="${r1(tb[2] - 15 * kS)}" width="${r1(6 * kS)}" height="${r1(4 * kS)}" fill="#c9b47a"/>`;
+  it += `<path d="M${r1(csX(-81, zS))} ${r1(tb[2])}v${r1(-14 * kS)}h${r1(9 * kS)}v${r1(14 * kS)}z" fill="#9aa3a8"/>`;
+  it += `<path d="M${r1(csX(-67, zS))} ${r1(tb[2])}v${r1(-24 * kS)}l${r1(2 * kS)} ${r1(-2.5 * kS)}h${r1(9 * kS)}l${r1(2 * kS)} ${r1(2.5 * kS)}v${r1(24 * kS)}z" fill="#141210"/><rect x="${r1(csX(-65, zS))}" y="${r1(tb[2] - 15 * kS)}" width="${r1(9 * kS)}" height="${r1(5 * kS)}" fill="#c98b3a"/>`;
+  for (let i = 0; i < 3; i++) taca += csTaca(csX(-46 + i * 8, zS), tb[2], kS, 0);
+  for (let i = 0; i < 4; i++) taca += csTaca(csX(-15 + i * 8.5, zS), tb[2], kS, 1);
+  it += csGarrafa(csX(20, zS), tb[2], kS, 27, "#3b2a1e") + csGarrafa(csX(30, zS), tb[2], kS, 24, "#c9c2b0", "#7a2b2b") + csGarrafa(csX(40, zS), tb[2], kS, 26, "#4a3a1a");
+  for (let i = 0; i < 8; i++) taca += csTaca(csX(57 + i * 8.6, zS), tb[2], kS, 0);
+  // terceira: licores e xaropes coloridos, as taças douradas, chás e canecas de vidro
+  ["#e7e2d4", "#b8281e", "#d8a23a", "#f0e9da", "#2e5c3a", "#b8281e", "#e8d6a8", "#6b2a1a", "#c43a2a", "#d6c48e"].forEach((c, i) => it += csGarrafa(csX(-91 + i * 7, zS), tb[3], kS, 25 + (i % 3) * 3, c, i % 2 ? "#f2ead8" : "#2a2a2a"));
+  ["#e0a12a", "#f0b63a", "#d89428"].forEach((c, i) => it += `<path d="M${r1(csX(-12 + i * 10, zS) - 4.5 * kS)} ${r1(tb[3] - 17 * kS)}q${r1(4.5 * kS)} ${r1(10 * kS)} ${r1(9 * kS)} 0z" fill="${c}"/><path d="M${r1(csX(-12 + i * 10, zS))} ${r1(tb[3] - 11 * kS)}V${r1(tb[3])}" stroke="${c}" stroke-width="1.4"/>`);
+  for (let i = 0; i < 2; i++) taca += csTaca(csX(20 + i * 9, zS), tb[3], kS, 0);
+  ["#5b3d7a", "#e6dcc6", "#c26b3a"].forEach((c, i) => it += `<rect x="${r1(csX(54 + i * 10, zS))}" y="${r1(tb[3] - 12 * kS)}" width="${r1(8 * kS)}" height="${r1(12 * kS)}" fill="${c}"/>`);
+  for (let i = 0; i < 4; i++) vidro += `<rect x="${r1(csX(87 + i * 9, zS))}" y="${r1(tb[3] - 10 * kS)}" width="${r1(7 * kS)}" height="${r1(10 * kS)}"/>`;
+  // de baixo: copos, pratos e as xícaras em tons pastel
+  for (let i = 0; i < 8; i++) vidro += `<rect x="${r1(csX(-92 + i * 8.6, zS))}" y="${r1(tb[4] - 11 * kS)}" width="${r1(6 * kS)}" height="${r1(11 * kS)}"/>`;
+  for (let i = 0; i < 2; i++) it += `<rect x="${r1(csX(-12 + i * 20, zS))}" y="${r1(tb[4] - 6 * kS)}" width="${r1(17 * kS)}" height="${r1(6 * kS)}" rx="1.5" fill="#e9e4da"/><path d="M${r1(csX(-12 + i * 20, zS))} ${r1(tb[4] - 3 * kS)}h${r1(17 * kS)}" stroke="#bcb5a8" stroke-width="1"/>`;
+  ["#bfe0c8", "#f2c9cf", "#f4f1ea", "#bfe0c8", "#d9cce8", "#f2c9cf", "#f4f1ea", "#bfe0c8"].forEach((c, i) => it += csXicara(csX(58 + i * 8.4, zS), tb[4], kS, c));
+  // em cima da estante: o espumante e a garrafona cheia de rolhas
+  it += csGarrafa(csX(14, zS), tb[0], kS, 34, "#16201a", "#e8e0c8");
+  it += `<path d="M${r1(csX(24, zS))} ${r1(tb[0])}v${r1(-26 * kS)}q0 ${r1(-6 * kS)} ${r1(5 * kS)} ${r1(-8 * kS)}v${r1(-6 * kS)}h${r1(6 * kS)}v${r1(6 * kS)}q${r1(5 * kS)} ${r1(2 * kS)} ${r1(5 * kS)} ${r1(8 * kS)}v${r1(26 * kS)}z" fill="#c8a06a" opacity=".9"/>`;
+  for (let i = 0; i < 16; i++) it += `<circle cx="${r1(csX(25.5 + R() * 13, zS))}" cy="${r1(tb[0] - (2 + R() * 22) * kS)}" r="${r1(1.4 * kS)}" fill="${R() < .5 ? "#8a5a2e" : "#a8743e"}"/>`;
+  let est = "";
+  tb.forEach(y => est += `<rect x="${r1(xs[0] - 3)}" y="${r1(y)}" width="${r1(xs[3] - xs[0] + 6)}" height="3.8" fill="#dcb36a"/><rect x="${r1(xs[0] - 3)}" y="${r1(y + 3.8)}" width="${r1(xs[3] - xs[0] + 6)}" height="1.6" fill="#5e4220"/>`);
+  xs.forEach(x => est += `<rect x="${r1(x - 1.9)}" y="${r1(csY(260, zS))}" width="3.8" height="${r1(csY(110, zS) - csY(260, zS))}" fill="#0f0f0f"/>`);
+  s += `<rect x="${r1(xs[0])}" y="${r1(tb[0])}" width="${r1(xs[3] - xs[0])}" height="${r1(csY(110, zS) - tb[0])}" fill="#1d1c18" opacity=".45"/>`;
+  s += `<g fill="#e8eef0" opacity=".12">${vidro}</g><g fill="none" stroke="#e8eef0" stroke-width="1" opacity=".5">${vidro}</g>`;
+  s += est + it + `<g fill="none" stroke="#f1ebdd" stroke-width="1.2" stroke-linecap="round" opacity=".88"><path d="${taca}"/></g>`;
+  // geladeira de bebidas (porta de vidro acesa, latas vermelhas e azuis), porta da cozinha e a porta de vidro para o corredor
+  const g0 = csX(170, zF), g1 = csX(226, zF), gt = csY(195, zF);
+  s += `<rect x="${r1(g0)}" y="${r1(gt)}" width="${r1(g1 - g0)}" height="${r1(yC - gt)}" rx="2" fill="#101112"/><rect x="${r1(g0 + 5)}" y="${r1(gt + 16)}" width="${r1(g1 - g0 - 10)}" height="${r1(yC - gt - 48)}" fill="url(#csGela)"/>`;
+  let latas = "";
+  const gw = g1 - g0 - 18;
+  for (let f = 0; f < 5; f++) { const y = gt + 24 + f * (yC - gt - 60) / 5; latas += `<rect x="${r1(g0 + 6)}" y="${r1(y + 19)}" width="${r1(g1 - g0 - 12)}" height="1.8" fill="#8fa3ad"/>`;
+    for (let i = 0; i < 6; i++) latas += `<rect x="${r1(g0 + 9 + i * gw / 6)}" y="${r1(y + 4)}" width="${r1(gw / 6 - 2.4)}" height="15" rx="1.4" fill="${f < 2 ? (i % 3 ? "#d6eaf4" : "#9cc8de") : f < 4 ? (i < 3 ? "#d4372c" : "#2d5fc0") : "#c7cdd2"}"/>`; }
+  s += latas + `<rect class="cs-luz" x="${r1(g0 + 5)}" y="${r1(gt + 16)}" width="3" height="${r1(yC - gt - 48)}" fill="#eaf7ff"/>`;
+  const c0 = csX(236, zF), c1 = csX(320, zF), ct = csY(210, zF);
+  s += `<rect x="${r1(c0)}" y="${r1(ct)}" width="${r1(c1 - c0)}" height="${r1(yC - ct)}" fill="#b9d4e7"/><rect x="${r1(c0)}" y="${r1(ct)}" width="${r1(c1 - c0)}" height="${r1(yC - ct)}" fill="url(#csCozinha)"/>`;
+  s += `<rect x="${r1(c0 + 26)}" y="${r1(ct + 70)}" width="44" height="58" fill="#f3f6f8"/><rect x="${r1(c0 + 8)}" y="${r1(ct + 160)}" width="${r1(c1 - c0 - 16)}" height="8" fill="#8b979e"/><rect x="${r1(c0 + 8)}" y="${r1(ct + 168)}" width="${r1(c1 - c0 - 16)}" height="${r1(yC - ct - 168)}" fill="#6d5a48"/><rect x="${r1(c0 - 4)}" y="${r1(ct)}" width="8" height="${r1(yC - ct)}" fill="#5b4632"/>`;
+  const v0 = csX(330, zF), v1 = csX(440, zF);
+  s += `<rect x="${r1(v0)}" y="${r1(yT)}" width="${r1(v1 - v0)}" height="${r1(yC - yT)}" fill="url(#csVidroAzul)"/><path d="M${r1(v0)} ${r1(yT)}V${r1(yC)}M${r1(v1)} ${r1(yT)}V${r1(yC)}M${r1((v0 + v1) / 2)} ${r1(yT)}V${r1(yC)}" stroke="#0c0c0c" stroke-width="6"/><path d="M${r1(v0 + 12)} ${r1(yC - 40)}L${r1(v0 + 60)} ${r1(yT + 30)}" stroke="#fff" stroke-width="7" opacity=".08"/>`;
+  // a barista no caixa, de óculos e coque, em frente à parede de pedra
+  { const kb = csK(Z.barista), xb = csX(-238, Z.barista), yb = csY(110, Z.barista), u = v => r1(v * kb);
+    s += `<g class="cs-barista"><path d="M${r1(xb - 19 * kb)} ${r1(yb + 8)}L${r1(xb - 18 * kb)} ${r1(yb - 24 * kb)}Q${r1(xb - 17 * kb)} ${r1(yb - 29 * kb)} ${r1(xb - 9 * kb)} ${r1(yb - 30 * kb)}H${r1(xb + 9 * kb)}Q${r1(xb + 17 * kb)} ${r1(yb - 29 * kb)} ${r1(xb + 18 * kb)} ${r1(yb - 24 * kb)}L${r1(xb + 19 * kb)} ${r1(yb + 8)}Z" fill="#171717"/>` +
+      `<path d="M${r1(xb + 17.5 * kb)} ${r1(yb - 25 * kb)}q${u(4)} ${u(9)} ${u(-1)} ${u(21)}l${u(-9)} ${u(3)}l${u(3)} ${u(-6)}l${u(4)} ${u(-1)}q${u(2)} ${u(-8)} ${u(-1)} ${u(-15)}z" fill="#8a5a40"/>` +
+      `<rect x="${r1(xb - 3.6 * kb)}" y="${r1(yb - 35 * kb)}" width="${u(7.2)}" height="${u(7)}" fill="#7d503a"/>` +
+      `<ellipse cx="${r1(xb + 1 * kb)}" cy="${r1(yb - 41.5 * kb)}" rx="${u(7.4)}" ry="${u(9.4)}" fill="#8f5d44"/>` +
+      `<path d="M${r1(xb - 7.5 * kb)} ${r1(yb - 38 * kb)}q${u(-1)} ${u(-13)} ${u(8)} ${u(-13.5)}q${u(8)} ${u(.5)} ${u(7.5)} ${u(8)}q${u(-4)} ${u(-2)} ${u(-8)} ${u(-2)}q${u(-5)} ${u(1)} ${u(-6)} ${u(7)}z" fill="#1d1510"/><circle cx="${r1(xb - 5.5 * kb)}" cy="${r1(yb - 51 * kb)}" r="${u(4.4)}" fill="#1d1510"/>` +
+      `<path d="M${r1(xb + .5 * kb)} ${r1(yb - 42.5 * kb)}h${u(8)}" stroke="#151515" stroke-width="${u(1)}"/></g>`; }
+  // balcão do café: tampo de madeira e frente de madeira de demolição
+  const zB = Z.balcao, kB = csK(zB), ybB = csY(110, zB), bx0 = csX(-270, zB), bx1 = csX(166, zB);
+  s += `<rect x="${r1(bx0)}" y="${r1(ybB + 5)}" width="${r1(bx1 - bx0)}" height="${r1(csY(0, zB) - ybB - 5)}" fill="url(#csDemolicao)"/><rect x="${r1(bx0)}" y="${r1(ybB + 5)}" width="${r1(bx1 - bx0)}" height="${r1(csY(0, zB) - ybB - 5)}" fill="url(#csDemolicaoSombra)"/>`;
+  s += `<rect x="${r1(bx0 - 2)}" y="${r1(ybB - 1)}" width="${r1(bx1 - bx0 + 4)}" height="6.4" rx="1" fill="#c48c50"/><rect x="${r1(bx0 - 2)}" y="${r1(ybB - 1)}" width="${r1(bx1 - bx0 + 4)}" height="1.8" fill="#ecbd7e" opacity=".85"/>`;
+  // em cima do balcão: o caixa, a estante de livros em zigue-zague, potes de rolha, a escultura de madeira, o novelo, o vaso azul e o escorredor
+  const oB = (x, h = 110) => [csX(x, zB), csY(h, zB)];
+  let bal = "";
+  { const [x, y] = oB(-212); bal += `<path d="M${r1(x - 8)} ${r1(y)}l3 -11h13l3 11z" fill="#222"/><rect x="${r1(x - 9)}" y="${r1(y - 28)}" width="19" height="16" rx="2" fill="#1c1c1c"/><rect class="cs-luz" x="${r1(x - 7)}" y="${r1(y - 26)}" width="15" height="12" fill="#cfe8d6"/>`; }
+  { const [x, y] = oB(-186); for (let i = 0; i < 4; i++) bal += `<path d="M${r1(x - 22 + i * 11)} ${r1(y - i * 11)}l17 -15l4 3.6l-17 15z" fill="#efe6d6"/><path d="M${r1(x - 19.5 + i * 11)} ${r1(y - 2.5 - i * 11)}l13.5 -12" stroke="${["#a33a32", "#c8a76a", "#7a2a2a", "#e0d2b0"][i]}" stroke-width="5"/>`;
+    bal += `<path d="M${r1(x - 25)} ${r1(y)}h38v-5h-38z" fill="#3a2a1c"/>`; }
+  { const [x, y] = oB(-160); bal += `<path d="M${r1(x - 6)} ${r1(y)}q-2.5 -12 2.5 -16h7q5 4 2.5 16z" fill="#d9cbb0"/>` + csFlores(rnd(8), x, y - 25, 14, 26, ["#e2559b", "#f07db4", "#c93c84"]); }
+  [[50, 25], [63, 22]].forEach(([xc, a]) => { const [x, y] = oB(xc); bal += `<rect x="${r1(x - 6.5 * kB)}" y="${r1(y - a * kB)}" width="${r1(13 * kB)}" height="${r1(a * kB)}" rx="2" fill="#e8e2d2" opacity=".35"/>`;
+    for (let i = 0; i < 18; i++) bal += `<circle cx="${r1(x + (R() - .5) * 10 * kB)}" cy="${r1(y - (1.5 + R() * (a - 3)) * kB)}" r="${r1(1.5 * kB)}" fill="${R() < .5 ? "#8a5a2e" : "#a8743e"}"/>`; });
+  { const [x, y] = oB(77); bal += `<path d="M${r1(x - 9)} ${r1(y)}q1 -10 -1 -15q-1 -11 10 -16q11 5 10 16q-2 5 -1 15z" fill="#d49a5a"/><path d="M${r1(x - 3)} ${r1(y - 34)}q8 -9 14 -2" stroke="#b77a3e" stroke-width="4" fill="none"/>`; }
+  { const [x, y] = oB(39); bal += `<path d="M${r1(x - 10)} ${r1(y)}l4 -21h12l4 21z" fill="#f1ebdd"/><path d="M${r1(x - 7.5)} ${r1(y - 5)}h15M${r1(x - 6.5)} ${r1(y - 10)}h13M${r1(x - 5.5)} ${r1(y - 15)}h11" stroke="#d6ccb8" stroke-width="1.2"/>`; }
+  { const [x, y] = oB(102); bal += `<path d="M${r1(x - 11)} ${r1(y)}q-6 -17 2.5 -29q-3.5 -7 1 -12h15q4.5 5 1 12q8.5 12 2.5 29z" fill="#1c2550"/><circle cx="${r1(x - 2)}" cy="${r1(y - 19)}" r="3.2" fill="#e8e2d6"/><circle cx="${r1(x + 5)}" cy="${r1(y - 12)}" r="2.4" fill="#c8453a"/><circle cx="${r1(x + 1)}" cy="${r1(y - 27)}" r="2" fill="#e8c860"/>`; }
+  { const [x, y] = oB(146); bal += `<path d="M${r1(x - 16)} ${r1(y)}v-36M${r1(x + 30)} ${r1(y)}v-36M${r1(x - 16)} ${r1(y - 36)}h46M${r1(x - 16)} ${r1(y - 17)}h46" stroke="#0e0e0e" stroke-width="2.4"/>`;
+    for (let i = 0; i < 6; i++) bal += `<ellipse cx="${r1(x - 9 + i * 7)}" cy="${r1(y - 26)}" rx="2.8" ry="9.5" fill="${i % 2 ? "#3a3a3a" : "#5a5a5a"}"/>`;
+    bal += `<rect x="${r1(x + 36)}" y="${r1(y - 19)}" width="11" height="19" rx="2.4" fill="#bcc4c8"/>`; }
+  s += bal;
+  // a baiana no balcão: busto de vestido dourado, colar com coração e coques com miçangas;
+  // na frente, as duas capivarinhas abraçadas com o coração e a plaquinha azul "Guaratibe-se", do Prado
+  { const kb2 = csK(Z.baiana), x = csX(14, Z.baiana), y = csY(110, Z.baiana), u = v => r1(v * kb2);
+    s += `<g class="cs-baiana">` +
+      `<path d="M${r1(x - 20 * kb2)} ${r1(y)}q0 ${u(-16)} ${u(3)} ${u(-20)}q${u(2)} ${u(-4)} ${u(9)} ${u(-5)}h${u(16)}q${u(7)} ${u(1)} ${u(9)} ${u(5)}q${u(3)} ${u(4)} ${u(3)} ${u(20)}z" fill="url(#csOuro)"/>` +
+      `<path d="M${r1(x - 17 * kb2)} ${r1(y - 19 * kb2)}q${u(17)} ${u(7)} ${u(34)} 0q${u(-2)} ${u(-6)} ${u(-8)} ${u(-6)}h${u(-18)}q${u(-6)} 0 ${u(-8)} ${u(6)}z" fill="#3a2216"/>` +
+      Array.from({ length: 9 }, (_, i) => { const fx = x + (-14 + (i % 5) * 7 + (i > 4 ? 3.5 : 0)) * kb2, fy = y - (i > 4 ? 6 : 12.5) * kb2; return `<ellipse cx="${r1(fx)}" cy="${r1(fy)}" rx="${u(2.1)}" ry="${u(1.1)}" fill="#8a6418" transform="rotate(${i * 37} ${r1(fx)} ${r1(fy)})"/>`; }).join("") +
+      `<rect x="${r1(x - 3.6 * kb2)}" y="${r1(y - 31 * kb2)}" width="${u(7.2)}" height="${u(10)}" fill="#3a2216"/>` +
+      `<ellipse cx="${r1(x)}" cy="${r1(y - 38 * kb2)}" rx="${u(7)}" ry="${u(8.8)}" fill="#3e2418"/><ellipse cx="${r1(x - 2.2 * kb2)}" cy="${r1(y - 40 * kb2)}" rx="${u(2.4)}" ry="${u(3.6)}" fill="#5e3a27" opacity=".7"/>` +
+      `<path d="M${r1(x - 6.8 * kb2)} ${r1(y - 40 * kb2)}q${u(-1)} ${u(-9)} ${u(6.8)} ${u(-9.5)}q${u(7.8)} ${u(.5)} ${u(6.8)} ${u(9.5)}q${u(-6.8)} ${u(-4.5)} ${u(-13.6)} 0z" fill="#1d120b"/>` +
+      [[-6, -49.5, 3.4, "#e6c348"], [0, -52.5, 3.8, "#c83a2e"], [6, -49.5, 3.4, "#3d6fc0"]].map(([dx, dy, r, c]) => `<circle cx="${r1(x + dx * kb2)}" cy="${r1(y + dy * kb2)}" r="${u(r)}" fill="#1d120b"/><circle cx="${r1(x + dx * kb2)}" cy="${r1(y + (dy - r * .6) * kb2)}" r="${u(1.3)}" fill="${c}"/>`).join("") +
+      `<circle cx="${r1(x - 7.3 * kb2)}" cy="${r1(y - 35 * kb2)}" r="${u(1.5)}" fill="none" stroke="#d9d4c8" stroke-width=".9"/><circle cx="${r1(x + 7.3 * kb2)}" cy="${r1(y - 35 * kb2)}" r="${u(1.5)}" fill="none" stroke="#d9d4c8" stroke-width=".9"/>` +
+      `<path d="M${r1(x - 4.5 * kb2)} ${r1(y - 24 * kb2)}q${u(4.5)} ${u(4)} ${u(9)} 0" fill="none" stroke="#e6c35a" stroke-width="1.4"/><path d="M${r1(x)} ${r1(y - 20.4 * kb2)}l${u(-1.6)} ${u(-1.6)}a${u(.9)} ${u(.9)} 0 0 1 ${u(1.6)} ${u(-.9)}a${u(.9)} ${u(.9)} 0 0 1 ${u(1.6)} ${u(.9)}z" fill="#c8202e"/>` +
+      `<ellipse cx="${r1(x - 6 * kb2)}" cy="${r1(y - 4 * kb2)}" rx="${u(6)}" ry="${u(5)}" fill="#8b6646"/><ellipse cx="${r1(x + 6 * kb2)}" cy="${r1(y - 4 * kb2)}" rx="${u(6)}" ry="${u(5)}" fill="#7d5a3c"/><ellipse cx="${r1(x - 8.5 * kb2)}" cy="${r1(y - 3 * kb2)}" rx="${u(2.4)}" ry="${u(1.8)}" fill="#a98460"/><ellipse cx="${r1(x + 8.5 * kb2)}" cy="${r1(y - 3 * kb2)}" rx="${u(2.4)}" ry="${u(1.8)}" fill="#a07a56"/>` +
+      `<path d="M${r1(x)} ${r1(y - 1.5 * kb2)}l${u(-3.2)} ${u(-3.2)}a${u(1.8)} ${u(1.8)} 0 0 1 ${u(3.2)} ${u(-1.8)}a${u(1.8)} ${u(1.8)} 0 0 1 ${u(3.2)} ${u(1.8)}z" fill="#d3202e"/>` +
+      `<rect x="${r1(x + 14 * kb2)}" y="${r1(y - 6.5 * kb2)}" width="${u(22)}" height="${u(6.5)}" rx="${u(.6)}" fill="#2f5ba6"/><text x="${r1(x + 25 * kb2)}" y="${r1(y - 1.8 * kb2)}" font-size="${u(4.2)}" font-style="italic" font-family="Georgia,serif" fill="#fff" text-anchor="middle">Guaratibe-se</text>` +
+      `</g>`; }
+  // as duas vitrines refrigeradas acesas (luz fria), com doces e salgados nas prateleiras de vidro
+  const vitr = (xa, xb2) => { const z = Z.vitr, k = csK(z), a = csX(xa, z), b = csX(xb2, z), t = csY(140, z), g = csY(86, z), c = csY(0, z);
+    let v = `<rect x="${r1(a)}" y="${r1(g)}" width="${r1(b - a)}" height="${r1(c - g)}" fill="url(#csBaseVitr)"/><rect x="${r1(a)}" y="${r1(g)}" width="${r1(b - a)}" height="2" fill="#5a5550"/><text x="${r1(a + 5)}" y="${r1(g + 20)}" font-size="15" font-weight="700" font-family="Jost,sans-serif" fill="#d8d8d8" opacity=".8">R</text>`;
+    v += `<rect x="${r1(a)}" y="${r1(t)}" width="${r1(b - a)}" height="${r1(g - t)}" fill="url(#csFrio)"/>`;
+    [.37, .69].forEach((p, pi) => { const y = t + (g - t) * p; v += `<rect x="${r1(a + 4)}" y="${r1(y)}" width="${r1(b - a - 8)}" height="2" fill="#ffffff" opacity=".75"/>`;
+      for (let i = 0; i < 3; i++) { const cx = a + (b - a) * (.2 + i * .3); v += `<ellipse cx="${r1(cx)}" cy="${r1(y - 1.2)}" rx="${r1(6 * k)}" ry="${r1(1.4 * k)}" fill="#fbfbfb"/><ellipse cx="${r1(cx)}" cy="${r1(y - 3.4 * k)}" rx="${r1(4.4 * k)}" ry="${r1(2.8 * k)}" fill="${["#e3c08a", "#c98b52", "#f0d9b0", "#d7a36e", "#e8b4bd", "#c58a4a"][(i + pi * 3) % 6]}"/><rect x="${r1(cx - 2.6 * k)}" y="${r1(y + 2.5)}" width="${r1(5.2 * k)}" height="${r1(2 * k)}" fill="#fff" opacity=".85"/>`; } });
+    v += `<rect x="${r1(a)}" y="${r1(t)}" width="${r1(b - a)}" height="${r1(g - t)}" fill="none" stroke="#0d0d0d" stroke-width="3"/><rect x="${r1(a + 2.5)}" y="${r1(t + 2)}" width="${r1(b - a - 5)}" height="3.2" fill="#ffffff"/>`;
+    v += `<path d="M${r1(a + 10)} ${r1(g - 5)}L${r1(a + 34)} ${r1(t + 8)}" stroke="#fff" stroke-width="7" opacity=".16"/>`;
+    return v; };
+  s += `<ellipse class="cs-frio" cx="${r1(csX(-66, Z.vitr))}" cy="${r1(csY(112, Z.vitr))}" rx="190" ry="120" fill="url(#csFrioHalo)"/>`;
+  s += vitr(-132, -68) + vitr(-64, 0);
+  // balde verde-água com buganvília, na quina da vitrine
+  { const z = Z.balde, k = csK(z), x = csX(-140, z), y = csY(58, z);
+    s += `<path d="M${r1(x - 9 * k)} ${r1(y - 30 * k)}h${r1(18 * k)}l${r1(-2 * k)} ${r1(30 * k)}h${r1(-14 * k)}z" fill="#a9d6c6"/>` + csFlores(rnd(14), x, y - 42 * k, 16 * k, 52, ["#c8307a", "#e75a9b", "#f08ab8", "#b02068"]); }
+  // adega climatizada de inox, o livro de vinhos em cima, e a prateleira branca de garrafas
+  { const z = Z.adega, a = csX(28, z), b = csX(74, z), t = csY(88, z), c = csY(0, z);
+    s += `<rect x="${r1(a)}" y="${r1(t)}" width="${r1(b - a)}" height="${r1(c - t)}" rx="2" fill="#a7adb1"/><rect x="${r1(a + 5)}" y="${r1(t + 6)}" width="${r1(b - a - 10)}" height="${r1(c - t - 14)}" fill="#171c21"/>`;
+    for (let f = 0; f < 4; f++) for (let i = 0; i < 5; i++) s += `<circle cx="${r1(a + 12 + i * (b - a - 24) / 4)}" cy="${r1(t + 17 + f * 17)}" r="3.8" fill="${(i + f) % 3 ? "#3a1a22" : "#283a24"}" stroke="#d8cfc0" stroke-width=".9"/>`;
+    s += `<rect x="${r1(a + 8)}" y="${r1(t - 6)}" width="38" height="6" fill="#4a2b52"/>`; }
+  { const z = Z.adega, k = csK(z), a = csX(80, z), b = csX(150, z);
+    s += `<path d="M${r1(a)} ${r1(csY(0, z))}V${r1(csY(100, z))}M${r1(b)} ${r1(csY(0, z))}V${r1(csY(100, z))}" stroke="#8a5534" stroke-width="3.4"/>`;
+    [95, 60, 25].forEach(h => s += `<rect x="${r1(a)}" y="${r1(csY(h, z))}" width="${r1(b - a)}" height="5" fill="#ebe6dc"/>`);
+    for (let i = 0; i < 6; i++) s += csGarrafa(a + 10 + i * (b - a - 20) / 5, csY(95, z), k, 31, i % 3 === 2 ? "#1f2a1e" : "#26141a", "#e9e0c8");
+    for (let i = 0; i < 6; i++) s += csGarrafa(a + 10 + i * (b - a - 20) / 5, csY(60, z), k, 31, i % 2 ? "#1f2a1e" : "#26141a", "#e9e0c8");
+    for (let i = 0; i < 4; i++) s += csGarrafa(csX(22 + i * 8, Z.balcao), csY(110, Z.balcao), csK(Z.balcao), 31, i === 1 ? "#1d2a3e" : "#26141a", "#efe6d0"); }
+  // luminárias de palha acesas, penduradas do forro do café
+  palhas.forEach(([x, h]) => { const z = Z.palha, k = csK(z), cx = csX(x, z), yb2 = csY(h, z), yt = csY(h + 30, z), wt = 11 * k, wb = 15 * k;
+    let l = `<circle class="cs-halo" cx="${r1(cx)}" cy="${r1(yb2 - 10 * k)}" r="${r1(62 * k)}" fill="url(#csHaloP)"/><path d="M${r1(cx)} ${r1(yBoca)}V${r1(yt)}" stroke="#111" stroke-width="1.2"/>`;
+    l += `<path d="M${r1(cx - wt)} ${r1(yt)}L${r1(cx - wb)} ${r1(yb2)}H${r1(cx + wb)}L${r1(cx + wt)} ${r1(yt)}Z" fill="url(#csPalha)"/>`;
+    let fio = ""; for (let i = 1; i < 9; i++) { const p = i / 9; fio += `M${r1(cx - wt + 2 * wt * p)} ${r1(yt)}L${r1(cx - wb + 2 * wb * p)} ${r1(yb2)}`; }
+    l += `<path d="${fio}M${r1(cx - wt)} ${r1(yt + 1.2)}H${r1(cx + wt)}M${r1(cx - wb)} ${r1(yb2 - 1.2)}H${r1(cx + wb)}" stroke="#8a5f2c" stroke-width="1.1" opacity=".75"/>`;
+    l += `<ellipse class="cs-bulbo" cx="${r1(cx)}" cy="${r1(yb2 - 9 * k)}" rx="${r1(3.6 * k)}" ry="${r1(5 * k)}"/>`;
+    s += l; });
+  const defs = csLin("csParede", [[0, "#34332e"], [.55, "#43423b"], [1, "#3a3833"]]) +
+    csLin("csForro", [[0, "#6e3f1b"], [1, "#b97a3d"]]) +
+    csLin("csPiso", [[0, "#6c6660"], [1, "#857d74"]]) +
+    csLin("csBaseVitr", [[0, "#2c2824"], [1, "#181512"]]) +
+    csLin("csVidroRua", [[0, "#0d1116"], [1, "#1a222b"]]) +
+    csLin("csVidroAzul", [[0, "#0d1a3e"], [.6, "#1f3f9e"], [1, "#12245a"]]) +
+    csLin("csCozinha", [[0, "#ffffff", .25], [1, "#7fa6c0", .35]]) +
+    csLin("csGela", [[0, "#f2fbff"], [1, "#a9cfe2"]], false) +
+    csLin("csFrio", [[0, "#f6fcff"], [.5, "#dbf1ff"], [1, "#a6d3f0"]]) +
+    csLin("csOuro", [[0, "#e7bb52"], [1, "#a97a22"]]) +
+    csLin("csPalha", [[0, "#f8d996"], [1, "#da9d46"]]) +
+    csLin("csDemolicaoSombra", [[0, "#000", .08], [1, "#000", .45]]) +
+    csLin("csPedraLuz", [[0, "#000", .3], [.55, "#000", 0], [1, "#000", .22]], false) +
+    csHalo("csHaloP", "#ffcf7a", .5) + csHalo("csPoca", "#ffc773", .32) + csHalo("csFrioHalo", "#c9ecff", .5) +
+    `<pattern id="csPedra" width="30" height="10" patternUnits="userSpaceOnUse"><rect width="30" height="10" fill="#a89e8a"/><rect x=".6" y=".6" width="13.6" height="4" fill="#d9d1c0"/><rect x="15" y=".6" width="14.4" height="4" fill="#c6bca8"/><rect x="-7" y="5.6" width="13.8" height="4" fill="#cfc6b3"/><rect x="7.6" y="5.6" width="14" height="4" fill="#e2dbcc"/><rect x="22.4" y="5.6" width="14" height="4" fill="#bfb5a0"/></pattern>` +
+    `<pattern id="csDemolicao" width="160" height="21" patternUnits="userSpaceOnUse"><rect width="160" height="21" fill="#5d5144"/><rect y="0" width="96" height="10" fill="#76695a"/><rect x="97" y="0" width="63" height="10" fill="#6a5d4e"/><rect x="0" y="11" width="44" height="9.5" fill="#827260"/><rect x="45" y="11" width="115" height="9.5" fill="#665848"/><path d="M4 4h40M60 7h30M110 3h40M8 15h30M70 17h60" stroke="#a89680" stroke-width=".8" opacity=".6"/></pattern>`;
+  return csSvg(s, defs);
 }
+
+/* ---------- plano da lona: listras, a tora que atravessa, o varal de lâmpadas, os pendentes e as flores ---------- */
+function csTeto() {
+  const R = rnd(53), H = 280, zA = 300, zB = 560, LIS = 11;
+  let s = "";
+  // lona: faixas de 15 cm paralelas à fachada, que vão ficando finas no fundo; o tecido ondula de leve
+  const bordas = [];
+  for (let z = zA, i = 0; z <= zB + .1; z += LIS, i++) {
+    const pts = []; for (let x = -1000; x <= 1000; x += 50) pts.push(`${x} ${r1(csY(H, z) + .9 * csK(z) * Math.sin(x / 140 + i * 1.3))}`);
+    bordas.push(pts);
+  }
+  s += `<rect x="-1000" y="0" width="2000" height="${r1(csY(H, zB) + 3)}" fill="#f4ecd8"/>`;
+  for (let i = 0; i < bordas.length - 1; i += 2) s += `<path d="M${bordas[i].join("L")}L${bordas[i + 1].slice().reverse().join("L")}Z" fill="#efbd2c"/>`;
+  s += `<rect x="-1000" y="0" width="2000" height="${r1(csY(H, zB) + 3)}" fill="url(#csLonaSombra)"/>`;
+  s += `<rect class="cs-tinta" x="-1000" y="0" width="2000" height="${r1(csY(H, zB) + 3)}" fill="#ff9d3a"/>`;
+  // a tora roliça que atravessa a varanda por baixo da lona
+  { const z = 380, a = csY(H - 1, z), b = csY(H - 21, z); let top = "", bot = "";
+    for (let x = -1000; x <= 1000; x += 40) { top += `L${x} ${r1(a + (R() - .5) * 3)}`; bot = `L${x} ${r1(b + (R() - .5) * 4)}` + bot; }
+    const forma = `M${top.slice(1)}${bot.replace(/^L/, "L")}Z`;
+    s += `<path d="${forma}" fill="url(#csMadTex)"/><path d="${forma}" fill="url(#csTora)"/>`;
+    for (let i = 0; i < 7; i++) { const x = -900 + i * 300 + R() * 90; s += `<ellipse cx="${r1(x)}" cy="${r1(a + (b - a) * (.35 + R() * .3))}" rx="${r1(6 + R() * 6)}" ry="${r1(3 + R() * 2)}" fill="#1c110a" opacity=".55"/>`; } }
+  // varal de lâmpadas: fios que cruzam a lona na diagonal, presos na frente e no fundo
+  const fios = [[-175, 75], [-88, 180], [0, 272], [175, -75], [88, -180], [0, -272], [-300, -30]];
+  let fio = "", bulbo = "", halo = "", soq = "";
+  fios.forEach(([xa, xb]) => {
+    const dz = zB - 8 - (zA + 6), dx = xb - xa, L = Math.hypot(dx, dz), n = Math.round(L / 40);
+    let d = "";
+    for (let i = 0; i <= 40; i++) { const t = i / 40, z = zA + 6 + dz * t, x = xa + dx * t, h = H - 3 - 11 * 4 * t * (1 - t); d += `${i ? "L" : "M"}${r1(csX(x, z))} ${r1(csY(h, z))}`; }
+    fio += d;
+    for (let i = 1; i < n; i++) { const t = i / n, z = zA + 6 + dz * t, x = xa + dx * t, h = H - 3 - 11 * 4 * t * (1 - t), k = csK(z), X = csX(x, z), Y = csY(h, z);
+      soq += `<rect x="${r1(X - 1.3 * k)}" y="${r1(Y - .6 * k)}" width="${r1(2.6 * k)}" height="${r1(3 * k)}" rx="${r1(.6 * k)}"/>`;
+      bulbo += `<ellipse cx="${r1(X)}" cy="${r1(Y + 5.6 * k)}" rx="${r1(2.4 * k)}" ry="${r1(3.3 * k)}"/>`;
+      halo += `<circle cx="${r1(X)}" cy="${r1(Y + 5.6 * k)}" r="${r1(13 * k)}"/>`; }
+  });
+  s += `<g class="cs-halo" fill="url(#csHaloL)">${halo}</g><path d="${fio}" fill="none" stroke="#1d140d" stroke-width=".9" opacity=".6"/><g fill="#1a1a1a">${soq}</g><g class="cs-bulbo">${bulbo}</g>`;
+  // flores penduradas: buganvília rosa, glicínia branca e folhas
+  const flor = (x, z, comp, seed) => { const Rf = rnd(seed), k = csK(z), X = csX(x, z), y0 = csY(H, z); let g = "";
+    g += `<path d="M${r1(X)} ${r1(y0)}q${r1(4 * k)} ${r1(comp * .35 * k)} ${r1(-2 * k)} ${r1(comp * .7 * k)}t${r1(3 * k)} ${r1(comp * .3 * k)}" stroke="#4a6a33" stroke-width="${r1(.7 * k)}" fill="none"/>`;
+    for (let i = 0; i < 52; i++) { const t = Math.pow(Rf(), .8), yy = y0 + t * comp * k, larg = (1 - t * .65) * 9 * k, xx = X + Math.sin(t * 5 + seed) * 2.5 * k + (Rf() - .5) * larg * 2;
+      const tipo = Rf(), cor = tipo < .26 ? ["#2f5a26", "#457a35", "#5d9442"][i % 3] : t > .62 && tipo < .7 ? ["#f4ede2", "#efe2e6", "#fff8ee"][i % 3] : ["#e2559b", "#f07db4", "#c93c84", "#f6a9c9"][i % 4];
+      const rr = (tipo < .26 ? 2.1 : 1.5 + Rf() * 1.1) * k * (1 - t * .35);
+      g += tipo < .26 ? `<ellipse cx="${r1(xx)}" cy="${r1(yy)}" rx="${r1(rr * .55)}" ry="${r1(rr)}" fill="${cor}" transform="rotate(${Math.round(Rf() * 180)} ${r1(xx)} ${r1(yy)})"/>` : `<circle cx="${r1(xx)}" cy="${r1(yy)}" r="${r1(rr)}" fill="${cor}"/>`; }
+    return g; };
+  // pendentes: cúpula de louça branca com flores azuis, e globo de vidro com filamento e soquete de cobre
+  let nCup = 0;
+  const cupula = (x, z, topo) => { const k = csK(z), X = csX(x, z), yc = csY(H, z), yt = csY(topo, z), W = 40 * k, D = 14 * k, yr = yt + D;
+    let g = `<circle class="cs-halo" cx="${r1(X)}" cy="${r1(yr + 8 * k)}" r="${r1(48 * k)}" fill="url(#csHaloL)"/><path d="M${r1(X)} ${r1(yc)}V${r1(yt - 2 * k)}" stroke="#141414" stroke-width="${r1(Math.max(1, .35 * k))}"/><rect x="${r1(X - 2 * k)}" y="${r1(yt - 3 * k)}" width="${r1(4 * k)}" height="${r1(3.4 * k)}" fill="#1a1a1a"/>`;
+    g += `<path d="M${r1(X - W / 2)} ${r1(yr)}C${r1(X - W / 2)} ${r1(yt + D * .2)} ${r1(X - W * .2)} ${r1(yt)} ${r1(X)} ${r1(yt)}C${r1(X + W * .2)} ${r1(yt)} ${r1(X + W / 2)} ${r1(yt + D * .2)} ${r1(X + W / 2)} ${r1(yr)}Z" fill="url(#csLouca)"/>`;
+    // louça pintada à mão: três flores grandes e folhas azuis, recortadas no formato da cúpula, e o filete na borda
+    const id = "csCup" + (nCup++), forma = `M${r1(X - W / 2)} ${r1(yr)}C${r1(X - W / 2)} ${r1(yt + D * .2)} ${r1(X - W * .2)} ${r1(yt)} ${r1(X)} ${r1(yt)}C${r1(X + W * .2)} ${r1(yt)} ${r1(X + W / 2)} ${r1(yt + D * .2)} ${r1(X + W / 2)} ${r1(yr)}Z`;
+    let pint = "";
+    [[-.56, .5, .15], [0, .56, .17], [.56, .5, .15]].forEach(([u, v, t]) => { const fx = X + u * W * .5, fy = yr - D * v, rr = W * t * (1 - Math.abs(u) * .25);
+      for (let p = 0; p < 6; p++) { const a = p * Math.PI / 3 + .26, px = fx + Math.cos(a) * rr * .5, py = fy + Math.sin(a) * rr * .3; pint += `<ellipse cx="${r1(px)}" cy="${r1(py)}" rx="${r1(rr * .42)}" ry="${r1(rr * .2)}" transform="rotate(${Math.round(a * 57.3)} ${r1(px)} ${r1(py)})"/>`; }
+      pint += `<circle cx="${r1(fx)}" cy="${r1(fy)}" r="${r1(rr * .14)}" fill="#f4f1ea"/>`; });
+    [-.29, .29].forEach(u => { const fx = X + u * W * .5, fy = yr - D * .3; pint += `<ellipse cx="${r1(fx - W * .025)}" cy="${r1(fy)}" rx="${r1(W * .05)}" ry="${r1(W * .018)}" transform="rotate(-35 ${r1(fx - W * .025)} ${r1(fy)})"/><ellipse cx="${r1(fx + W * .025)}" cy="${r1(fy - W * .01)}" rx="${r1(W * .05)}" ry="${r1(W * .018)}" transform="rotate(35 ${r1(fx + W * .025)} ${r1(fy - W * .01)})"/>`; });
+    g += `<clipPath id="${id}"><path d="${forma}"/></clipPath><g clip-path="url(#${id})" fill="#25356f">${pint}<path d="M${r1(X - W / 2)} ${r1(yr - 1.9 * k)}H${r1(X + W / 2)}" stroke="#25356f" stroke-width="${r1(1.3 * k)}"/><path d="M${r1(X - W / 2)} ${r1(yr - 4.2 * k)}H${r1(X + W / 2)}" stroke="#25356f" stroke-width="${r1(.45 * k)}"/></g>`;
+    g += `<circle cx="${r1(X)}" cy="${r1(yt + 1.2 * k)}" r="${r1(2.6 * k)}" fill="#25356f"/>`;
+    g += `<ellipse cx="${r1(X)}" cy="${r1(yr)}" rx="${r1(W / 2)}" ry="${r1(W * .1)}" fill="url(#csLoucaDentro)"/>`;
+    g += `<ellipse class="cs-bulbo" cx="${r1(X)}" cy="${r1(yr + 4.2 * k)}" rx="${r1(5.2 * k)}" ry="${r1(5.6 * k)}"/><ellipse cx="${r1(X - 1.6 * k)}" cy="${r1(yr + 3 * k)}" rx="${r1(1.4 * k)}" ry="${r1(2 * k)}" fill="#fff" opacity=".6"/>`;
+    return g; };
+  const globo = (x, z, soq) => { const k = csK(z), X = csX(x, z), yc = csY(H, z), ys = csY(soq, z), rr = 12 * k, cy = ys + 7 * k + rr;
+    let g = `<circle class="cs-halo" cx="${r1(X)}" cy="${r1(cy)}" r="${r1(44 * k)}" fill="url(#csHaloL)"/><path d="M${r1(X)} ${r1(yc)}V${r1(ys)}" stroke="#141414" stroke-width="${r1(Math.max(1, .35 * k))}"/>`;
+    g += `<circle cx="${r1(X)}" cy="${r1(cy)}" r="${r1(rr)}" fill="url(#csGlobo)"/><circle cx="${r1(X)}" cy="${r1(cy)}" r="${r1(rr)}" fill="none" stroke="#e9d3a0" stroke-width="${r1(.5 * k)}" opacity=".6"/>`;
+    g += `<path class="cs-filamento" d="M${r1(X - 2.4 * k)} ${r1(cy - 7 * k)}V${r1(cy + 4 * k)}M${r1(X + 2.4 * k)} ${r1(cy - 7 * k)}V${r1(cy + 4 * k)}M${r1(X)} ${r1(cy - 7 * k)}V${r1(cy + 5 * k)}" stroke-width="${r1(.6 * k)}" fill="none"/>`;
+    g += `<rect x="${r1(X - 2.4 * k)}" y="${r1(ys)}" width="${r1(4.8 * k)}" height="${r1(8 * k)}" rx="${r1(1 * k)}" fill="url(#csCobre)"/><path d="M${r1(X - rr * .55)} ${r1(cy - rr * .45)}a${r1(rr * .8)} ${r1(rr * .8)} 0 0 1 ${r1(rr * .5)} ${r1(-rr * .38)}" stroke="#fff" stroke-width="${r1(1.1 * k)}" fill="none" opacity=".55"/>`;
+    return g; };
+  const vime = (x, z, topo) => { const k = csK(z), X = csX(x, z), yc = csY(H, z), yt = csY(topo, z), w = 16 * k, a = 30 * k;
+    let g = `<circle class="cs-halo" cx="${r1(X)}" cy="${r1(yt + a * .6)}" r="${r1(40 * k)}" fill="url(#csHaloL)"/><path d="M${r1(X)} ${r1(yc)}V${r1(yt)}" stroke="#141414" stroke-width="1"/>`;
+    g += `<path d="M${r1(X - w * .35)} ${r1(yt)}Q${r1(X - w * 1.1)} ${r1(yt + a * .55)} ${r1(X - w * .55)} ${r1(yt + a)}H${r1(X + w * .55)}Q${r1(X + w * 1.1)} ${r1(yt + a * .55)} ${r1(X + w * .35)} ${r1(yt)}Z" fill="url(#csPalhaV)"/>`;
+    let tr = ""; for (let i = 1; i < 7; i++) tr += `M${r1(X - w)} ${r1(yt + a * i / 7)}H${r1(X + w)}`;
+    return g + `<path d="${tr}" stroke="#7a5428" stroke-width=".8" opacity=".6" clip-path="none"/>`; };
+  // de trás para a frente
+  s += vime(300, 548, 238) + cupula(190, 530, 230) + cupula(-235, 545, 231) + cupula(-22, 505, 228);
+  s += globo(-205, 392, 238) + globo(235, 405, 236) + globo(16, 428, 231);
+  s += flor(-300, 345, 64, 3) + flor(342, 350, 60, 11);
+  s += cupula(-90, 356, 233) + cupula(108, 372, 230);
+  s += flor(-152, 330, 70, 5) + flor(26, 342, 58, 7) + flor(205, 334, 72, 9);
+  const defs = csLin("csLonaSombra", [[0, "#2a1606", .45], [.16, "#2a1606", 0], [.62, "#2a1606", 0], [1, "#2a1606", .28]]) +
+    csLin("csTora", [[0, "#ffd9a6", .16], [.3, "#000", 0], [.75, "#000", .45], [1, "#000", .75]]) +
+    `<pattern id="csMadTex" width="420" height="140" patternUnits="userSpaceOnUse"><image href="assets/tex/madeira-hd.webp" width="420" height="420" y="-140" preserveAspectRatio="none"/></pattern>` +
+    `<radialGradient id="csLouca" cx=".45" cy=".25" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#efebe2"/><stop offset="1" stop-color="#bdb6a8"/></radialGradient>` +
+    `<radialGradient id="csLoucaDentro"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#e6c88e"/></radialGradient>` +
+    `<radialGradient id="csGlobo" cx=".42" cy=".4" r=".62"><stop offset="0" stop-color="#fff1c8" stop-opacity=".95"/><stop offset=".45" stop-color="#e2b866" stop-opacity=".55"/><stop offset="1" stop-color="#8c6a3c" stop-opacity=".45"/></radialGradient>` +
+    csLin("csCobre", [[0, "#e19a5c"], [.5, "#b86e36"], [1, "#7c4520"]], false) +
+    csLin("csPalhaV", [[0, "#f3d395"], [1, "#c99550"]]) +
+    csHalo("csHaloL", "#ffcf80", .42);
+  return [s, defs];
+}
+
+/* ---------- plano do balcão: o deck, o balcão comprido com os vasinhos, os pés de madeira e os jardins verticais ---------- */
+function csBalcao() {
+  const R = rnd(71);
+  let s = "";
+  // deck da varanda, tábuas paralelas à fachada
+  s += `<rect x="-1000" y="${r1(csY(0, 560))}" width="2000" height="${r1(1000 - csY(0, 560))}" fill="#563a24"/>`;
+  let tab = "", tom = "";
+  for (let z = 560, i = 0; z > 320; z -= 13, i++) { const y0 = csY(0, z), y1 = csY(0, z - 13);
+    if (i % 2) tom += `<rect x="-1000" y="${r1(y0)}" width="2000" height="${r1(y1 - y0)}"/>`; tab += `M-1000 ${r1(y0)}H1000`; }
+  s += `<g fill="#62432a">${tom}</g><path d="${tab}" stroke="#24160c" stroke-width="1.2"/>`;
+  s += `<rect x="-1000" y="${r1(csY(0, 560))}" width="2000" height="${r1(1000 - csY(0, 560))}" fill="url(#csDeckLuz)"/>`;
+  // sombra que o balcão faz no café e no chão
+  s += `<rect x="-1000" y="680" width="2000" height="140" fill="url(#csSombraBalcao)"/>`;
+  // pés de madeira rústica
+  [-250, 62, 372].forEach(x => { const z = 455, k = csK(z), X = csX(x, z), w = 16 * k;
+    s += `<rect x="${r1(X - w / 2)}" y="683" width="${r1(w)}" height="${r1(csY(0, z) - 683)}" fill="url(#csMadTexV)"/><rect x="${r1(X - w / 2)}" y="683" width="${r1(w)}" height="${r1(csY(0, z) - 683)}" fill="url(#csPeSombra)"/>`; });
+  // balcão: tampo de madeira envernizada (reflete as lâmpadas) e a frente da tábua
+  const yt0 = csY(105, 480), yt1 = csY(105, 430), yf = csY(99, 430);
+  s += `<rect x="-1000" y="${r1(yt0)}" width="2000" height="${r1(yt1 - yt0)}" fill="url(#csMadTex2)"/><rect x="-1000" y="${r1(yt0)}" width="2000" height="${r1(yt1 - yt0)}" fill="url(#csTampo)"/>`;
+  s += `<rect x="-1000" y="${r1(yt1)}" width="2000" height="${r1(yf - yt1)}" fill="url(#csMadTex2)"/><rect x="-1000" y="${r1(yt1)}" width="2000" height="${r1(yf - yt1)}" fill="url(#csFrenteTabua)"/>`;
+  s += `<rect x="-1000" y="${r1(yt1 - .6)}" width="2000" height="1.4" fill="#f3c98f" opacity=".55"/>`;
+  let refl = "";
+  [-90, 108, 16, -205, 235].forEach(x => refl += `<ellipse cx="${r1(csX(x, 455))}" cy="${r1(yt0 + (yt1 - yt0) * .55)}" rx="${r1(36 * csK(455))}" ry="${r1((yt1 - yt0) * .42)}"/>`);
+  s += `<g class="cs-luz" fill="url(#csReflexo)">${refl}</g>`;
+  // em cima do balcão: os cardápios azuis, garrafinha de água e copo, e os vasinhos vermelhos com rosas
+  const zb = 455, kb = csK(zb), yb = csY(105, zb);
+  [[-84, 1], [52, 0]].forEach(([x, i]) => { const a = csX(x, 440), b = csX(x + 30, 440), c = csX(x + 2, 465), d = csX(x + 30, 465);
+    s += `<path d="M${r1(a)} ${r1(csY(105.4, 440))}L${r1(b)} ${r1(csY(105.4, 440))}L${r1(d)} ${r1(csY(105.4, 465))}L${r1(c)} ${r1(csY(105.4, 465))}Z" fill="#a8d5dd"/><ellipse cx="${r1((a + b) / 2)}" cy="${r1(csY(105.4, 452))}" rx="${r1(5 * kb)}" ry="1.5" fill="#2c4f6b" opacity=".75"/>`; });
+  { const x = csX(76, zb); s += `<path d="M${r1(x - 3.2 * kb)} ${r1(yb)}v${r1(-15 * kb)}q0 ${r1(-3 * kb)} ${r1(2 * kb)} ${r1(-4.5 * kb)}v${r1(-3 * kb)}h${r1(2.4 * kb)}v${r1(3 * kb)}q${r1(2 * kb)} ${r1(1.5 * kb)} ${r1(2 * kb)} ${r1(4.5 * kb)}v${r1(15 * kb)}z" fill="#d2e9f2" opacity=".72"/><rect x="${r1(x - 3.2 * kb)}" y="${r1(yb - 11 * kb)}" width="${r1(6.4 * kb)}" height="${r1(4 * kb)}" fill="#f6f8fa"/><rect x="${r1(x - 1.2 * kb)}" y="${r1(yb - 24 * kb)}" width="${r1(2.4 * kb)}" height="${r1(1.6 * kb)}" fill="#2a63b8"/>`;
+    const x2 = csX(64, zb); s += `<path d="M${r1(x2 - 3.4 * kb)} ${r1(yb - 9 * kb)}l${r1(.8 * kb)} ${r1(9 * kb)}h${r1(5.2 * kb)}l${r1(.8 * kb)} ${r1(-9 * kb)}z" fill="#e6f1f4" opacity=".35" stroke="#f4f8f8" stroke-width=".8"/>`; }
+  const vaso = (x, sem) => { const X = csX(x, zb), w = 13 * kb, h = 12 * kb, Rr = rnd(sem);
+    let g = `<ellipse cx="${r1(X)}" cy="${r1(yb + .5)}" rx="${r1(w * .62)}" ry="${r1(1.6 * kb)}" fill="#2a1508" opacity=".35"/>`;
+    g += `<path d="M${r1(X)} ${r1(yb)}C${r1(X - .62 * w)} ${r1(yb)} ${r1(X - .64 * w)} ${r1(yb - .78 * h)} ${r1(X - .36 * w)} ${r1(yb - h)}C${r1(X - .18 * w)} ${r1(yb - 1.06 * h)} ${r1(X - .05 * w)} ${r1(yb - .97 * h)} ${r1(X)} ${r1(yb - .9 * h)}C${r1(X + .05 * w)} ${r1(yb - .97 * h)} ${r1(X + .18 * w)} ${r1(yb - 1.06 * h)} ${r1(X + .36 * w)} ${r1(yb - h)}C${r1(X + .64 * w)} ${r1(yb - .78 * h)} ${r1(X + .62 * w)} ${r1(yb)} ${r1(X)} ${r1(yb)}Z" fill="url(#csVermelho)"/>`;
+    g += `<ellipse cx="${r1(X - .22 * w)}" cy="${r1(yb - .62 * h)}" rx="${r1(.1 * w)}" ry="${r1(.2 * h)}" fill="#fff" opacity=".45"/>`;
+    // rosas vermelhas e brancas com folhas
+    const rosas = [[-4, -15, Rr() < .5], [3.5, -17, true], [0, -21, Rr() < .6], [-6.5, -19.5, false], [6, -21.5, Rr() < .4]];
+    rosas.forEach(([dx, dy], i) => { if (i > 2 && Rr() < .3) return; g += `<ellipse cx="${r1(X + (dx - 3) * kb)}" cy="${r1(yb + (dy + 3) * kb)}" rx="${r1(2.6 * kb)}" ry="${r1(1.3 * kb)}" fill="#3e6b33" transform="rotate(${Math.round(-40 + Rr() * 80)} ${r1(X + (dx - 3) * kb)} ${r1(yb + (dy + 3) * kb)})"/>`; });
+    rosas.forEach(([dx, dy, branca]) => { const cx = X + dx * kb, cy = yb + dy * kb, r = 3.3 * kb;
+      g += `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r)}" fill="${branca ? "#f3ece0" : "#b8172c"}"/><path d="M${r1(cx - r * .55)} ${r1(cy)}a${r1(r * .55)} ${r1(r * .45)} 0 1 1 ${r1(r * .9)} ${r1(r * .15)}M${r1(cx - r * .2)} ${r1(cy - r * .1)}a${r1(r * .25)} ${r1(r * .22)} 0 1 1 ${r1(r * .35)} ${r1(.05 * r)}" fill="none" stroke="${branca ? "#cbbfab" : "#7d0d1c"}" stroke-width="${r1(.45 * kb)}"/>`; });
+    return g; };
+  s += vaso(-150, 2) + vaso(-18, 4) + vaso(118, 6) + vaso(252, 8) + vaso(-285, 10);
+  // jardins verticais: pilar coberto de folhagem e rosas até a altura do balcão, madeira escura embaixo
+  const jardim = (x, seed) => { const z = 470, k = csK(z), X = csX(x, z), w = 34 * k, yTop = csY(282, z), yMeio = csY(98, z), yChao = csY(0, z), Rj = rnd(seed);
+    let g = `<rect x="${r1(X - w * .32)}" y="${r1(yMeio - 10)}" width="${r1(w * .64)}" height="${r1(yChao - yMeio + 10)}" fill="url(#csMadTexV)"/><rect x="${r1(X - w * .32)}" y="${r1(yMeio - 10)}" width="${r1(w * .64)}" height="${r1(yChao - yMeio + 10)}" fill="url(#csPeSombra)"/>`;
+    g += `<rect x="${r1(X - w / 2)}" y="${r1(yTop)}" width="${r1(w)}" height="${r1(yMeio - yTop)}" rx="${r1(w * .3)}" fill="#203a1b"/>`;
+    for (let i = 0; i < 165; i++) { const yy = yTop + Rj() * (yMeio - yTop), xx = X + (Rj() - .5) * w * 1.05, flor = Rj() < .2;
+      const cor = flor ? ["#e96a9a", "#c92a3a", "#f3eee6", "#f2a7c3", "#d94b7a"][i % 5] : ["#2b5524", "#3a6d2e", "#4c8239", "#5f9a46", "#24461e"][i % 5];
+      const rr = (flor ? 3.4 : 3) * k * (.7 + Rj() * .5);
+      g += flor ? `<circle cx="${r1(xx)}" cy="${r1(yy)}" r="${r1(rr)}" fill="${cor}"/>` : `<ellipse cx="${r1(xx)}" cy="${r1(yy)}" rx="${r1(rr * .5)}" ry="${r1(rr)}" fill="${cor}" transform="rotate(${Math.round(Rj() * 180)} ${r1(xx)} ${r1(yy)})"/>`; }
+    g += `<rect x="${r1(X - w / 2 - 4)}" y="${r1(yTop)}" width="${r1(w + 8)}" height="${r1(yMeio - yTop)}" fill="url(#csPilarSombra)"/>`;
+    return g; };
+  s += jardim(150, 21) + jardim(-205, 23);
+  const defs = `<pattern id="csMadTex2" width="520" height="173" patternUnits="userSpaceOnUse"><image href="assets/tex/madeira-hd.webp" width="520" height="520" y="-120" preserveAspectRatio="none"/></pattern>` +
+    `<pattern id="csMadTexV" width="120" height="360" patternUnits="userSpaceOnUse"><image href="assets/tex/madeira-hd-v.webp" width="360" height="360" preserveAspectRatio="none"/></pattern>` +
+    csLin("csTampo", [[0, "#6e3a10", .3], [.55, "#d8934c", .22], [1, "#f6c27c", .4]]) +
+    `<radialGradient id="csReflexo"><stop offset="0" stop-color="#fff1cf" stop-opacity=".75"/><stop offset="1" stop-color="#ffe0a8" stop-opacity="0"/></radialGradient>` +
+    csLin("csFrenteTabua", [[0, "#3a1d08", .25], [1, "#1a0c03", .6]]) +
+    csLin("csDeckLuz", [[0, "#000", .45], [.45, "#000", .2], [1, "#000", .05]]) +
+    csLin("csSombraBalcao", [[0, "#0d0704", .78], [.6, "#0d0704", .35], [1, "#0d0704", 0]]) +
+    csLin("csPeSombra", [[0, "#000", .55], [.35, "#000", .1], [.7, "#000", .25], [1, "#000", .7]], false) +
+    csLin("csPilarSombra", [[0, "#000", .5], [.3, "#000", 0], [.7, "#000", .1], [1, "#000", .55]], false) +
+    `<radialGradient id="csVermelho" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#ff6a55"/><stop offset=".55" stop-color="#d5221c"/><stop offset="1" stop-color="#8c0e0e"/></radialGradient>`;
+  return [s, defs];
+}
+
+/* ---------- plano das pessoas: quem está sentado no balcão, de costas para a calçada ---------- */
+function csGente() {
+  // pessoa sentada num banquinho, vista de costas (x em cm, cores da roupa e do cabelo)
+  const sentada = (x, roupa, sombraRoupa, cabelo, pele, longo) => { const z = 398, k = csK(z), X = csX(x, z), u = v => r1(v * k), y = csY(0, z);
+    const ombro = csY(134, z), cab = csY(150, z), base = csY(80, z);
+    let g = `<g>`;
+    g += `<path d="M${r1(X - 19 * k)} ${r1(base)}C${r1(X - 21 * k)} ${r1(ombro + 22 * k)} ${r1(X - 24 * k)} ${r1(ombro + 4 * k)} ${r1(X - 17 * k)} ${r1(ombro)}Q${r1(X - 8 * k)} ${r1(ombro - 4 * k)} ${r1(X)} ${r1(ombro - 4 * k)}Q${r1(X + 8 * k)} ${r1(ombro - 4 * k)} ${r1(X + 17 * k)} ${r1(ombro)}C${r1(X + 24 * k)} ${r1(ombro + 4 * k)} ${r1(X + 21 * k)} ${r1(ombro + 22 * k)} ${r1(X + 19 * k)} ${r1(base)}Z" fill="${roupa}"/>`;
+    g += `<path d="M${r1(X - 19 * k)} ${r1(base)}C${r1(X - 21 * k)} ${r1(ombro + 22 * k)} ${r1(X - 24 * k)} ${r1(ombro + 4 * k)} ${r1(X - 17 * k)} ${r1(ombro)}L${r1(X - 13 * k)} ${r1(ombro + 6 * k)}Q${r1(X - 15 * k)} ${r1(ombro + 30 * k)} ${r1(X - 12 * k)} ${r1(base)}Z" fill="${sombraRoupa}" opacity=".7"/>`;
+    g += `<path d="M${r1(X - 15 * k)} ${r1(ombro + 1 * k)}Q${r1(X)} ${r1(ombro - 5.5 * k)} ${r1(X + 15 * k)} ${r1(ombro + 1 * k)}" class="cs-luz" stroke="#ffc985" stroke-width="${u(1.2)}" fill="none" opacity=".7"/>`;
+    g += `<rect x="${r1(X - 4 * k)}" y="${r1(cab + 4 * k)}" width="${u(8)}" height="${u(8)}" fill="${pele}"/>`;
+    if (longo) g += `<path d="M${r1(X - 9 * k)} ${r1(cab - 4 * k)}Q${r1(X - 12 * k)} ${r1(ombro + 14 * k)} ${r1(X - 7 * k)} ${r1(ombro + 22 * k)}Q${r1(X)} ${r1(ombro + 25 * k)} ${r1(X + 7 * k)} ${r1(ombro + 22 * k)}Q${r1(X + 12 * k)} ${r1(ombro + 14 * k)} ${r1(X + 9 * k)} ${r1(cab - 4 * k)}Z" fill="${cabelo}"/>`;
+    g += `<ellipse cx="${r1(X)}" cy="${r1(cab - 1 * k)}" rx="${u(8.6)}" ry="${u(10.6)}" fill="${cabelo}"/><path d="M${r1(X - 5 * k)} ${r1(cab - 9 * k)}q${u(5)} ${u(-3)} ${u(9)} ${u(1)}" class="cs-luz" stroke="#ffcf96" stroke-width="${u(1)}" fill="none" opacity=".5"/>`;
+    if (!longo) g += `<ellipse cx="${r1(X - 8.4 * k)}" cy="${r1(cab + 1 * k)}" rx="${u(1.6)}" ry="${u(2.6)}" fill="${pele}"/><ellipse cx="${r1(X + 8.4 * k)}" cy="${r1(cab + 1 * k)}" rx="${u(1.6)}" ry="${u(2.6)}" fill="${pele}"/>`;
+    return g + `</g>`; };
+  return `<g class="cs-pessoas">${sentada(98, "#b85a28", "#6e2f10", "#17110d", "#6b4331", false) + sentada(-196, "#ddd6ca", "#8c8478", "#21170f", "#a87a5c", true)}</g>`;
+}
+
+/* ---------- plano da frente: banquinhos de corda trançada e a poltrona listrada de azul ---------- */
 function csFrente() {
-  const mesaAlta = x => `<g transform="translate(${x} 0)">
-      <rect x="-30" y="58" width="60" height="5" rx="1.5" fill="#8a5a35"/><rect x="-28" y="63" width="56" height="2" fill="#4a2d19"/>
-      <rect x="-2" y="65" width="4" height="35" fill="#3b2416"/><rect x="-12" y="98" width="24" height="2" fill="#3b2416"/>
-      <circle cx="-14" cy="54" r="3.2" fill="#f4f1ea"/><rect x="-16.5" y="51" width="5" height="3" fill="#6b3a1e"/><path d="M10 58 v-7 q3 -2 6 0 v7" fill="#c8e0ea" opacity=".7"/><circle cx="13" cy="49" r="2.4" fill="#e0485a"/>
-      ${[-22, 22].map(dx => `<g transform="translate(${dx} 0)"><rect x="-7" y="70" width="14" height="3" rx="1" fill="#6f4729"/><rect x="-6" y="73" width="1.6" height="27" fill="#2a1a10"/><rect x="4.4" y="73" width="1.6" height="27" fill="#2a1a10"/><rect x="-6" y="88" width="12" height="1.2" fill="#2a1a10"/></g>`).join("")}</g>`;
-  return `<div class="pl-frente cs-frente">
-    <svg class="cs-balcaosvg" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="csB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87448"/><stop offset=".1" stop-color="#7a4f2c"/><stop offset="1" stop-color="#4a2f1b"/></linearGradient></defs>
-      <g transform="translate(200 0)"><rect x="-72" y="42" width="144" height="58" fill="url(#csB2)"/>${Array.from({ length: 9 }, (_, k) => `<rect x="${-72 + k * 18}" y="48" width="1.2" height="52" fill="#2e1c10" opacity=".5"/>`).join("")}
-        <rect x="-76" y="38" width="152" height="6" rx="1.5" fill="#c9a072"/>
-        <g transform="translate(34 0)"><rect x="-16" y="12" width="32" height="26" rx="3" fill="#c9cfd2"/><rect x="-16" y="12" width="32" height="5" rx="2" fill="#e8ecee"/><rect x="-10" y="22" width="4" height="8" fill="#3a3a3a"/><rect x="6" y="22" width="4" height="8" fill="#3a3a3a"/><circle cx="0" cy="26" r="2" fill="#f2c230"/></g>
-        <g transform="translate(-34 0)"><rect x="-12" y="22" width="24" height="16" rx="2" fill="#f4ead2" opacity=".85"/><circle cx="-5" cy="30" r="4" fill="#d9a05a"/><circle cx="5" cy="30" r="4" fill="#c46a3a"/></g>
-        <text x="0" y="74" text-anchor="middle" fill="#f2c230" font-size="8" font-family="Georgia,serif" font-style="italic" opacity=".9">Sorriso Baiano</text></g>
-      ${mesaAlta(48)}${mesaAlta(352)}
-    </svg></div>`;
+  const banco = (x, cor) => { const z = 380, k = csK(z), X = csX(x, z), ytop = csY(104, z), ybot = csY(77, z), yc = csY(0, z), zf = 420, kf = csK(zf);
+    const [base, corda, escuro, perna, pernaLuz] = cor === "preto" ? ["#1b1a18", "#3d3a35", "#0d0d0c", "#141414", "#3a3a3a"] : cor === "creme" ? ["#b39f78", "#e6d6b3", "#7f6d4e", "#a48346", "#dcbc7c"] : ["#9a4522", "#d0703f", "#5f2510", "#a48346", "#dcbc7c"];
+    let g = "";
+    // pernas de trás (mais longe) e apoio de pés
+    [-17, 17].forEach(dx => g += `<path d="M${r1(csX(x + dx, zf))} ${r1(csY(76, zf))}L${r1(csX(x + dx * 1.05, zf))} ${r1(csY(0, zf))}" stroke="${perna}" stroke-width="${r1(1.6 * kf)}"/>`);
+    g += `<path d="M${r1(csX(x - 17.5, zf))} ${r1(csY(30, zf))}H${r1(csX(x + 17.5, zf))}" stroke="${perna}" stroke-width="${r1(1.4 * kf)}"/>`;
+    // assento (a borda que aparece debaixo do encosto)
+    g += `<path d="M${r1(X - 21 * k)} ${r1(ybot)}h${r1(42 * k)}l${r1(-2 * k)} ${r1(4 * k)}h${r1(-38 * k)}z" fill="${escuro}"/>`;
+    // pernas da frente
+    [-1, 1].forEach(s2 => g += `<path d="M${r1(X + s2 * 19 * k)} ${r1(ybot + 2 * k)}L${r1(X + s2 * 22 * k)} ${r1(yc)}" stroke="${perna}" stroke-width="${r1(1.9 * k)}"/><path d="M${r1(X + s2 * 19 * k - s2 * .5 * k)} ${r1(ybot + 3 * k)}L${r1(X + s2 * 21.4 * k)} ${r1(yc)}" stroke="${pernaLuz}" stroke-width="${r1(.5 * k)}" opacity=".6"/>`);
+    g += `<path d="M${r1(X - 21 * k)} ${r1(csY(30, z))}H${r1(X + 21 * k)}" stroke="${perna}" stroke-width="${r1(1.6 * k)}"/>`;
+    g += `<path d="M${r1(X - 20.5 * k)} ${r1(csY(30, z))}L${r1(csX(x - 17.5, zf))} ${r1(csY(30, zf))}M${r1(X + 20.5 * k)} ${r1(csY(30, z))}L${r1(csX(x + 17.5, zf))} ${r1(csY(30, zf))}" stroke="${perna}" stroke-width="${r1(1.2 * k)}"/>`;
+    // encosto: moldura larga em cima, trançado em leque (como os banquinhos da casa)
+    const borda = `M${r1(X - 24 * k)} ${r1(ytop + 2 * k)}Q${r1(X)} ${r1(ytop - 3 * k)} ${r1(X + 24 * k)} ${r1(ytop + 2 * k)}L${r1(X + 19 * k)} ${r1(ybot)}H${r1(X - 19 * k)}Z`;
+    g += `<path d="${borda}" fill="${base}"/>`;
+    let tr = ""; const cx = X, cy = ybot + 6 * k;
+    for (let i = 0; i <= 12; i++) { const p = i / 12, tx = X - 23 * k + 46 * k * p, ty = ytop + 2 * k - Math.sin(p * Math.PI) * 2.6 * k; tr += `M${r1(cx)} ${r1(cy)}L${r1(tx)} ${r1(ty)}`; }
+    for (let j = 1; j <= 3; j++) { const f = j / 4; tr += `M${r1(X - (19 + 5 * f) * k)} ${r1(ybot - (ybot - ytop) * f)}Q${r1(X)} ${r1(ybot - (ybot - ytop) * f - (j * 1.6) * k)} ${r1(X + (19 + 5 * f) * k)} ${r1(ybot - (ybot - ytop) * f)}`; }
+    g += `<g clip-path="none"><path d="${tr}" stroke="${corda}" stroke-width="${r1(1.25 * k)}" fill="none" stroke-linecap="round"/></g>`;
+    g += `<path d="${borda}" fill="none" stroke="${corda}" stroke-width="${r1(2.2 * k)}" stroke-linejoin="round"/><path d="M${r1(X - 22 * k)} ${r1(ytop + 1.2 * k)}Q${r1(X)} ${r1(ytop - 3.8 * k)} ${r1(X + 22 * k)} ${r1(ytop + 1.2 * k)}" stroke="#fff" stroke-width="${r1(.6 * k)}" fill="none" opacity=".18"/>`;
+    return g; };
+  const poltrona = (x) => { const z = 330, k = csK(z), X = csX(x, z), w = 56 * k, yTopo = csY(96, z), yCapa = csY(64, z), yAss = csY(44, z);
+    const p3 = (dx, dz, h) => `${r1(csX(x + dx, z + dz))} ${r1(csY(h, z + dz))}`;
+    let g = "";
+    // pernas de trás, abertas, e a travessa do assento
+    [-1, 1].forEach(s2 => g += `<path d="M${r1(X + s2 * w * .44)} ${r1(yAss)}L${r1(X + s2 * w * .56)} 1060" stroke="#7b4f2c" stroke-width="${r1(4.4 * k)}" stroke-linecap="round"/><path d="M${r1(X + s2 * w * .44 - s2 * 1.2 * k)} ${r1(yAss + 4 * k)}L${r1(X + s2 * w * .54 - s2 * 1.2 * k)} 1060" stroke="#b88452" stroke-width="${r1(1 * k)}" opacity=".5"/>`);
+    g += `<rect x="${r1(X - w * .47)}" y="${r1(yAss - 3 * k)}" width="${r1(w * .94)}" height="${r1(5 * k)}" rx="${r1(1.5 * k)}" fill="#6f4627"/>`;
+    // braços curvos: saem do encosto, abrem para o lado e seguem para a frente da mesa
+    [-1, 1].forEach(s2 => { const d = `M${p3(s2 * 25, 0, 69)}C${p3(s2 * 32, 2, 69)} ${p3(s2 * 33, 14, 67.5)} ${p3(s2 * 31, 30, 66)}S${p3(s2 * 28, 50, 62)} ${p3(s2 * 28, 60, 58)}`;
+      g += `<path d="${d}" stroke="#875631" stroke-width="${r1(3.4 * k)}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#c99560" stroke-width="${r1(1 * k)}" fill="none" stroke-linecap="round" opacity=".5" transform="translate(0 ${r1(-1 * k)})"/>`; });
+    // montantes do encosto, entre a capa e o assento, e a almofada listrada
+    [-1, 1].forEach(s2 => g += `<rect x="${r1(X + s2 * w * .44 - 2.2 * k)}" y="${r1(yCapa - 2 * k)}" width="${r1(4.4 * k)}" height="${r1(yAss - yCapa + 2 * k)}" fill="#8a5a33"/>`);
+    g += `<rect x="${r1(X - w * .42)}" y="${r1(yAss - 7 * k)}" width="${r1(w * .84)}" height="${r1(4 * k)}" fill="#f0ede5"/><g fill="#1f2a4c">${Array.from({ length: 6 }, (_, i) => `<rect x="${r1(X - w * .42 + (i * 2 + 1) * w * .84 / 12)}" y="${r1(yAss - 7 * k)}" width="${r1(w * .84 / 12)}" height="${r1(4 * k)}"/>`).join("")}</g>`;
+    // capa listrada de azul-marinho e branco vestindo o encosto
+    const forma = `M${r1(X - w * .5)} ${r1(yCapa)}V${r1(yTopo + 7 * k)}Q${r1(X - w * .5)} ${r1(yTopo - .5 * k)} ${r1(X - w * .5 + 8 * k)} ${r1(yTopo - .5 * k)}Q${r1(X)} ${r1(yTopo - 2.2 * k)} ${r1(X + w * .5 - 8 * k)} ${r1(yTopo - .5 * k)}Q${r1(X + w * .5)} ${r1(yTopo - .5 * k)} ${r1(X + w * .5)} ${r1(yTopo + 7 * k)}V${r1(yCapa)}Q${r1(X + w * .25)} ${r1(yCapa + 1.6 * k)} ${r1(X)} ${r1(yCapa + .6 * k)}T${r1(X - w * .5)} ${r1(yCapa)}Z`;
+    g += `<path d="${forma}" fill="#efece4"/>`;
+    let lis = ""; for (let i = 0; i < 4; i++) lis += `<rect x="${r1(X - w / 2 + (i * 2 + 1) * w / 8)}" y="${r1(yTopo - 3 * k)}" width="${r1(w / 8)}" height="${r1(yCapa - yTopo + 6 * k)}"/>`;
+    const idc = "csCapa" + Math.abs(x);
+    g += `<clipPath id="${idc}"><path d="${forma}"/></clipPath><g clip-path="url(#${idc})"><g fill="#1f2a4c">${lis}</g><rect x="${r1(X - w / 2)}" y="${r1(yTopo - 3 * k)}" width="${r1(w)}" height="${r1(yCapa - yTopo + 6 * k)}" fill="url(#csCapaSombra)"/><rect x="${r1(X - w / 2)}" y="${r1(yTopo - 3 * k)}" width="${r1(w)}" height="${r1(yCapa - yTopo + 6 * k)}" fill="url(#csCapaLado)"/></g>`;
+    g += `<path d="M${r1(X - w * .5 + 3 * k)} ${r1(yTopo + 9 * k)}q${r1(w * .3)} ${r1(3 * k)} ${r1(w * .5)} ${r1(1 * k)}" stroke="#000" stroke-width="${r1(.5 * k)}" fill="none" opacity=".12"/>`;
+    return g; };
+  let s = "";
+  [[-294, "terra"], [-196, "preto"], [0, "creme"], [98, "preto"], [196, "terra"], [294, "creme"]].forEach(([x, c]) => s += banco(x, c));
+  s += poltrona(-104);
+  const defs = csLin("csCapaSombra", [[0, "#fff", .16], [.18, "#000", 0], [1, "#000", .4]]) + csLin("csCapaLado", [[0, "#000", .12], [.4, "#000", 0], [1, "#000", .3]], false);
+  return csSvg(s, defs);
+}
+
+/* o interior inteiro em três planos: o café ao fundo; a varanda (lona, pendentes, balcão e quem está sentado);
+   e a frente (banquinhos e poltrona). As classes pl-* deixam a câmera da entrada atravessar a cena. */
+function csInterior() {
+  const [teto, dTeto] = csTeto(), [bar, dBar] = csBalcao();
+  return `<div class="pl-fundo cs-fundo">${csCafe()}</div><div class="cs-varanda">${csSvg(teto + bar + csGente(), dTeto + dBar)}</div><div class="pl-frente cs-frente">${csFrente()}</div>`;
 }
 /* Sorriso Baiano Café & Bistrô: casa separada e maior, com empena de madeira, placa redonda com a baiana,
    varal de luzes, buganvília, balcão de café e mesas na varanda aberta (como no Instagram deles) */
@@ -272,15 +677,7 @@ function casaSorriso(l) {
         
       </svg>
       <div class="cs-placa placa"><div class="placa-in"><img src="assets/logos/${l.logo}.webp" alt="" loading="lazy" decoding="async"></div></div>
-      <div class="vitrine"><div class="interior">
-        ${csCena()}
-        <div class="pl-gente">
-          <span class="pessoa atend" style="left:43%">${GENTE.balcao("rgba(30,18,10,.72)")}</span>
-          <span class="pessoa cliente anda" style="left:14%;--dur:18s;--atraso:-5s">${GENTE.em_pe("rgba(24,14,8,.78)")}</span>
-          <span class="pessoa cliente" style="left:80%">${GENTE.em_pe("rgba(24,14,8,.7)")}</span>
-        </div>
-        ${csFrente()}
-      </div><span class="vidro"></span><span class="enrolar"></span></div>
+      <div class="vitrine"><div class="interior">${csInterior()}</div><span class="vidro"></span><span class="enrolar"></span></div>
       ${varal}
       <span class="cs-viga"></span><span class="cs-tora e"></span><span class="cs-tora d"></span><span class="cs-deck"></span>
       ${flor}
