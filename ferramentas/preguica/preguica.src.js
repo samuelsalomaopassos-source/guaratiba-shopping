@@ -34,7 +34,7 @@ function iniciar() {
   track.appendChild(caixa);
 
   // ---------- cena 3D ----------
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: true });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: false });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   const scene = new Scene();
@@ -62,7 +62,13 @@ function iniciar() {
   const clipes = {}, palpebras = [];
   let braco = null, antebraco = null, mao = null, ladoBraco = -1, acenoIni = 0;
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-  loader.load("guaratibinha.glb?v=6", g => {
+  // usa o download que o intro.js já começou (window.__glb); se não houver ou falhar, baixa aqui mesmo
+  const abre = (url, ok) => {
+    const pre = window.__glb; window.__glb = pre || 1;
+    if (pre && pre.then) pre.then(buf => loader.parse(buf, "", ok, () => loader.load(url, ok)), () => loader.load(url, ok));
+    else loader.load(url, ok);
+  };
+  abre("guaratibinha.glb?v=7", g => {
     const boneco = g.scene;
     boneco.traverse(o => {
       if (!o.isMesh) return;
@@ -223,7 +229,7 @@ function iniciar() {
 
   function medir() {
     const tam = caixa.offsetWidth;
-    const dpr = Math.min(devicePixelRatio || 1, leve() ? 1.5 : 2.5);
+    const dpr = Math.min(devicePixelRatio || 1, leve() ? 1.5 : 2);
     renderer.setPixelRatio(dpr); renderer.setSize(tam, tam, false);
     if (!posPronta) {
       const ent = document.getElementById("inicio");

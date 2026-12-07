@@ -2245,6 +2245,7 @@ const Qualidade = (() => {
     console.info("[guaratiba] modo leve ligado:", motivo);
   };
   if (prm === "1") liga("pedido na URL");
+  if (navigator.deviceMemory <= 2) liga("pouca memória: " + navigator.deviceMemory + " GB");   // celular de entrada: começa leve
   // placa de vídeo integrada (Intel, e afins) em tela grande: começa leve, sem esperar engasgar
   try {
     const gl = document.createElement("canvas").getContext("webgl");
@@ -2447,7 +2448,11 @@ if ("serviceWorker" in navigator && location.protocol === "https:") addEventList
   let carregou = document.readyState === "complete", abriu = !!window.__introFim || !document.getElementById("intro"), foi = false;
   const entra = () => {
     if (foi || !carregou || !abriu) return; foi = true;
-    setTimeout(() => { const s = document.createElement("script"); s.type = "module"; s.src = "preguica.js?v=93"; document.body.appendChild(s); }, 500);
+    if (window.__mascoteOk && !window.__mascoteOk()) return;   // economia de dados, 2G ou pouca memória: fica sem o mascote
+    setTimeout(() => {
+      const poe = () => { const s = document.createElement("script"); s.type = "module"; s.src = "preguica.js?v=95"; document.body.appendChild(s); };
+      ("requestIdleCallback" in window) ? requestIdleCallback(poe, { timeout: 2500 }) : poe();
+    }, 500);
   };
   addEventListener("load", () => { carregou = true; entra(); });
   addEventListener("intro:fim", () => { abriu = true; entra(); });

@@ -4,6 +4,11 @@
    e um teto para nunca prender ninguém num sinal fraco). */
 (function () {
   "use strict";
+  // aparelho ou conexão fraca (economia de dados, 2G ou menos de 2 GB de memória): fica sem o mascote 3D
+  window.__mascoteOk = function () {
+    var c = navigator.connection || {}, m = navigator.deviceMemory;
+    return !(c.saveData || /2g/.test(c.effectiveType || "") || (m && m < 2));
+  };
   var raiz = document.documentElement, visto = false;
   try { visto = sessionStorage.getItem("gsIntro") === "1"; } catch (e) {}
   if (visto) raiz.classList.add("intro-visto");
@@ -78,7 +83,11 @@
 
     // o mascote 3D é o arquivo mais pesado: já começa a baixar enquanto o sol nasce
     pronto.then(function () {
-      if (window.fetch) fetch("guaratibinha.glb?v=6").catch(function () {});
+      // o preguica.js usa este mesmo download (window.__glb), então o modelo não é baixado duas vezes
+      if (!window.fetch || !window.__mascoteOk() || window.__glb) return;
+      var p = fetch("guaratibinha.glb?v=7").then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); });
+      p.catch(function () {});
+      window.__glb = p;
     });
   }
 
