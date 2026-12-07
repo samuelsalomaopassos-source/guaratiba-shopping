@@ -14,11 +14,11 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="img/emblema.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/lora-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/cinzel-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/pedra-acesa-d.webp" as="image" media="(min-aspect-ratio: 4/5)">
 <link rel="preload" href="img/pedra-acesa-m.webp" as="image" media="(max-aspect-ratio: 4/5)">
-<link rel="stylesheet" href="taverna.css?v=16">
+<link rel="stylesheet" href="taverna.css?v=17">
 </head>
 <body class="carregando">
 
@@ -45,6 +45,7 @@
     <span><i>La</i> TAVERNA</span>
   </a>
   <nav class="menu" aria-label="Seções">
+    <a href="#taca">Brinde</a>
     <a href="#carta">Carta</a>
     <a href="#adega">Adega</a>
     <a href="#visite">Visite</a>
@@ -61,6 +62,8 @@
     <div class="lanterna" id="lanterna"></div>
     <div class="halo"></div>
     <div class="poeira" id="poeira"></div>
+    <!-- fora do horário a casa baixa a luz; às 23h o emblema pisca e a parede escurece devagar -->
+    <div class="breu"></div>
   </div>
   <div class="letreiro">
     <svg class="placa-emb" viewBox="0 0 537 445" aria-hidden="true"><use href="#emb"/></svg>
@@ -83,8 +86,8 @@
 
 <!-- 2. A taça da noite: a peça viva -->
 <section class="taca" id="taca" aria-labelledby="t-taca">
-  <div class="taca-visual" aria-hidden="true">
-    <svg class="taca-svg" viewBox="0 0 600 640" role="img" aria-label="A taça da La Taverna, desenhada a partir do emblema da casa">
+  <div class="taca-visual">
+    <svg class="taca-svg" viewBox="0 0 600 640" aria-hidden="true">
       <defs>
         <!-- bojo da taça: o "U" do emblema em perspectiva -->
         <clipPath id="bojo"><path d="M125 150 C125 330 205 455 300 455 C395 455 475 330 475 150 A175 32 0 0 0 125 150 Z"/></clipPath>
@@ -110,11 +113,19 @@
           <stop offset="0" stop-color="#E9A64A" stop-opacity=".55" class="mesa-a"/><stop offset="1" stop-color="#E9A64A" stop-opacity="0" class="mesa-b"/>
         </radialGradient>
         <clipPath id="sup"><ellipse id="supClip" cx="300" cy="0" rx="170" ry="30"/></clipPath>
+        <!-- o jorro que serve o drink: some no alto, firma perto da taça -->
+        <linearGradient id="jorroG" gradientUnits="userSpaceOnUse" x1="0" y1="-30" x2="0" y2="70">
+          <stop offset="0" stop-color="#F4D27A" stop-opacity="0"/><stop offset="1" stop-color="#F4D27A" stop-opacity=".95"/>
+        </linearGradient>
+        <!-- a faixa de luz que corre no vidro quando a taça fica cheia -->
+        <linearGradient id="varreG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
       </defs>
 
-      <!-- sombra e luz colorida do drink na mesa -->
+      <!-- sombra e luz colorida do drink na mesa (a luz anda conforme a taça gira) -->
       <ellipse cx="300" cy="590" rx="190" ry="26" fill="rgba(0,0,0,.55)"/>
-      <ellipse class="mesa" cx="300" cy="586" rx="150" ry="20" fill="url(#reflexoMesa)"/>
+      <ellipse class="mesa" id="mesa" cx="300" cy="586" rx="150" ry="20" fill="url(#reflexoMesa)"/>
 
       <!-- pés: os dois caracóis do emblema viram a base da taça -->
       <g fill="none" stroke="url(#cobreV)" stroke-width="15" stroke-linecap="round">
@@ -124,7 +135,7 @@
       <ellipse cx="300" cy="470" rx="22" ry="9" fill="url(#cobre)"/>
 
       <!-- parede de trás do vidro -->
-      <path d="M125 150 A175 32 0 0 1 475 150" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+      <path id="fundoVidro" d="M125 150 A175 32 0 0 1 475 150" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
 
       <!-- o drink -->
       <g clip-path="url(#bojo)">
@@ -142,15 +153,26 @@
               <path d="M40 16 q25 -9 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
             </g>
           </g>
+          <!-- onde o jorro cai: anéis que abrem na superfície -->
+          <g class="respingo" fill="none" stroke="rgba(255,244,220,.6)" stroke-width="3">
+            <ellipse cx="300" cy="0" rx="40" ry="8"/><ellipse cx="300" cy="0" rx="40" ry="8"/>
+          </g>
         </g>
       </g>
+
+      <!-- o jorro (desenhado pelo taverna.js enquanto serve) -->
+      <path id="jorro" class="jorro" fill="url(#jorroG)" d=""/>
 
       <!-- o vidro: corpo, reflexos e borda -->
       <path d="M125 150 C125 330 205 455 300 455 C395 455 475 330 475 150" fill="url(#vidro)" stroke="rgba(255,255,255,.32)" stroke-width="3"/>
       <path d="M232 446 C262 462 338 462 368 446 C350 458 330 463 300 463 C270 463 250 458 232 446 Z" fill="rgba(255,255,255,.22)"/>
-      <path d="M152 178 C150 300 192 398 246 432" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="9" stroke-linecap="round"/>
-      <path d="M162 196 C163 250 172 290 186 322" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/>
-      <path d="M448 190 C446 290 410 380 362 425" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6" stroke-linecap="round"/>
+      <!-- reflexos: deslizam no vidro quando a taça gira, como se a luz da casa ficasse parada -->
+      <g clip-path="url(#bojo)"><g id="brilhos">
+        <path d="M152 178 C150 300 192 398 246 432" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M162 196 C163 250 172 290 186 322" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M448 190 C446 290 410 380 362 425" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6" stroke-linecap="round"/>
+      </g></g>
+      <g clip-path="url(#bojo)"><rect class="varre" x="40" y="100" width="110" height="420" fill="url(#varreG)"/></g>
 
       <!-- aro e alças de cobre: as volutas de cima do emblema -->
       <path d="M125 150 A175 32 0 0 0 475 150" fill="none" stroke="url(#cobre)" stroke-width="10"/>
@@ -163,8 +185,8 @@
     </svg>
     <button class="taca-seta ant" type="button" id="tacaAnt" aria-label="Brinde anterior">‹</button>
     <button class="taca-seta prox" type="button" id="tacaProx" aria-label="Próximo brinde">›</button>
-    <div class="taca-dica" id="tacaDica" aria-hidden="true"><span class="mao"></span>Escolha um clima e a taça enche</div>
-    <p class="taca-legenda" id="tacaLegenda">A taça está vazia. Escolha um clima abaixo.</p>
+    <div class="taca-dica" id="tacaDica" aria-hidden="true"><span class="mao"></span>Arraste a taça para trocar o brinde</div>
+    <p class="taca-legenda" id="tacaLegenda">A casa já vai servir o seu brinde.</p>
     <div class="taca-pontos" id="tacaPontos" role="tablist" aria-label="Climas da noite"></div>
   </div>
   <div class="taca-texto">
@@ -173,8 +195,23 @@
     <p class="humores-tit" id="humoresTit">Toque em um clima para servir</p>
     <div class="humores convida" role="radiogroup" aria-label="Clima da noite" id="humores"></div>
     <ul class="sugestoes" id="sugestoes" aria-live="polite"></ul>
+    <!-- o brinde vira um card de story: o cliente posta e marca a casa -->
+    <div class="story-chamada" id="storyChamada" hidden>
+      <button class="btn btn-ouro" type="button" id="storyBtn"><svg class="emb" aria-hidden="true"><use href="#emb"/></svg>Postar meu brinde no story</button>
+      <small>Marque <b>@lataverna._</b> no story</small>
+    </div>
   </div>
 </section>
+
+<dialog class="story-dlg" id="storyDlg" aria-labelledby="storyTit">
+  <h2 id="storyTit" class="sr">Seu card de story</h2>
+  <img id="storyImg" alt="Card de story com a taça servida e o brinde escolhido na La Taverna" width="1080" height="1920">
+  <div class="story-acoes">
+    <button class="btn btn-ouro" type="button" id="storyPartilha">Compartilhar</button>
+    <a class="btn btn-linha" id="storyBaixa" download="meu-brinde-la-taverna.jpg" href="#">Baixar imagem</a>
+    <button class="story-fecha" type="button" id="storyFecha" aria-label="Fechar">×</button>
+  </div>
+</dialog>
 
 <!-- 3. A casa -->
 <!-- 3. A casa: as fotos passam sozinhas, como stories, sem prender a rolagem -->
@@ -284,11 +321,19 @@
 
 </main>
 
+<!-- no celular as seções ficam numa comanda presa embaixo (a navegação por âncoras foi elogiada) -->
+<nav class="comanda" id="comanda" aria-label="Seções da La Taverna">
+  <a href="#taca">Brinde</a>
+  <a href="#carta">Carta</a>
+  <a href="#adega">Adega</a>
+  <a href="#visite">Visite</a>
+</nav>
+
 <footer class="rodape">
   <p>Beba com moderação. Venda de bebidas alcoólicas proibida para menores de 18 anos.</p>
   <p>Fotos: <a href="https://www.instagram.com/lataverna._/" target="_blank" rel="noopener noreferrer">@lataverna._</a> · Site feito por OFFSET studio</p>
 </footer>
 
-<script src="taverna.js?v=15"></script>
+<script src="taverna.js?v=16"></script>
 </body>
 </html>
