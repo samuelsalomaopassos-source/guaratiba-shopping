@@ -18,7 +18,7 @@
 <link rel="preload" href="fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/pedra-acesa-d.webp" as="image" media="(min-aspect-ratio: 4/5)">
 <link rel="preload" href="img/pedra-acesa-m.webp" as="image" media="(max-aspect-ratio: 4/5)">
-<link rel="stylesheet" href="taverna.css?v=18">
+<link rel="stylesheet" href="taverna.css?v=19">
 </head>
 <body class="carregando">
 
@@ -113,10 +113,6 @@
           <stop offset="0" stop-color="#E9A64A" stop-opacity=".55" class="mesa-a"/><stop offset="1" stop-color="#E9A64A" stop-opacity="0" class="mesa-b"/>
         </radialGradient>
         <clipPath id="sup"><ellipse id="supClip" cx="300" cy="0" rx="170" ry="30"/></clipPath>
-        <!-- o jorro que serve o drink: some no alto, firma perto da taça -->
-        <linearGradient id="jorroG" gradientUnits="userSpaceOnUse" x1="0" y1="-30" x2="0" y2="70">
-          <stop offset="0" stop-color="#F4D27A" stop-opacity="0"/><stop offset="1" stop-color="#F4D27A" stop-opacity=".95"/>
-        </linearGradient>
         <!-- a faixa de luz que corre no vidro quando a taça fica cheia -->
         <linearGradient id="varreG" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
@@ -153,15 +149,9 @@
               <path d="M40 16 q25 -9 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/>
             </g>
           </g>
-          <!-- onde o jorro cai: anéis que abrem na superfície -->
-          <g class="respingo" fill="none" stroke="rgba(255,244,220,.6)" stroke-width="3">
-            <ellipse cx="300" cy="0" rx="40" ry="8"/><ellipse cx="300" cy="0" rx="40" ry="8"/>
-          </g>
         </g>
       </g>
 
-      <!-- o jorro (desenhado pelo taverna.js enquanto serve) -->
-      <path id="jorro" class="jorro" fill="url(#jorroG)" d=""/>
 
       <!-- o vidro: corpo, reflexos e borda -->
       <path d="M125 150 C125 330 205 455 300 455 C395 455 475 330 475 150" fill="url(#vidro)" stroke="rgba(255,255,255,.32)" stroke-width="3"/>
@@ -334,6 +324,6 @@
   <p>Fotos: <a href="https://www.instagram.com/lataverna._/" target="_blank" rel="noopener noreferrer">@lataverna._</a> · Site feito por OFFSET studio</p>
 </footer>
 
-<script src="taverna.js?v=16"></script>
+<script src="taverna.js?v=17"></script>
 </body>
 </html>
