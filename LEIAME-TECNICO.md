@@ -63,8 +63,9 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=115**.
-4. Rode `bash build.sh`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=116**.
+4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
+   Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
    ```bash
    cd guaratiba-shopping && git add -A && git -c user.name="Samuel Salomão" -c user.email="samuelsalomaopassos@gmail.com" commit -m "mensagem em português" && git -c push.negotiate=true push -q
@@ -105,6 +106,16 @@ HANDOFF.md               este documento
   - **som ambiente:** gerado no navegador (mar, vento, porta). Começa mudo; o botão do topo liga e desliga.
   - **previsão do tempo:** Open-Meteo, sem chave de API, com temperatura no topo e o céu mais fechado quando chove (sem animação de chuva desde 4/dez).
   - **início:** trata os parâmetros da URL (ver abaixo) e registra o service worker.
+  - **Novidades da v=116 (7/dez):**
+    - letreiro aceso: à noite o nome da entrada ganha luz de fundo e liga piscando uma vez quando escurece (`ligaLetreiro()`, classe `.ligando`);
+    - placas de praia: a tábua "A varanda" é azul-mar com corda de sisal e os avisos Aberto/Fechado têm alça de corda;
+    - camadas estilo Apple (dentro da física da caminhada): folhas de coqueiro desfocadas em `#camadaPerto` passam a 1,6× a velocidade da varanda, só ao longo dela; na entrada, o texto adianta e some e o totem adianta. Sem partículas; desligado com "reduzir movimento" e no modo leve;
+    - lua com a fase real do dia (`faseLua()`); `?lua=0.25` força uma fase para apresentar;
+    - Guaratibinha guia: na busca, "O Guaratibinha te leva até a porta" (`guiarAte()`) caminha até a loja com ele junto e, na porta, ele apresenta a loja. O mascote escuta o evento `guaratibinha:guiar`;
+    - minimapa "Onde fica na varanda" na página da loja (`mapaLoja()`), com "Você" para quem veio pelo QR de outra porta. "Porta ao lado" e as setas agora seguem a ordem da varanda (`vizinha()`);
+    - botão de compartilhar fixo no topo da página da loja;
+    - ícone na tela de início: `manifest.webmanifest` + `icone-192.png` e `icone-maskable-512.png`;
+    - medição sem cookies (`Medir`, GoatCounter por pixel): visitas, `/loja/<slug>`, `qr/<slug>`, `app/aberto` e `clique/<whatsapp|instagram|telefone|site|como-chegar|compartilhar>/<slug>`. **Desligada até preencher `GC_CODIGO`** no `app.js` (conta criada pelo Samuel em goatcounter.com). A CSP já libera `https://*.goatcounter.com` em `img-src`.
 - `intro.js`: a abertura com o sol da marca nascendo enquanto o site carrega por trás.
   - Fica no mínimo 2,5 s e no máximo 7 s, e só aparece 1x por sessão (sessionStorage `gsIntro`).
   - Ao terminar, dispara o evento `intro:fim`.
@@ -268,10 +279,10 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
    - [ ] links externos com `rel="noopener noreferrer"`, nada sensível exposto, teste no celular e no computador.
 6. **Domínio:** confirmar se vai ter domínio próprio antes do lançamento. Isso muda a imagem de compartilhamento, o sitemap e os QR codes.
 7. **Depois do lançamento:**
-   - movimento em camadas estilo Apple;
    - casa "Em breve" para o Mercadinho do Ricardo;
    - atualizar as vitrines com as fotos das portas que o Samuel vai tirar.
-8. **Precache:** o `build.sh` põe no service worker todos os arquivos de `logos/` e `marca/`, inclusive 7 que nenhuma página usa (231 KB: logos beachpet, divergente, lilu e pane, `icone-512.png`, `palavra-verde.webp` e `vertical-verde.webp`). Na v=114 eles foram tirados à mão do `sw.js` da `main`; para valer nos próximos builds, filtrar no `build.sh`.
+8. **Precache:** o `build.sh` põe no service worker todos os arquivos de `logos/` e `marca/`, inclusive alguns que nenhuma página usa. O `build.mjs` (Windows) já filtra; se usar o `build.sh`, filtrar nele também.
+9. **Medição:** criar a conta no GoatCounter, pôr o código em `GC_CODIGO` (app.js) e publicar.
 
 ---
 

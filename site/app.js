@@ -774,11 +774,21 @@ NA_ORDEM.forEach((l, i) => {
 baysEl.innerHTML = html;
 $("#totemSun").innerHTML = sol("#F4F1EA");
 $("#sun").innerHTML = sol("#FFF4D6", "sol");
-/* lua em SVG (nítida em qualquer tela): crescente com terminador suave, mares, crateras suaves,
-   textura de regolito e a luz cinzenta da Terra no lado escuro */
+/* lua em SVG (nítida em qualquer tela): fase real do dia, com terminador suave, mares, crateras suaves,
+   textura de regolito e a luz cinzenta da Terra no lado escuro.
+   Fase: idade da lua no mês sinódico (29,53 dias) contada de uma lua nova conhecida (6/jan/2000 18:14 UTC).
+   A parte iluminada é meia lua mais (ou menos) uma elipse de largura 50·|cos(2πf)|, virada para o lado do sol:
+   crescente aponta para o poente (direita da cena, onde o sol se põe), minguante para o nascente. ?lua=0.25 força a fase. */
+function faseLua(d = new Date()) {
+  const forca = parseFloat(new URLSearchParams(location.search).get("lua"));
+  if (forca >= 0 && forca <= 1) return forca;
+  const f = ((d - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1;
+  return f < 0 ? f + 1 : f;
+}
+const LUA_F = faseLua(), LUA_C = Math.cos(2 * Math.PI * LUA_F);
 $("#lua").innerHTML = `<svg viewBox="-60 -60 120 120" class="lua-svg">
   <defs>
-    <radialGradient id="luaBase" cx="-.28" cy=".22" r=".95" fx="-.4" fy=".3"><stop offset="0" stop-color="#FFFDF4"/><stop offset=".55" stop-color="#EEEBDD"/><stop offset="1" stop-color="#C9C6BA"/></radialGradient>
+    <radialGradient id="luaBase" cx=".44" cy=".4" r=".7" fx=".4" fy=".36"><stop offset="0" stop-color="#FFFDF4"/><stop offset=".55" stop-color="#EEEBDD"/><stop offset="1" stop-color="#C9C6BA"/></radialGradient>
     <radialGradient id="luaBorda" r=".5" cx=".5" cy=".5"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3A3F52" stop-opacity=".35"/></radialGradient>
     <radialGradient id="luaCinza" cx=".55" cy=".4" r=".7"><stop offset="0" stop-color="#1F2843"/><stop offset="1" stop-color="#121931"/></radialGradient>
     <filter id="luaDesfoca" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
@@ -788,7 +798,10 @@ $("#lua").innerHTML = `<svg viewBox="-60 -60 120 120" class="lua-svg">
     <filter id="luaGrao"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .34  0 0 0 0 .32  0 0 0 -1.25 .78"/></filter>
     <clipPath id="luaDisco"><circle r="50"/></clipPath>
     <mask id="luaFase" maskUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120">
-      <circle r="50" fill="#fff"/><circle cx="25" cy="-12.5" r="44" fill="#000" filter="url(#luaDesfoca)"/>
+      <g filter="url(#luaDesfoca)" transform="rotate(${LUA_F < .5 ? 35 : 145})">
+        <rect x="-60" y="-60" width="120" height="120" fill="#000"/><rect x="0" y="-60" width="60" height="120" fill="#fff"/>
+        <ellipse rx="${(50 * Math.abs(LUA_C)).toFixed(2)}" ry="50" fill="${LUA_C > 0 ? "#000" : "#fff"}"/>
+      </g>
     </mask>
   </defs>
   <g filter="url(#luaBrilho)" opacity=".85"><circle r="52" fill="#DDE7FF" mask="url(#luaFase)"/></g>
@@ -803,6 +816,9 @@ $("#lua").innerHTML = `<svg viewBox="-60 -60 120 120" class="lua-svg">
         <ellipse cx="-26" cy="24" rx="12" ry="7" transform="rotate(25 -26 24)"/>
         <ellipse cx="6" cy="-24" rx="10" ry="7"/>
         <ellipse cx="-4" cy="26" rx="8" ry="6"/>
+        <ellipse cx="33" cy="-16" rx="7" ry="9"/>
+        <ellipse cx="26" cy="8" rx="8" ry="11" transform="rotate(-15 26 8)"/>
+        <ellipse cx="14" cy="-6" rx="9" ry="7"/>
       </g>
       <rect x="-50" y="-50" width="100" height="100" filter="url(#luaGrao)" opacity=".45"/>
       <g filter="url(#luaCrat)">
@@ -896,6 +912,16 @@ addEventListener("resize", () => { roofTopCache = 0; });
 let arrastandoHora = false, ultimoPesado = 0, pesadoT = 0, horaRaf = 0;
 function pedirHoraPesada() { ultimoPesado = 0; pedirHora(); }
 function pedirHora() { if (!horaRaf) horaRaf = requestAnimationFrame(() => { horaRaf = 0; aplicarHora({ leve: arrastandoHora }); }); }
+// letreiro da entrada: quando escurece, ele liga piscando uma vez (na primeira vez espera a abertura sair da frente)
+let letreiroT = 0, letreiroVezes = 0;
+function ligaLetreiro() {
+  const el = $("#titulo"); if (!el) return;
+  clearTimeout(letreiroT);
+  letreiroT = setTimeout(() => {
+    el.classList.remove("ligando"); void el.offsetWidth; el.classList.add("ligando");
+    letreiroT = setTimeout(() => el.classList.remove("ligando"), 1600);
+  }, letreiroVezes++ ? 150 : 1400);
+}
 function aplicarHora({ leve = false } = {}) {
   const n = noite(hora), dia = 1 - n;
   window.GSestado = { hora, noite: n, dia: diaVista };
@@ -929,7 +955,9 @@ function aplicarHora({ leve = false } = {}) {
       setVar("--sx", (Math.round(Math.max(-1, Math.min(1, (s.x / W - .5) * 2)) * 20) / 20).toFixed(2));
       setVar("--so", q(0.38 * dia * (s.vis ? 1 : 0)));
     }
+    const eraEscuro = document.body.classList.contains("escuro");
     document.body.classList.toggle("escuro", n > 0.55);
+    if (!eraEscuro && n > 0.55) ligaLetreiro();
   }
   // sol abaixo do horizonte continua "existindo" para o brilho do poente
   const tSol = (hora - 6) / 12.5, solX = W * (0.08 + 0.84 * Math.min(1.08, Math.max(-.08, tSol)));
@@ -1533,6 +1561,8 @@ const Postal = (() => {
 const lojaEl = $("#loja");
 let atual = null, ultimoFoco = null, portaSlug = null;
 const idx = slug => LOJAS.findIndex(l => l.slug === slug);
+// porta ao lado de verdade: segue a ordem da varanda (a mesma do minimapa), não a ordem da lista em data.js
+const vizinha = (slug, d) => { const n = NA_ORDEM.length, i = NA_ORDEM.findIndex(l => l.slug === slug); return NA_ORDEM[((i < 0 ? 0 : i) + d + n) % n]; };
 
 /* "você está aqui": quem chega pelo QR da porta vê as vizinhas de verdade (ordem da varanda) e a quantos passos estão */
 const PASSOS_POR_LOJA = 6;
@@ -1552,6 +1582,33 @@ function vocAqui(l) {
   }
   const sug = melhor >= 0 ? `<p class="aqui-sug">A ${passos(melhor)} passos daqui: <button type="button" data-ir="${bays[melhor].dataset.slug}">${loja(melhor).nome}</button> · ${loja(melhor).cat.toLowerCase()}</p>` : "";
   return `<div class="aqui-box"><p class="aqui-tit"><span class="aqui-pin" aria-hidden="true"></span>Você está na porta desta loja</p><div class="aqui-viz">${vz.join("")}</div>${sug}</div>`;
+}
+/* minimapa: a fileira de portas da varanda, da entrada até o fim, com esta loja marcada (e "você", se veio pelo QR de outra porta).
+   É um esquema da varanda, não um mapa do balneário. */
+function mapaLoja(l) {
+  const bays = [...document.querySelectorAll(".loja-baia")], n = bays.length, i = bays.findIndex(b => b.dataset.slug === l.slug);
+  if (i < 0) return "";
+  const eu = portaSlug && portaSlug !== l.slug ? bays.findIndex(b => b.dataset.slug === portaSlug) : -1;
+  const portas = bays.map((b, j) => {
+    const o = LOJAS[idx(b.dataset.slug)];
+    return `<i class="mp-porta${j === i ? " esta" : ""}${j === eu ? " eu" : ""}" style="--c:${o.cor}"></i>`;
+  }).join("");
+  // posição da etiqueta; perto das pontas ela se apoia para dentro e não sai da faixa
+  const pos = j => `${((j + .5) / n * 100).toFixed(2)}%;transform:translateX(${j < 3 ? -15 : j > n - 4 ? -85 : -50}%)`;
+  const ord = i + 1, passosEntrada = (i + 1) * PASSOS_POR_LOJA;
+  const daqui = eu >= 0 ? ` Você está a uns ${Math.max(PASSOS_POR_LOJA, Math.abs(i - eu) * PASSOS_POR_LOJA)} passos, ${i > eu ? "seguindo em frente" : "voltando"} pela varanda.` : "";
+  return `<section class="loja-mapa" aria-label="Onde fica na varanda">
+      <h3>Onde fica na varanda</h3>
+      <div class="mp-faixa" aria-hidden="true">
+        <span class="mp-entrada"><img src="assets/marca/sol.webp" alt=""></span>
+        <div class="mp-portas" style="--n:${n}">${portas}
+          <span class="mp-pin" style="left:${pos(i)};--c:${l.cor}"><b>${l.num ? "Loja " + l.num : l.nome.split(" ")[0]}</b></span>
+          ${eu >= 0 ? `<span class="mp-voce" style="left:${pos(eu)}"><b>Você</b></span>` : ""}
+        </div>
+        <span class="mp-fim"></span>
+      </div>
+      <p class="mp-txt">${ord}ª porta a partir da entrada do shopping, uns ${passosEntrada} passos.${daqui}</p>
+    </section>`;
 }
 /* "Como funciona": valor, tempo, passo a passo e pagamento (campo opcional guia em data.js) */
 function guiaLoja(g) {
@@ -1596,7 +1653,7 @@ function corpoLoja(l) {
   if (l.tel && (l.wa || l.walink)) acoes.push(`<a class="acao-2" href="tel:+${l.tel}">Ligar</a>`);
   if (l.link && (l.wa || l.walink || l.tel)) acoes.push(`<a class="acao-2" href="${l.link}" target="_blank" rel="noopener noreferrer">Links da loja</a>`);
   acoes.push(`<button class="acao-2" type="button" data-share>Compartilhar</button>`);
-  const i = idx(l.slug), ant = LOJAS[(i - 1 + LOJAS.length) % LOJAS.length], prox = LOJAS[(i + 1) % LOJAS.length];
+  const ant = vizinha(l.slug, -1), prox = vizinha(l.slug, 1);
   return `
     <div class="loja-placa ${REDONDA.has(l.logo) ? "redonda" : ""}" style="--placa:${PLACA[l.logo]}"><img src="assets/logos/${l.logo}.webp" alt="Logo ${l.nome}"></div>
     <div class="loja-info">
@@ -1616,6 +1673,7 @@ function corpoLoja(l) {
       <div><h3>O que você encontra</h3><ul>${l.tem.map(t => `<li>${t}</li>`).join("")}</ul></div>
       <div><h3>Horário</h3><div class="horario">${tabelaHorario(l, diaHoje)}</div></div>
     </div>
+    ${mapaLoja(l)}
     <div class="loja-vizinhas">
       <button type="button" data-ir="${ant.slug}"><span aria-hidden="true">←</span> Porta ao lado<strong>${ant.nome}</strong></button>
       <button type="button" class="prox" data-ir="${prox.slug}">Próxima porta <span aria-hidden="true">→</span><strong>${prox.nome}</strong></button>
@@ -1733,6 +1791,7 @@ function abrirLoja(slug, { empurrar = true } = {}) {
   const l = LOJAS[idx(slug)]; if (!l) return;
   if (Cena.estado === "saindo") { Cena.fila = slug; return; }          // espera a câmera voltar e então entra
   if (Cena.estado === "entrando" || Cena.estado === "portal") return;   // um toque por vez
+  Medir.visita(`/loja/${l.slug}`, l.nome);
   if (l.site) return entrarNoSite(l);
   lojaEl.classList.remove("modo-portal");
   const trocando = !lojaEl.hidden && !lojaEl.classList.contains("saindo");
@@ -1816,14 +1875,14 @@ baysEl.addEventListener("click", e => {
   e.preventDefault(); abrirLoja(a.dataset.slug);
 });
 $("#lojaFechar").addEventListener("click", () => fecharLoja());
-$("#lojaAnt").addEventListener("click", () => abrirLoja(LOJAS[(idx(atual.slug) - 1 + LOJAS.length) % LOJAS.length].slug));
-$("#lojaProx").addEventListener("click", () => abrirLoja(LOJAS[(idx(atual.slug) + 1) % LOJAS.length].slug));
+$("#lojaAnt").addEventListener("click", () => abrirLoja(vizinha(atual.slug, -1).slug));
+$("#lojaProx").addEventListener("click", () => abrirLoja(vizinha(atual.slug, 1).slug));
 lojaEl.addEventListener("click", async e => {
   const ir = e.target.closest("[data-ir]"); if (ir) { abrirLoja(ir.dataset.ir); return; }
   if (e.target.closest("[data-share]")) {
     const url = `${location.origin}${location.pathname}#/${atual.slug}`;
     try {
-      if (navigator.share) await navigator.share({ title: `${atual.nome} · Guaratiba Shopping`, url });
+      if (navigator.share) await navigator.share({ title: `${atual.nome} · Guaratiba Shopping`, text: `${atual.nome}, no Guaratiba Shopping (Praia de Guaratiba, Prado-BA)`, url });
       else { await navigator.clipboard.writeText(url); toast("Link da loja copiado"); }
     } catch (_) {}
   }
@@ -1908,6 +1967,9 @@ function listarDiretorio(q = "") {
         <span class="dt-txt"><strong>${l.nome}</strong><span class="dt-porque">${esc(top.m)}</span>
         <small class="${l._st.on ? "" : "f"}">${l._st.txt}${l.num ? " · loja " + l.num : ""}</small></span>
         <span class="dt-ir">Ir até lá <span aria-hidden="true">→</span></span></button>`;
+      // o mascote leva até a porta, caminhando junto pela varanda (só quando ele está no site)
+      if (document.querySelector(".preguica")) out += `<button class="dir-guia" type="button" data-guia="${l.slug}"><span class="dg-ico" aria-hidden="true">→</span>
+        <span>O Guaratibinha te leva até a porta<small>Caminhando pela varanda, devagarinho</small></span></button>`;
       if (aberta) out += `<p class="dir-rot">Aberta agora</p>` + itemDir(aberta.l, esc(aberta.m) + " · " + aberta.l._st.txt.replace("Aberta · ", ""));
       const outras = r.slice(1).filter(x => x !== aberta && x.v >= top.v * .42).slice(0, 4);
       if (outras.length) out += `<p class="dir-rot">Também resolve</p>` + outras.map(x => itemDir(x.l, esc(x.m))).join("");
@@ -1930,18 +1992,68 @@ function fecharDir() {
   dirAberto = false; dirEl.classList.remove("on");
   setTimeout(() => dirEl.hidden = true, reduz ? 0 : 450); $("#btnLojas").focus();
 }
+/* Guaratibinha guia: a varanda caminha até a loja com ele andando junto; na porta ele para, acena e apresenta a loja.
+   O mascote escuta o evento "guaratibinha:guiar" (ferramentas/preguica/preguica.src.js). Sem ele, só caminha e acende a vitrine. */
+function guiarAte(slug) {
+  const b = document.getElementById("b-" + slug), l = LOJAS.find(x => x.slug === slug);
+  if (!b || !l) return abrirLoja(slug);
+  const avisa = d => dispatchEvent(new CustomEvent("guaratibinha:guiar", { detail: d }));
+  avisa({ fase: "ida", frase: `Bora! Eu te levo até a ${l.nome}. Devagarinho, né?` });
+  irPara(b);
+  let ant = -1, parado = 0, t0 = performance.now();
+  (function espera() {
+    const x = walk.scrollLeft;
+    parado = Math.abs(x - ant) < 1 ? parado + 1 : 0; ant = x;
+    if (parado < 3 && performance.now() - t0 < 9000) return setTimeout(espera, 90);
+    const r = b.getBoundingClientRect(), tr = $("#track").getBoundingClientRect();
+    const st = l._st || {};
+    avisa({ fase: "chegou", x: r.left - tr.left + Math.max(r.width * .3, 150),
+      frase: `Chegamos! Essa é a ${l.nome}. ${st.on ? "Tá aberta agora." : (st.txt || "").replace(/^Fechada · /, "Agora tá fechada, ") + "."} Toca na vitrine pra entrar.` });
+    b.classList.add("acesa"); setTimeout(() => b.classList.remove("acesa"), 2600);
+    b.focus({ preventScroll: true });
+  })();
+}
 $("#btnLojas").addEventListener("click", abrirDir);
 $("#dirFechar").addEventListener("click", fecharDir);
 dirEl.addEventListener("click", e => {
   if (e.target === dirEl) return fecharDir();
   const chip = e.target.closest(".chip");
   if (chip) { const b = $("#busca"); b.value = chip.dataset.q; listarDiretorio(b.value); b.focus(); return; }
+  const g = e.target.closest("[data-guia]");
+  if (g) { dirAberto = false; dirEl.classList.remove("on"); dirEl.hidden = true; guiarAte(g.dataset.guia); return; }
   const it = e.target.closest(".dir-item,.dir-top"); if (!it) return;
   dirAberto = false; dirEl.classList.remove("on"); dirEl.hidden = true;
   abrirLoja(it.dataset.slug);
 });
 dirEl.addEventListener("keydown", e => { if (e.key === "Escape") fecharDir(); if (e.key === "Tab") prender(e, dirEl); });
 $("#busca").addEventListener("input", e => listarDiretorio(e.target.value));
+
+/* ---------- medição sem cookies (GoatCounter), para o relatório mensal ao dono ----------
+   Só contagens agregadas: visitas, cada loja aberta, QR de cada porta, aberturas pelo ícone da tela de início e cliques em
+   WhatsApp, Instagram, telefone, site da loja, "Como chegar" e compartilhar. Sem cookies e sem script de terceiros:
+   cada contagem é uma imagem de 1 pixel enviada ao GoatCounter. Desligada até preencher GC_CODIGO (a conta é criada pelo
+   Samuel em goatcounter.com). Não conta fora de HTTPS (localhost, testes) nem com "não rastrear" ligado no navegador. */
+const Medir = (() => {
+  const GC_CODIGO = "";   // [A CONFIRMAR] código da conta no GoatCounter, por exemplo "guaratibashopping"
+  const liga = !!GC_CODIGO && location.protocol === "https:" && navigator.doNotTrack !== "1";
+  const ultimo = new Map();
+  function envia(p, t, evento) {
+    if (!liga) return;
+    const agora = Date.now(); if (ultimo.get(p) > agora - 30000) return; ultimo.set(p, agora);   // toque repetido não infla a conta
+    const q = new URLSearchParams({ p, t: t || p, s: `${screen.width},${screen.height},${devicePixelRatio || 1}`, rnd: Math.random().toString(36).slice(2, 9) });
+    if (evento) q.set("e", "true"); else if (document.referrer && !document.referrer.startsWith(location.origin)) q.set("r", document.referrer);
+    new Image().src = `https://${GC_CODIGO}.goatcounter.com/count?${q}`;
+  }
+  // cliques que interessam ao lojista, contados num lugar só
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href],[data-share]"); if (!a) return;
+    const onde = !lojaEl.hidden && atual ? atual.slug : "shopping", h = a.getAttribute("href") || "";
+    const tipo = a.hasAttribute("data-share") ? "compartilhar" : a.hasAttribute("data-site") ? "site" : /wa\.me|whatsapp/i.test(h) ? "whatsapp"
+      : /instagram\.com/i.test(h) ? "instagram" : /^tel:/i.test(h) ? "telefone" : /google\.[^/]+\/maps|maps\.app|goo\.gl\/maps/i.test(h) ? "como-chegar" : "";
+    if (tipo) envia(`clique/${tipo}/${onde}`, `${tipo} · ${onde}`, true);
+  }, true);
+  return { visita: (p, t) => envia(p, t, false), evento: (p, t) => envia(p, t, true) };
+})();
 
 /* ---------- toast ---------- */
 let tt;
@@ -2200,6 +2312,42 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
   const itens = [...document.querySelectorAll(".aviso,.grupo-tabua")].map(el => ({ el, bay: el.closest(".loja-baia,.bay-grupo"), p: el.classList.contains("grupo-tabua") ? .005 : .008, g: el.classList.contains("grupo-tabua") ? .028 : .045, k: .85 + Math.random() * .3, a: 0, v: 0, l: 0, w: 0 }));
   const mede = () => itens.forEach(b => { const r = b.bay.getBoundingClientRect(); b.l = r.left + walk.scrollLeft; b.w = r.width; });
   mede(); addEventListener("resize", mede);
+  /* camadas no estilo Apple: o que está mais perto da câmera passa mais rápido.
+     Folhas de coqueiro desfocadas penduradas do alto (1,6× a varanda) e, na entrada, o texto e o totem adiantam e o texto some. */
+  const perto = $("#camadaPerto"), VEL = 1.6, folhas = [];
+  let fw = 0, entFim = false;
+  const entTxt = $(".entrada-texto"), entTotem = [$(".totem"), $(".canteiro-totem")];
+  function montaFolhas() {
+    perto.innerHTML = ""; folhas.length = 0; fw = 0;
+    // só ao longo da varanda: no fim, o postal fica livre
+    const praca = $("#praca"), fimVaranda = praca ? praca.getBoundingClientRect().left + walk.scrollLeft : walk.scrollWidth;
+    const W = innerWidth, total = (fimVaranda - W * .6) * VEL, r = rnd(31);
+    for (let X = W * 1.6; X < total; X += W * 2.4 * (.8 + r() * .5)) {
+      const lado = r() < .5 ? "e" : "d", img = document.createElement("img");
+      img.className = "folha-perto"; img.src = `assets/copa-${lado}.webp`; img.alt = ""; img.decoding = "async"; img.draggable = false;
+      perto.appendChild(img);
+      // a parte esfumada da foto fica acima da tela: as folhas parecem vir de um coqueiro bem na frente
+      folhas.push({ img, X, rot: (lado === "e" ? -90 : 90) + (r() - .5) * 24, y: -(.1 + r() * .12), vis: false });
+    }
+  }
+  function camadas(x) {
+    const W = innerWidth;
+    if (!fw && folhas.length) fw = folhas[0].img.offsetWidth;
+    for (const f of folhas) {
+      const p = f.X - x * VEL, ve = p > -fw * 1.3 && p < W + fw * .3;
+      if (ve !== f.vis) { f.vis = ve; f.img.style.visibility = ve ? "visible" : "hidden"; }
+      if (ve) f.img.style.transform = `translate3d(${p.toFixed(1)}px,${(f.y * fw).toFixed(1)}px,0) rotate(${f.rot.toFixed(1)}deg)`;
+    }
+    const t = Math.min(1, Math.max(0, x / (W * .9)));
+    if (t < 1 || !entFim) {
+      entFim = t >= 1;
+      entTxt.style.transform = t ? `translate3d(${(-x * .16).toFixed(1)}px,0,0)` : "";
+      entTxt.style.opacity = t ? (1 - t).toFixed(3) : "";
+      entTotem.forEach(el => el && (el.style.transform = t ? `translate3d(${(-x * .1).toFixed(1)}px,0,0)` : ""));
+    }
+  }
+  montaFolhas(); camadas(walk.scrollLeft);
+  let refazT; addEventListener("resize", () => { clearTimeout(refazT); refazT = setTimeout(() => { montaFolhas(); camadas(walk.scrollLeft); }, 200); });
   let ultX = walk.scrollLeft, raf = 0, gv = 0, vSuave = 0, tAnt = performance.now();
   function passoFis() {
     const agora = performance.now(), passos = Math.max(1, Math.min(4, Math.round((agora - tAnt) / 16.7))); tAnt = agora;
@@ -2220,7 +2368,7 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
       if (Math.abs(b.a) > .03 || Math.abs(b.v) > .01) { ativo = true; b.el.style.rotate = b.a.toFixed(2) + "deg"; }
       else { b.a = b.v = 0; b.el.style.rotate = ""; }
     }
-    profundidade(x);
+    profundidade(x); camadas(x);
     gv += (dx - gv) * .12; if (Math.abs(gv) > .02) ativo = true; else gv = 0;
     grama.style.transform = `translate3d(${(-((x * 1.35) % TILE)).toFixed(1)}px,0,0) skewX(${Math.max(-12, Math.min(12, -gv * .45)).toFixed(2)}deg)`;
     raf = ativo ? requestAnimationFrame(passoFis) : 0;
@@ -2419,6 +2567,9 @@ addEventListener("resize", aplicarHora);
 Tempo.carregar();
 const params = new URLSearchParams(location.search);
 const porta = params.get("porta");
+Medir.visita("/", "Varanda");
+if (porta) Medir.evento(`qr/${porta}`, `QR da porta · ${porta}`);
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) Medir.evento("app/aberto", "Aberto pelo ícone da tela de início");
 const m = location.hash.match(/^#\/(.+)$/);
 if (porta && idx(porta) >= 0) {
   portaSlug = porta;
@@ -2450,7 +2601,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") addEventList
     if (foi || !carregou || !abriu) return; foi = true;
     if (window.__mascoteOk && !window.__mascoteOk()) return;   // economia de dados, 2G ou pouca memória: fica sem o mascote
     setTimeout(() => {
-      const poe = () => { const s = document.createElement("script"); s.type = "module"; s.src = "preguica.js?v=95"; document.body.appendChild(s); };
+      const poe = () => { const s = document.createElement("script"); s.type = "module"; s.src = "preguica.js?v=96"; document.body.appendChild(s); };
       ("requestIdleCallback" in window) ? requestIdleCallback(poe, { timeout: 2500 }) : poe();
     }, 500);
   };

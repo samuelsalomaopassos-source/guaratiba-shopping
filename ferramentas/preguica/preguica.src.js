@@ -227,6 +227,25 @@ function iniciar() {
   caixa.addEventListener("click", e => { e.stopPropagation(); falar(); });
   caixa.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); falar(); } });
 
+  // guia: a busca pede "me leva até lá" (app.js > guiarAte). Na ida ele anda junto com a câmera, um pouco à frente;
+  // na chegada para ao lado da porta, vira, acena e apresenta a loja.
+  let guiando = false;
+  addEventListener("guaratibinha:guiar", e => {
+    const d = e.detail || {};
+    if (dormindo()) { if (d.fase === "chegou") mostrarBalao("Zzz... essa loja é logo ali. Amanhã cedo eu te levo."); return; }
+    jaVista = true; proximaOlhada = proximaPose = performance.now() + 30000;
+    if (d.fase === "ida") {
+      guiando = true; dir = 1;
+      if (pronto && modo !== "dancar") { modo = "andar"; tocar("andar", 0.3, false, ANDAR_TS * 2.2); }
+      mostrarBalao(d.frase || "Bora! Me segue.");
+      return;
+    }
+    guiando = false;
+    if (typeof d.x === "number") x = d.x;
+    if (pronto) { modo = "virando"; tocar("parado", 0.35); modoAte = performance.now() + 1100; difRot = 9; }
+    mostrarBalao(d.frase || "Chegamos!");
+  });
+
   function medir() {
     const tam = caixa.offsetWidth;
     const dpr = Math.min(devicePixelRatio || 1, leve() ? 1.5 : 2);
@@ -323,6 +342,7 @@ function iniciar() {
       const fim = track.scrollWidth - caixa.offsetWidth * 0.6, ini = caixa.offsetWidth * 0.4;
       if (x > fim) { x = fim; dir = -1; } else if (x < ini) { x = ini; dir = 1; }
     }
+    if (guiando) { x = walk.scrollLeft + Math.min(innerWidth, 900) * 0.34; dir = 1; }
     if (agora - tabT > 1000) { tabT = agora; mede(); }
     const alvoY = !dorme && sobreTablado() ? tabH : 0;
     subida += (alvoY - subida) * Math.min(1, dt * 9);

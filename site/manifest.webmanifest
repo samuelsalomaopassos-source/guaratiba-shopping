@@ -1,0 +1,18 @@
+{
+  "name": "Guaratiba Shopping",
+  "short_name": "Guaratiba",
+  "description": "A varanda do Guaratiba Shopping, na Praia de Guaratiba, Prado-BA: 29 lojas e o que está aberto agora.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1E3A2F",
+  "theme_color": "#1E3A2F",
+  "icons": [
+    { "src": "assets/marca/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/marca/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/marca/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
