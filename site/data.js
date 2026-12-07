@@ -105,7 +105,7 @@ window.LOJAS = [
     texto:"Piscina de bolinhas, tobogã e brinquedos para as crianças se divertirem enquanto a família aproveita a varanda. Ingresso individual.",
     tem:["Piscina de bolinhas","Tobogã","Brinquedos","Ingresso individual"],
     h:["0-6 15-21"], est:true },
-  { slug:"instituto-oral-mais", nome:"Instituto Oral+", grupo:"servicos", num:"2", logo:"oral", cor:"#1C3FA8", tinta:"#FFFFFF",
+  { slug:"instituto-oral-mais", nome:"Instituto Oral+", grupo:"servicos", num:"2", logo:"oral", cor:"#1A4091", tinta:"#FFFFFF",
     cat:"Odontologia e estética", frase:"Saúde integrada.",
     texto:"Tratamento odontológico e estético: aparelho, clareamento e implantes, e também estética facial com bioestimuladores, preenchedores e botox.",
     tem:["Emergências odontológicas","Tratamento odontológico","Aparelho, clareamento e implantes","Estética facial"],
