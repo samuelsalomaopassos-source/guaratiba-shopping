@@ -1,7 +1,7 @@
 /* La Taverna · site vivo
    - a luz da casa segue o relógio da Bahia (quinta a sábado, 19h às 23h): aberta, a parede acende; fechada, fica na penumbra;
      na virada das 23h o emblema pisca e a parede escurece devagar ("a última porta da varanda a apagar a luz")
-   - a taça da noite: gira em perspectiva, o líquido balança com física, um jorro serve o drink e ela enche sozinha ao aparecer
+   - a taça da noite: gira em perspectiva, o líquido balança com física e ela enche sozinha ao aparecer
    - o brinde escolhido vira um card de story para o cliente postar marcando a casa
    - a carta completa, com preços, filtrável por base (as mesmas estrelas da carta impressa)
    Para apresentar fora do horário: ?hora=22:58&dia=6 simula o relógio (0 = domingo, 6 = sábado). */
@@ -79,7 +79,7 @@
   }
   const svgT = $(".taca-svg"), visual = $(".taca-visual");
   const liq = $("#liquido"), sup = ["#supE", "#supLuz", "#supClip"].map(s => $(s));
-  const jorro = $("#jorro"), brilhos = $("#brilhos"), mesa = $("#mesa"), supLuz = $("#supLuz"), liqLado = $("#liqLado");
+  const brilhos = $("#brilhos"), mesa = $("#mesa"), supLuz = $("#supLuz"), liqLado = $("#liqLado");
 
   /* física: o vidro gira em torno do pé (tilt, -1 a 1) e o líquido é um pêndulo amortecido (a, em graus)
      que sente a aceleração do vidro. Só roda enquanto a taça está na tela. */
@@ -109,7 +109,7 @@
     const acc = 70 * (T.alvo + respira - T.tilt) - 11 * T.v;
     T.v += acc * dt; T.tilt = limita(T.tilt + T.v * dt, -1.3, 1.3);
     let accA = -110 * T.a - 3.4 * T.av - acc * 9;
-    if (jorroAtivo) accA += (Math.random() - .5) * 2600; // o jorro mexe a superfície
+    if (enchendo) accA += (Math.random() - .5) * 700; // enquanto sobe, a superfície mexe de leve
     T.av += accA * dt; T.a = limita(T.a + T.av * dt, -16, 16);
     aplicaGiro();
     T.raf = requestAnimationFrame(fisica);
@@ -117,41 +117,29 @@
   function acorda() { if (!T.raf && T.vis && !reduz) { T.last = performance.now(); T.raf = requestAnimationFrame(fisica); } }
   function impulso(dGiro, dLiq) { T.v += dGiro; T.av += dLiq; acorda(); }
 
-  /* encher com jorro: a cabeça do jorro cai, o nível sobe, a cauda cai e uma faixa de luz passa no vidro */
-  let anim = 0, encherId = 0, jorroAtivo = false, jTopo = -30, jFundo = -30;
-  function desenhaJorro() {
-    if (!jorroAtivo || jFundo <= jTopo) { jorro.setAttribute("d", ""); return; }
-    const ondula = Math.sin(performance.now() / 70) * 1.2;
-    jorro.setAttribute("d", `M${(293 + ondula).toFixed(1)} ${jTopo.toFixed(1)} L${(307 + ondula).toFixed(1)} ${jTopo.toFixed(1)} L304.5 ${jFundo.toFixed(1)} L295.5 ${jFundo.toFixed(1)}Z`);
-  }
-  function fimJorro() { jorroAtivo = false; desenhaJorro(); svgT.classList.remove("servindo"); }
+  /* encher: o nível sobe sozinho (sem nada caindo de cima), as bolhas animam e uma faixa de luz passa no vidro no fim */
+  let anim = 0, encherId = 0, enchendo = false;
   function encher(n, servir = false) {
     const id = ++encherId, alvo = n <= 0 ? 470 : 450 - limita(n, 0, 1) * (450 - 178), de = yAtual;
-    const comJorro = servir && !reduz && alvo < de - 2;
-    const ATRASO = comJorro ? 280 : 0, D = reduz ? 1 : comJorro ? 1700 : 650, t0 = performance.now();
+    const sobe = servir && !reduz && alvo < de - 2;
+    const D = reduz ? 1 : sobe ? 1700 : 650, t0 = performance.now();
     cancelAnimationFrame(anim);
-    if (comJorro) { jorroAtivo = true; jTopo = -30; jFundo = -30; svgT.classList.add("servindo"); svgT.classList.remove("brilha"); }
-    else if (jorroAtivo) fimJorro();
+    enchendo = sobe; svgT.classList.toggle("servindo", sobe);
+    if (sobe) svgT.classList.remove("brilha");
+    const fim = () => { enchendo = false; svgT.classList.remove("servindo"); };
     const passo = now => {
-      const tt = now - t0, k = limita((tt - ATRASO) / D, 0, 1), e = 1 - Math.pow(1 - k, 3);
+      const k = limita((now - t0) / D, 0, 1), e = 1 - Math.pow(1 - k, 3);
       yAtual = de + (alvo - de) * e; desenha(yAtual);
-      if (comJorro) {
-        const kc = limita(tt / ATRASO, 0, 1);
-        jFundo = tt < ATRASO ? -30 + (yAtual + 30) * kc * kc : yAtual;   // cai com gravidade até a superfície
-        jTopo = k < .8 ? -30 : -30 + (yAtual + 30) * Math.pow((k - .8) / .2, 2);
-        desenhaJorro();
-      }
       if (k < 1) anim = requestAnimationFrame(passo);
-      else if (comJorro) { fimJorro(); void svgT.getBoundingClientRect(); svgT.classList.add("brilha"); impulso(0, 18); }
+      else if (sobe) { fim(); void svgT.getBoundingClientRect(); svgT.classList.add("brilha"); impulso(0, 18); }
     };
     anim = requestAnimationFrame(passo);
     // se a aba ficar em segundo plano no meio, termina no lugar certo
-    setTimeout(() => { if (id === encherId && Math.abs(yAtual - alvo) > .5) { yAtual = alvo; desenha(alvo); if (comJorro) fimJorro(); } }, ATRASO + D + 200);
+    setTimeout(() => { if (id === encherId && Math.abs(yAtual - alvo) > .5) { yAtual = alvo; desenha(alvo); fim(); } }, D + 200);
   }
   function corLiquido(a, b) {
     const s = document.querySelectorAll("#liq stop");
     s[0].style.stopColor = a; s[1].style.stopColor = b;
-    document.querySelectorAll("#jorroG stop").forEach(x => { x.style.stopColor = a; });
     document.querySelectorAll("#reflexoMesa stop").forEach(x => { x.style.stopColor = a; });
   }
   desenha(yAtual);
@@ -281,7 +269,7 @@
     else $("#humoresTit").textContent = "Toque em outro clima para trocar o brinde";
     document.querySelectorAll(".humor").forEach((x, k) => x.setAttribute("aria-checked", k === i));
     document.querySelectorAll(".ponto-h").forEach((x, k) => x.setAttribute("aria-selected", k === i));
-    // a taça esvazia um pouco e o jorro serve o drink novo; o vidro gira para o lado da troca e o líquido balança
+    // a taça esvazia um pouco e enche de novo com o drink novo; o vidro gira para o lado da troca e o líquido balança
     clearTimeout(trocaT);
     const servir = () => { corLiquido(h.cor[0], h.cor[1]); encher(.78, true); };
     if (antes >= 0 && !reduz) {
@@ -345,7 +333,7 @@
     const c = svgT.cloneNode(true);
     c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("width", "600"); c.setAttribute("height", "640");
     c.removeAttribute("style"); c.removeAttribute("class");
-    c.querySelector("#jorro").remove(); c.querySelector(".respingo").remove(); c.querySelector(".varre").parentNode.remove();
+    c.querySelector(".varre").parentNode.remove();
     c.querySelectorAll(".bolhas circle").forEach(b => { b.removeAttribute("style"); b.setAttribute("fill", "rgba(255,240,210,.5)"); });
     c.querySelector("#liquido").setAttribute("transform", `translate(0 ${yAtual.toFixed(1)})`);
     c.querySelector("#brilhos").removeAttribute("transform");

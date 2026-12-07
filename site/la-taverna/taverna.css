@@ -206,15 +206,10 @@ body.fechado:not(.apagando) .halo{transition:opacity 4s}
 .taca-dica .mao{width:12px;height:12px;border-radius:50%;background:var(--ambar);animation:pulsaPonto 1.4s ease-in-out infinite}
 @keyframes pulsaPonto{50%{box-shadow:0 0 0 7px rgba(233,166,74,0);transform:scale(.8)}0%{box-shadow:0 0 0 0 rgba(233,166,74,.5)}}
 /* taça viva (taverna.js): o vidro gira em perspectiva, os reflexos correm, o líquido balança com física,
-   um jorro serve o drink e uma faixa de luz passa no vidro quando ela fica cheia */
+   o nível sobe e uma faixa de luz passa no vidro quando ela fica cheia */
 .taca-svg{transform-origin:50% 70%;will-change:transform;cursor:grab}
 .taca-visual.pegando .taca-svg{cursor:grabbing}
 #liq stop,#reflexoMesa stop{transition:stop-color 1.2s ease}
-.jorro{pointer-events:none}
-.respingo ellipse{opacity:0;transform-box:fill-box;transform-origin:center}
-.taca-svg.servindo .respingo ellipse{animation:respinga .9s ease-out infinite}
-.taca-svg.servindo .respingo ellipse:nth-child(2){animation-delay:.45s}
-@keyframes respinga{from{opacity:.9;transform:scale(.25)}to{opacity:0;transform:scale(2.6)}}
 .taca-svg.servindo .bolhas circle{fill:rgba(255,248,228,.85)}
 .varre{opacity:0;transform-box:fill-box;transform-origin:center;transform:translateX(-120%) skewX(-16deg)}
 .taca-svg.brilha .varre{animation:varre 1.5s cubic-bezier(.3,.1,.2,1)}
@@ -487,7 +482,7 @@ body.fechado:not(.apagando) .halo{transition:opacity 4s}
 
 /* a comanda do celular não cobre o rodapé */
 @media (max-width:760px){ .rodape{padding-bottom:calc(96px + env(safe-area-inset-bottom))} }
-@media (prefers-reduced-motion:reduce){ .taca-svg{transform:none!important} .jorro{display:none} }
+@media (prefers-reduced-motion:reduce){ .taca-svg{transform:none!important} }
 /* no computador a taça gira com o mouse e as setas trocam o brinde: a dica de arrastar é só do celular */
 @media (min-width:701px){ .taca-dica{display:none} }
 /* tablet: o menu maior não pode apertar o topo (a marca não quebra e o voltar fica só na seta) */
