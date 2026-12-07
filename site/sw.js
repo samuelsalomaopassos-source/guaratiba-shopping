@@ -8,7 +8,7 @@ const CACHE = "guaratiba-" + VERSAO;
 const ESSENCIAL = __ESSENCIAL__;
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ESSENCIAL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ESSENCIAL.map(u => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("guaratiba-") && k !== CACHE).map(k => caches.delete(k))))
