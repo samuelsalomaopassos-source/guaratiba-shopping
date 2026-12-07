@@ -111,7 +111,7 @@ HANDOFF.md               este documento
 - `preguica.js`: o mascote 3D (Three.js + `guaratibinha.glb?v=7`, textura de 1024 px). Carrega depois do `load` e do `intro:fim`, num momento livre do navegador. O modelo é baixado uma vez só: o `intro.js` começa o download e deixa em `window.__glb`, e o `preguica.js` usa o mesmo arquivo. Com economia de dados, rede 2G ou menos de 2 GB de memória o mascote não carrega (`window.__mascoteOk`, no `intro.js`).
 - `sky.js`: o céu em canvas, com nuvens, estrelas e pássaros.
 - `sw.js`: o service worker, gerado pelo build com versão e data. Guarda o essencial para abrir rápido e aguentar sinal fraco.
-- `la-taverna/`: o mini-site personalizado da La Taverna (index, taverna.css, taverna.js, img, fonts).
+- `la-taverna/`: o mini-site personalizado da La Taverna (index, taverna.css, taverna.js, img, fonts). Duas famílias de fonte só (Cormorant e Allura; "Cormorant Texto" é a mesma Cormorant com `size-adjust` para o texto corrido). A luz da parede segue o horário da casa (qui a sáb, 19h às 23h; às 23h o emblema pisca e a parede escurece) e, para apresentar fora do horário, `?hora=22:58&dia=6` simula o relógio. A taça gira em perspectiva com o mouse, o dedo ou a inclinação do celular (Android), o líquido balança com física e um jorro serve o drink; ela se serve sozinha ao aparecer. O botão "Postar meu brinde no story" gera um card 1080×1920 em canvas (compartilhar no celular, baixar no computador). No celular as seções ficam numa comanda presa embaixo. Os arquivos `fonts/lora-*` e `fonts/cinzel-*` não são mais usados.
 - `assets/`:
   - `marca/`: logo oficial em `sol.webp`, `palavra-creme.webp`, `palavra-verde.webp`, `horizontal-creme.webp`, `vertical-verde.webp` e `icone-32/180/512.png`;
   - `logos/`: logos das lojas;

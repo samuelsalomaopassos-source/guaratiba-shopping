@@ -5,11 +5,11 @@
 @font-face{font-family:"Cormorant";src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
-@font-face{font-family:"Lora";src:url(fonts/lora-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Lora";src:url(fonts/lora-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Lora";src:url(fonts/lora-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Cinzel";src:url(fonts/cinzel-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Cinzel";src:url(fonts/cinzel-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+/* Duas famílias só (lição da consultoria): Cormorant para tudo e Allura para o "La" e as frases à mão.
+   "Cormorant Texto" é a mesma Cormorant, só que maior, para o texto corrido ficar tão legível quanto ficava em Lora. */
+@font-face{font-family:"Cormorant Texto";src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:400 500;font-display:swap;size-adjust:116%}
+@font-face{font-family:"Cormorant Texto";src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600 700;font-display:swap;size-adjust:116%}
+@font-face{font-family:"Cormorant Texto";src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:400 500;font-style:italic;font-display:swap;size-adjust:116%}
 @font-face{font-family:"Allura";src:url(fonts/allura-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 
 :root{
@@ -25,9 +25,9 @@
   --pedra:#9C8B78;
   --ease:cubic-bezier(.22,.8,.2,1);
   --serif:"Cormorant",Georgia,"Times New Roman",serif;
-  --texto:"Lora",Georgia,serif;
+  --texto:"Cormorant Texto","Cormorant",Georgia,serif;
   --script:"Allura","Snell Roundhand",cursive;
-  --letreiro:"Cinzel","Trajan Pro",Georgia,serif;
+  --letreiro:"Cormorant",Georgia,serif;
   --m:clamp(20px,5vw,72px);   /* margem da página */
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -69,10 +69,25 @@ body::before{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;op
 .marca-mini .emb{color:var(--terra);font-size:28px}
 .marca-mini i{font-family:var(--script);font-style:normal;letter-spacing:0;font-size:24px;color:var(--ambar);margin-right:2px}
 .topo.solido .marca-mini{opacity:1}
-.menu{display:flex;gap:22px}
-.menu a{text-decoration:none;font-size:15px;color:#D9C6A8;transition:color .3s}
-.menu a:hover{color:var(--ambar)}
+.menu{display:flex;gap:6px}
+.menu a{position:relative;text-decoration:none;font-size:18px;font-weight:600;letter-spacing:.02em;color:#D9C6A8;padding:6px 12px;transition:color .3s}
+.menu a::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:1.5px;background:var(--ambar);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
+.menu a:hover,.menu a[aria-current="true"]{color:var(--ambar)}
+.menu a[aria-current="true"]::after{transform:scaleX(1)}
+.volta{font-size:16px}
 @media (max-width:760px){ .menu{display:none} .volta-txt{display:none} .marca-mini{margin:0 auto 0 0} .volta{order:2} }
+
+/* comanda: as seções presas embaixo no celular, aparece quando a porta fica para trás */
+.comanda{display:none}
+@media (max-width:760px){
+  .comanda{position:fixed;z-index:55;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px;border-radius:999px;
+    background:rgba(24,12,6,.9);border:1px solid rgba(233,166,74,.28);box-shadow:0 18px 40px -12px rgba(0,0,0,.8);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transform:translateY(calc(100% + 30px));opacity:0;transition:transform .6s var(--ease),opacity .4s}
+  .comanda.mostra{transform:none;opacity:1}
+  .comanda a{display:grid;place-items:center;min-height:46px;border-radius:999px;text-decoration:none;font-size:17px;font-weight:600;color:#D9C6A8;transition:background-color .35s,color .35s}
+  .comanda a[aria-current="true"]{background:var(--ambar);color:var(--tinta)}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- hero: a parede de pedra acende ----------
    Camadas: pedra apagada · pedra acesa (num foco de luz que segue o dedo/mouse) · halo âmbar atrás do letreiro · poeira na luz.
@@ -99,9 +114,9 @@ body::before{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;op
 .placa-emb{width:clamp(120px,17vw,260px);height:auto;fill:#140b06;filter:drop-shadow(0 0 2px rgba(255,226,160,.9)) drop-shadow(0 0 14px rgba(255,196,90,.85)) drop-shadow(0 0 46px rgba(255,170,60,.6));opacity:.15;transition:opacity .2s}
 .wordmark{display:grid;justify-items:start;line-height:.85;text-align:left}
 .wm-la{font-family:var(--script);font-weight:400;font-size:clamp(46px,6vw,96px);color:var(--ambar-claro);margin:0 0 -.22em .06em;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 24px rgba(255,180,80,.45);opacity:0}
-.wm-taverna{display:flex;font-family:var(--letreiro);font-weight:500;font-size:clamp(58px,10.4vw,176px);letter-spacing:.04em;color:#F7EBD6;text-shadow:0 0 2px rgba(255,236,200,.5),0 0 30px rgba(255,180,80,.38),0 2px 0 rgba(0,0,0,.4)}
+.wm-taverna{display:flex;font-family:var(--letreiro);font-weight:600;font-size:clamp(58px,10.4vw,176px);letter-spacing:.04em;color:#F7EBD6;text-shadow:0 0 2px rgba(255,236,200,.5),0 0 30px rgba(255,180,80,.38),0 2px 0 rgba(0,0,0,.4)}
 .wm-taverna span{display:inline-block;opacity:0;transform:translateY(.12em);filter:blur(0)}
-.wm-sub{font-family:var(--letreiro);font-weight:500;font-size:clamp(11px,1.15vw,17px);letter-spacing:.5em;text-transform:uppercase;color:#E6D2B0;margin-top:18px;opacity:0;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.wm-sub{font-family:var(--letreiro);font-weight:600;font-size:clamp(11px,1.15vw,17px);letter-spacing:.5em;text-transform:uppercase;color:#E6D2B0;margin-top:18px;opacity:0;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
 .hero-base{display:grid;justify-items:center;gap:18px;margin-top:5vh}
 .hero-frase{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(24px,2.6vw,38px);line-height:1.2;color:var(--creme);text-shadow:0 2px 16px rgba(0,0,0,.9);opacity:0;transform:translateY(16px)}
 .hero-base .status,.hero-base .hero-acoes{opacity:0;transform:translateY(16px)}
@@ -134,10 +149,22 @@ body.pronto .hero-base .status{animation:sobeTxt 1.2s var(--ease) 2.15s forwards
 body.pronto .hero-base .hero-acoes{animation:sobeTxt 1.2s var(--ease) 2.3s forwards}
 @keyframes letra{from{opacity:0;transform:translateY(.12em)}to{opacity:1;transform:none}}
 @keyframes sobeTxt{to{opacity:1;transform:none}}
-/* casa fechada: o letreiro fica aceso, mas mais baixo */
-body.fechado .luz{--forca:.7}
-body.fechado.pronto .luz{animation-name:acendeLuzFraca}
-@keyframes acendeLuzFraca{to{opacity:.72}}
+/* a luz segue o relógio da casa (quinta a sábado, 19h às 23h):
+   aberta, parede toda acesa · últimos 20 min, a luz baixa um pouco · fechada, o emblema segue aceso e a parede fica na penumbra.
+   Se a página estiver aberta na virada, às 23h o emblema pisca e a parede escurece devagar; às 19h acende de novo. */
+.breu{position:absolute;inset:0;background:#0b0603;opacity:0;pointer-events:none;transition:opacity 6s cubic-bezier(.4,0,.2,1)}
+body.fechando .breu{opacity:.2}
+body.fechado .breu{opacity:.55}
+body.fechado .poeira{opacity:.35!important}
+body.pronto.apagando .placa-emb{animation:apagaEmb 2.8s steps(1,end) forwards}
+body.pronto.apagando .halo,body.pronto.apagando .letreiro::before{animation:apagaHalo 2.8s steps(1,end) forwards}
+body.pronto.acendendo .placa-emb{animation:acende 1.6s steps(1,end) forwards}
+body.pronto.acendendo .halo,body.pronto.acendendo .letreiro::before{animation:acendeHalo 1.6s steps(1,end) forwards}
+@keyframes apagaEmb{0%{opacity:1}10%{opacity:.2}16%{opacity:1}30%{opacity:.35}38%{opacity:.9}55%{opacity:.25}62%,100%{opacity:.8}}
+@keyframes apagaHalo{0%{opacity:1}10%{opacity:.1}16%{opacity:.9}30%{opacity:.2}38%{opacity:.7}55%{opacity:.1}62%,100%{opacity:.55}}
+body.fechado:not(.apagando) .halo{transition:opacity 4s}
+.status.fechando .ponto{background:var(--ambar);box-shadow:0 0 0 0 rgba(233,166,74,.6);animation:pulsaAmbar 1.6s infinite}
+@keyframes pulsaAmbar{70%{box-shadow:0 0 0 10px rgba(233,166,74,0)}100%{box-shadow:0 0 0 0 rgba(233,166,74,0)}}
 
 @media (max-width:760px){
   /* no celular o brilho do emblema é um halo pintado atrás dele (sem filtro), para a rolagem não travar */
@@ -178,10 +205,33 @@ body.fechado.pronto .luz{animation-name:acendeLuzFraca}
 .taca-dica.some{opacity:0}
 .taca-dica .mao{width:12px;height:12px;border-radius:50%;background:var(--ambar);animation:pulsaPonto 1.4s ease-in-out infinite}
 @keyframes pulsaPonto{50%{box-shadow:0 0 0 7px rgba(233,166,74,0);transform:scale(.8)}0%{box-shadow:0 0 0 0 rgba(233,166,74,.5)}}
-.taca-svg.ginga-e{animation:gingaE .7s var(--ease)}
-.taca-svg.ginga-d{animation:gingaD .7s var(--ease)}
-@keyframes gingaE{30%{transform:translateX(-14px) rotate(-4deg)}65%{transform:translateX(5px) rotate(1.5deg)}}
-@keyframes gingaD{30%{transform:translateX(14px) rotate(4deg)}65%{transform:translateX(-5px) rotate(-1.5deg)}}
+/* taça viva (taverna.js): o vidro gira em perspectiva, os reflexos correm, o líquido balança com física,
+   um jorro serve o drink e uma faixa de luz passa no vidro quando ela fica cheia */
+.taca-svg{transform-origin:50% 70%;will-change:transform;cursor:grab}
+.taca-visual.pegando .taca-svg{cursor:grabbing}
+#liq stop,#reflexoMesa stop{transition:stop-color 1.2s ease}
+.jorro{pointer-events:none}
+.respingo ellipse{opacity:0;transform-box:fill-box;transform-origin:center}
+.taca-svg.servindo .respingo ellipse{animation:respinga .9s ease-out infinite}
+.taca-svg.servindo .respingo ellipse:nth-child(2){animation-delay:.45s}
+@keyframes respinga{from{opacity:.9;transform:scale(.25)}to{opacity:0;transform:scale(2.6)}}
+.taca-svg.servindo .bolhas circle{fill:rgba(255,248,228,.85)}
+.varre{opacity:0;transform-box:fill-box;transform-origin:center;transform:translateX(-120%) skewX(-16deg)}
+.taca-svg.brilha .varre{animation:varre 1.5s cubic-bezier(.3,.1,.2,1)}
+@keyframes varre{0%{opacity:0;transform:translateX(-120%) skewX(-16deg)}18%{opacity:1}100%{opacity:0;transform:translateX(420%) skewX(-16deg)}}
+
+/* o brinde vira story */
+.story-chamada{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:26px;animation:entra .6s var(--ease) both}
+.story-chamada .btn{gap:10px}
+.story-chamada .btn .emb{font-size:26px;color:var(--brasa)}
+.story-chamada small{font-size:16px;color:#BCA78A}
+.story-chamada small b{color:var(--ambar);font-weight:600}
+.story-dlg{margin:auto;border:0;padding:0;background:none;color:var(--creme);overflow:visible;max-width:94vw}
+.story-dlg::backdrop{background:rgba(8,4,2,.88)}
+.story-dlg[open]{animation:entra .5s var(--ease)}
+.story-dlg img{display:block;height:min(70svh,720px);width:auto;aspect-ratio:9/16;margin:0 auto;border-radius:18px;background:#1d0f08;box-shadow:0 30px 80px -20px rgba(0,0,0,.9),0 0 0 1px rgba(233,166,74,.3)}
+.story-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.story-fecha{position:absolute;top:-16px;right:-6px;width:44px;height:44px;border-radius:50%;background:var(--creme);color:var(--tinta);font-size:30px;line-height:1;padding-bottom:4px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .humores{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .humor{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 12px;border-radius:999px;border:1.5px solid rgba(241,229,209,.2);font-size:16px;color:#E6D6BE;transition:border-color .3s,background-color .3s,color .3s,transform .3s var(--ease)}
 .humor:hover{border-color:rgba(241,229,209,.5);transform:translateY(-2px)}
@@ -248,7 +298,7 @@ body.fechado.pronto .luz{animation-name:acendeLuzFraca}
 .lista{display:grid;grid-template-columns:1fr 1fr;gap:4px clamp(30px,5vw,70px);margin-top:34px;text-align:left}
 .item{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 0;border-bottom:1px dashed rgba(59,29,14,.22);animation:entra .45s var(--ease) both}
 .item h3{font-family:var(--serif);font-weight:600;font-size:23px;line-height:1.15;color:var(--brasa)}
-.item h3 small{font-family:var(--texto);font-weight:400;font-size:12px;letter-spacing:.05em}
+.item h3 small{font-family:var(--texto);font-weight:500;font-size:12px;letter-spacing:.05em}
 .item h3 .st{font-size:13px;margin-left:5px;letter-spacing:2px}
 .item p{grid-column:1;font-size:15px;line-height:1.45;color:#6C4F3A}
 .item b{grid-column:2;grid-row:1;font-family:var(--serif);font-weight:600;font-size:22px;color:var(--terra);white-space:nowrap}
@@ -367,6 +417,8 @@ body.fechado.pronto .luz{animation-name:acendeLuzFraca}
   .humor{min-height:44px;font-size:14px;padding:0 10px 0 10px;gap:8px;justify-content:flex-start}
   .humor i{width:13px;height:13px;flex:0 0 auto}
   .sugestoes{order:6;margin-top:12px}
+  .story-chamada{order:7;justify-content:center;margin-top:20px}
+  .story-chamada .btn{width:100%;max-width:400px}
   .sugestoes li{padding:13px 0}
   .sugestoes strong{font-size:22px}
   .sugestoes b{font-size:21px}
@@ -432,3 +484,9 @@ body.fechado.pronto .luz{animation-name:acendeLuzFraca}
 
 .adega-quadro img[data-v="espumante"]{object-position:68% 0}
 .adega-quadro img[data-v="branco"]{object-position:56% 50%}
+
+/* a comanda do celular não cobre o rodapé */
+@media (max-width:760px){ .rodape{padding-bottom:calc(96px + env(safe-area-inset-bottom))} }
+@media (prefers-reduced-motion:reduce){ .taca-svg{transform:none!important} .jorro{display:none} }
+/* no computador a taça gira com o mouse e as setas trocam o brinde: a dica de arrastar é só do celular */
+@media (min-width:701px){ .taca-dica{display:none} }
