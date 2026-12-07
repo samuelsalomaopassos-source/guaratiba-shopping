@@ -1339,19 +1339,21 @@ const Postal = (() => {
     const pg = ctx.createLinearGradient(0, 0, W, H); pg.addColorStop(0, "rgba(255,255,255,.5)"); pg.addColorStop(1, "rgba(0,0,0,.03)");
     ctx.fillStyle = pg; ctx.fillRect(0, 0, W, H);
   }
+  // a imagem do postal sai em 70%: metade do trabalho de pintura e ainda nítida no WhatsApp (as sombras do canvas não seguem a escala, por isso entram multiplicadas)
+  const ESC_POSTAL = .7;
   async function frente(q, legenda) {
     const W = 1800, H = 1200, m = W * .028, base = W * .064, aw = W - 2 * m, ah = H - m - base;
-    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+    const cv = document.createElement("canvas"); cv.width = Math.round(W * ESC_POSTAL); cv.height = Math.round(H * ESC_POSTAL); const ctx = cv.getContext("2d"); ctx.scale(ESC_POSTAL, ESC_POSTAL);
     papel(ctx, W, H);
     const sol = await dataURL("assets/marca/sol.webp");
     const svg = arte(q).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${aw}" height="${ah}" `).replaceAll("assets/marca/sol.webp", sol);
     const u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     try { ctx.drawImage(await carrega(u), m, m, aw, ah); } finally { URL.revokeObjectURL(u); }
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 12 * ESC_POSTAL; ctx.shadowOffsetY = 2 * ESC_POSTAL;
     ctx.font = `700 ${Math.round(W * .021)}px Jost, sans-serif`; ctx.fillStyle = "#FBF5E8"; ctx.textBaseline = "top";
     letras(ctx, "LEMBRANÇA DO", W / 2, W * .075, W * .021 * .5);
     const nome = await carrega("assets/marca/palavra-creme.webp"), nw = W * .5, nh = nw * nome.naturalHeight / nome.naturalWidth;
-    ctx.shadowBlur = W * .009; ctx.shadowOffsetY = W * .0035; ctx.shadowColor = "rgba(0,0,0,.4)";
+    ctx.shadowBlur = W * .009 * ESC_POSTAL; ctx.shadowOffsetY = W * .0035 * ESC_POSTAL; ctx.shadowColor = "rgba(0,0,0,.4)";
     ctx.drawImage(nome, (W - nw) / 2, W * .075 + W * .021 * 1.25 + W * .012, nw, nh);
     ctx.restore();
     ctx.font = `400 ${Math.round(W * .017)}px Jost, sans-serif`; ctx.fillStyle = "#7a6650"; ctx.textBaseline = "middle";
@@ -1376,7 +1378,7 @@ const Postal = (() => {
     if (linha) ctx.fillText(linha, x, y);
   }
   async function verso(d) {
-    const W = 1800, H = 1200, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+    const W = 1800, H = 1200, cv = document.createElement("canvas"); cv.width = Math.round(W * ESC_POSTAL); cv.height = Math.round(H * ESC_POSTAL); const ctx = cv.getContext("2d"); ctx.scale(ESC_POSTAL, ESC_POSTAL);
     papel(ctx, W, H, true);
     const top = 79, lado = 83, fundo = H - 72, colE = 856, div = lado + colE + 32, xD = div + 34, fimD = W - lado;
     // crédito de gráfica correndo pela linha do meio, de baixo para cima, como nos postais impressos em offset
@@ -1429,7 +1431,7 @@ const Postal = (() => {
     if (corte > 0) { ctx.fillText(link.slice(0, corte), tx, qy + 146); ctx.fillText(link.slice(corte), tx, qy + 182); } else ctx.fillText(link, tx, qy + 146);
     // selo picotado com o sol da marca
     const sw = 234, sh = 292, sx = fimD - sw, sy = top;
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 3 * ESC_POSTAL; ctx.shadowOffsetY = 2 * ESC_POSTAL;
     ctx.fillStyle = "#fffdf7"; ctx.fillRect(sx, sy, sw, sh); ctx.restore();
     ctx.fillStyle = "#fbf6ea"; const rb = 9.5, passo = 28.5;
     for (let xx = sx + passo / 2; xx < sx + sw; xx += passo) { ctx.beginPath(); ctx.arc(xx, sy, rb, 0, 7); ctx.arc(xx, sy + sh, rb, 0, 7); ctx.fill(); }
@@ -1470,12 +1472,12 @@ const Postal = (() => {
       await document.fonts.load("700 30px Jost").catch(() => {}); await document.fonts.load("400 30px Jost").catch(() => {});
       const [f, v] = await Promise.all([frente(q, legenda), verso(new Date())]);
       const W = 1800, cw = 1640, chh = cw / 1.5, gap = 120, mt = 100, H = Math.round(mt * 2 + chh * 2 + gap);
-      const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const ctx = cv.getContext("2d");
+      const cv = document.createElement("canvas"); cv.width = Math.round(W * ESC_POSTAL); cv.height = Math.round(H * ESC_POSTAL); const ctx = cv.getContext("2d"); ctx.scale(ESC_POSTAL, ESC_POSTAL);
       const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1E3A2F"); bg.addColorStop(1, "#14291f");
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
       const cartao = (img, cy, ang) => {
         ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(ang * Math.PI / 180);
-        ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 22;
+        ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 50 * ESC_POSTAL; ctx.shadowOffsetY = 22 * ESC_POSTAL;
         ctx.fillStyle = "#fbf6ea"; ctx.fillRect(-cw / 2, -chh / 2, cw, chh);
         ctx.shadowColor = "transparent"; ctx.drawImage(img, -cw / 2, -chh / 2, cw, chh); ctx.restore();
       };
@@ -1487,7 +1489,9 @@ const Postal = (() => {
     imgFazendo = { chave, p };
     try { imgPronta = await p; imgChave = chave; return imgPronta; } finally { if (imgFazendo && imgFazendo.p === p) imgFazendo = null; }
   }
-  const preparaImagem = () => { const f = () => geraImagem().catch(() => {}); ("requestIdleCallback" in window) ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 400); };
+  // a imagem é pesada (canvas grande com sombra): só monta com a rolagem parada há 800 ms e num momento livre do navegador, senão travava o fim da varanda
+  let esperaImagem = 0;
+  const preparaImagem = () => { clearTimeout(esperaImagem); esperaImagem = setTimeout(() => { esperaImagem = 0; const f = () => geraImagem().catch(() => {}); ("requestIdleCallback" in window) ? requestIdleCallback(f, { timeout: 4000 }) : f(); }, 800); };
   window.__postalImagem = () => geraImagem().then(r => r.arq);   // usado nos testes
   const ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const toque = matchMedia("(pointer:coarse)").matches;
@@ -1518,8 +1522,10 @@ const Postal = (() => {
     window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
   });
   let raf = 0;
-  walk.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; atualiza(); }); }, { passive: true });
+  walk.addEventListener("scroll", () => { if (esperaImagem) preparaImagem(); if (!raf) raf = requestAnimationFrame(() => { raf = 0; atualiza(); }); }, { passive: true });
   window.__postalPinta = () => { if (ativo) pinta(); };
+  // a arte do cartão fica pronta num momento livre, para não pesar na chegada ao fim da varanda
+  if ("requestIdleCallback" in window) requestIdleCallback(() => { if (!ativo) pinta(); }, { timeout: 9000 });
   return { atualiza };
 })();
 
