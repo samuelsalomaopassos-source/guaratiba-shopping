@@ -490,3 +490,6 @@ body.fechado:not(.apagando) .halo{transition:opacity 4s}
 @media (prefers-reduced-motion:reduce){ .taca-svg{transform:none!important} .jorro{display:none} }
 /* no computador a taça gira com o mouse e as setas trocam o brinde: a dica de arrastar é só do celular */
 @media (min-width:701px){ .taca-dica{display:none} }
+/* tablet: o menu maior não pode apertar o topo (a marca não quebra e o voltar fica só na seta) */
+.marca-mini span{white-space:nowrap}
+@media (max-width:1000px){ .volta-txt{display:none} .menu{gap:2px} }
