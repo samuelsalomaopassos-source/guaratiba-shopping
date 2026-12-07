@@ -63,7 +63,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=114**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=115**.
 4. Rode `bash build.sh`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
    ```bash
@@ -209,6 +209,7 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
   - "Para você, que passou por aqui", com o endereço;
   - botão "Mandar este postal" (compartilhar nativo, ou WhatsApp com o link).
 - **No celular:** o postal fica em pé, e o verso empilha (endereço em cima, avisos embaixo).
+- **Botão "Como chegar" (7/dez, v=115):** a linha dos botões (`.pc-acoes`) é um container (`acoes`). Conforme a largura dela, o botão perde a seta (até 352 px), diminui letra, selo e ícones (até 298), perde o selo (até 258) e diminui mais a letra (até 206). Se ainda faltar espaço, o texto quebra em duas linhas em vez de ser cortado. No iOS 15 ou mais antigo, que não tem container query, um bloco `@supports not` aplica tamanhos fixos pela largura da tela. Antes, no iPhone, o texto saía cortado ("COMO CHEGA").
 - **Por que não tem evento no fim:** o evento do shopping acontece no meio dele, não no fim. Por isso o fim não tem praça, palco nem viagem no tempo.
 - **Desempenho (7/dez, v=114):** a imagem para compartilhar (`geraImagem`) só é montada com a rolagem parada há 800 ms e num momento livre do navegador, em 70% do tamanho (`ESC_POSTAL`, 1260×1755). A arte do cartão (`pinta`) fica pronta antes de a pessoa chegar ao fim. Antes a imagem era montada durante a rolagem e travava o fim da varanda.
 

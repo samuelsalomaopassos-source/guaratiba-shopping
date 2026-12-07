@@ -1067,6 +1067,55 @@ body.mapa-mao .walk{cursor:pointer}
   .pc-ico{width:44px;height:44px}
   .pc-credito{display:none}
 }
+/* botão "Como chegar" do verso: encolhe conforme o espaço da linha (celular, tela deitada baixa), sem cortar o texto.
+   1) tira a seta e diminui o selo; 2) letra e ícones menores; 3) sem o selo; 4) celular bem pequeno: letra menor.
+   Se ainda faltar espaço, o texto quebra em duas linhas em vez de ser cortado. */
+.pc-acoes{container:acoes/inline-size}
+.pc-acoes .bm-txt{white-space:normal;line-height:1.05;text-align:center}
+@container acoes (max-width:352px){
+  .pc-acoes .btn-marca{gap:8px;padding:0 14px 0 5px!important;letter-spacing:.1em}
+  .pc-acoes .btn-marca::after{left:51px;right:14px}
+  .pc-acoes .bm-sol{width:38px;height:38px}
+  .pc-acoes .bm-sol img{width:29px;height:29px}
+  .pc-acoes .bm-seta{display:none}
+}
+@container acoes (max-width:298px){
+  .pc-acoes .btn-marca{min-height:42px;gap:7px;padding:0 10px 0 4px!important;font-size:12.5px;letter-spacing:.06em}
+  .pc-acoes .btn-marca::after{left:43px;right:10px}
+  .pc-acoes .bm-sol{width:32px;height:32px}
+  .pc-acoes .bm-sol img{width:24px;height:24px}
+  .pc-acoes .pc-ico{width:40px;height:40px}
+}
+@container acoes (max-width:258px){
+  .pc-acoes .btn-marca{min-height:40px;padding:0 10px!important;font-size:11.5px;letter-spacing:.05em;justify-content:center}
+  .pc-acoes .btn-marca::after{left:10px;right:10px}
+  .pc-acoes .bm-sol{display:none}
+  .pc-acoes .pc-ico{width:34px;height:34px}
+}
+@container acoes (max-width:206px){
+  .pc-acoes .btn-marca{padding:0 6px!important;font-size:11px;letter-spacing:.02em}
+  .pc-acoes .btn-marca::after{left:6px;right:6px;bottom:4px}
+  .pc-acoes .pc-ico{width:30px;height:30px}
+}
+/* navegador sem container query (iPhone e iPad com iOS 15 ou mais antigo): tamanhos fixos pela largura da tela */
+@supports not (container-type:inline-size){
+  .pc-acoes .btn-marca{gap:8px;padding:0 14px 0 5px!important;letter-spacing:.1em}
+  .pc-acoes .btn-marca::after{left:51px;right:14px}
+  .pc-acoes .bm-sol{width:38px;height:38px}
+  .pc-acoes .bm-sol img{width:29px;height:29px}
+  .pc-acoes .bm-seta{display:none}
+  @media (max-width:699px){
+    .pc-acoes .btn-marca{min-height:40px;gap:7px;padding:0 10px!important;font-size:11.5px;letter-spacing:.05em;justify-content:center}
+    .pc-acoes .btn-marca::after{left:10px;right:10px;bottom:5px}
+    .pc-acoes .bm-sol{display:none}
+    .pc-acoes .pc-ico{width:34px;height:34px}
+  }
+  @media (max-width:340px){
+    .pc-acoes .btn-marca{padding:0 6px!important;font-size:11px;letter-spacing:.02em}
+    .pc-acoes .btn-marca::after{left:6px;right:6px;bottom:4px}
+    .pc-acoes .pc-ico{width:30px;height:30px}
+  }
+}
 @media (prefers-reduced-motion:reduce){ .pc-carta{transform:rotateZ(-1.6deg) rotateY(calc(var(--v) * 180deg))} }
 
 /* ---------- assinatura: by OFFSET studio ---------- */
