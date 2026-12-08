@@ -1,0 +1,27 @@
+import { spawn } from "node:child_process"; import fs from "node:fs";
+const port=9853; const ch=spawn("google-chrome",["--headless=new","--no-sandbox","--use-angle=swiftshader","--enable-unsafe-swiftshader",`--remote-debugging-port=${port}`,"about:blank"],{stdio:"ignore"});
+await new Promise(r=>setTimeout(r,3500));
+const list=await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+const ws=new WebSocket(list.find(t=>t.type==="page").webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
+let id=0;const pend={};const errs=[];const navs=[];
+ws.onmessage=e=>{const m=JSON.parse(e.data);
+  if(m.method==="Runtime.exceptionThrown")errs.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);
+  if(m.method==="Runtime.consoleAPICalled"&&m.params.type==="error")errs.push(m.params.args.map(a=>a.value||a.description).join(" "));
+  if(m.method==="Log.entryAdded"&&m.params.entry.level==="error")errs.push("log: "+m.params.entry.text+" "+(m.params.entry.url||""));
+  if(m.method==="Fetch.requestPaused"){ if(!m.params.request.url.startsWith("http://127.0.0.1")){navs.push(m.params.request.url); send("Fetch.failRequest",{requestId:m.params.requestId,errorReason:"Aborted"});} else send("Fetch.continueRequest",{requestId:m.params.requestId}); }
+  if(pend[m.id]){pend[m.id](m);delete pend[m.id];}};
+const send=(method,params={})=>new Promise(r=>{const i=++id;pend[i]=r;ws.send(JSON.stringify({id:i,method,params}));});
+await send("Runtime.enable"); await send("Log.enable"); await send("Fetch.enable",{patterns:[{urlPattern:"*samuelsalomaopassos*",requestStage:"Request"}]});
+await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
+await send("Page.navigate",{url:"http://127.0.0.1:8765/?h=11"}); await new Promise(r=>setTimeout(r,9000));
+await send("Runtime.evaluate",{expression:`(()=>{const w=document.querySelector("#walk"),e=document.getElementById("b-farmacia-harmonize");w.scrollLeft=e.offsetLeft+e.offsetWidth/2-innerWidth/2;})()`});
+await new Promise(r=>setTimeout(r,1200));
+await send("Runtime.evaluate",{expression:`document.getElementById("b-farmacia-harmonize").click()`});
+await new Promise(r=>setTimeout(r,650));
+let shot=await send("Page.captureScreenshot",{format:"jpeg",quality:80}); fs.writeFileSync("/tmp/intro/h-camera-fh.jpg",Buffer.from(shot.result.data,"base64"));
+await new Promise(r=>setTimeout(r,1500));
+const est=await send("Runtime.evaluate",{expression:`document.documentElement.dataset.cena`,returnByValue:true});
+console.log("estado:", est.result.result.value, "| navegou para:", navs.join(", ")||"(nada)");
+console.log("erros:", errs.length? errs.join("\n"): "nenhum");
+await new Promise(r=>setTimeout(r,1200)); shot=await send("Page.captureScreenshot",{format:"jpeg",quality:80}); fs.writeFileSync("/tmp/intro/h-loja-fh.jpg",Buffer.from(shot.result.data,"base64"));
+ch.kill(); process.exit(0);
