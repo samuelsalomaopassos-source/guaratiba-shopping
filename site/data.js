@@ -1,6 +1,10 @@
 /* Shopping Guaratiba — dados das lojas
    Horários marcados com est:true são estimativas para a demonstração (confirmar com cada lojista).
-   h: lista de regras "dias inicio-fim" — dias 0=dom … 6=sáb; horas decimais; 24 = meia-noite. */
+   h: lista de regras "dias inicio-fim" — dias 0=dom … 6=sáb; horas decimais; 24 = meia-noite.
+   num: número da sala na plaquinha do poste. A plaquinha de cada sala fica no poste da DIREITA dela,
+   ao lado da porta (conferido nas fotos da varanda em 8/dez). salas: quando a loja ocupa mais de uma
+   sala, ex.: salas:"29 e 30" (aparece "Lojas 29 e 30"). aut: atendimento que segue com a loja fechada,
+   ex.: a máquina de autoatendimento 24h da farmácia (aparece na legenda e pesa na busca de madrugada). */
 
 window.SHOPPING = {
   nome: "Guaratiba Shopping",
@@ -50,15 +54,20 @@ window.LOJAS = [
     texto:"Peixe e marisco fresco do litoral de Prado, direto para a sua panela. Faça seu pedido por telefone.",
     tem:["Peixes frescos","Mariscos","Encomendas por telefone"],
     tel:"5573999206693", telTexto:"(73) 9 9920-6693", h:["0-6 7-18"], est:true },
-  { slug:"armazem-do-shopping", nome:"Armazém do Shopping", grupo:"manha", num:"26", logo:"armazem", cor:"#FFD200", tinta:"#0F3E7A",
+  { slug:"armazem-do-shopping", nome:"Armazém do Shopping", grupo:"manha", num:"27", logo:"armazem", cor:"#FFD200", tinta:"#0F3E7A",
     cat:"Mercearia & conveniência", frase:"Tudo o que você precisa em um só lugar.",
     texto:"Mercearia, cervejas, refrigerantes, água e gás. E nos dias de evento, espetinhos na brasa.",
     tem:["Mercearia","Cervejas e refrigerantes","Água e gás","Espetinhos"],
     ig:"armazemdoshopping", wa:"5573999624506", h:["0-6 8-22"], est:true },
-  { slug:"farmacia-harmonize", nome:"Farmácia Harmonize", grupo:"manha", num:"29", logo:"farmacia", cor:"#E9F6D8", tinta:"#1E4E2B",
+  { slug:"farmacia-harmonize", nome:"Farmácia Harmonize", grupo:"manha", num:"29", salas:"29 e 30", logo:"farmacia", cor:"#E9F6D8", tinta:"#1E4E2B",
     cat:"Farmácia", frase:"Cuidado, saúde e bem-estar em um só lugar.",
-    texto:"A farmácia do balneário: medicamentos, higiene, cuidados com a pele e tudo o que a temporada de praia pede.",
-    tem:["Medicamentos","Higiene e beleza","Protetor solar","Máquina de autoatendimento na frente da loja","Atendimento pelo WhatsApp"],
+    texto:"A farmácia do balneário: medicamentos, higiene, cuidados com a pele e tudo o que a temporada de praia pede. Na frente da loja, a máquina de autoatendimento funciona 24 horas.",
+    tem:["Medicamentos","Higiene e beleza","Protetor solar","Autoatendimento 24h na máquina da frente","Atendimento pelo WhatsApp"],
+    aut:"Autoatendimento 24h",
+    alerta:{ ok:true, kicker:"Autoatendimento 24h", texto:"Precisou fora do horário? A máquina na frente da farmácia atende a qualquer hora, com remédio para dor, febre e alergia, curativo, repelente, preservativo, absorvente e lanchinhos." },
+    guia:{ titulo:"Como usar a máquina 24h",
+      passos:["Escolha o produto e veja o número dele: são dois dígitos, na etiqueta logo abaixo.","Digite os dois dígitos no teclado. O 01, por exemplo, é 0 e depois 1.","Pague com cartão, na maquininha ao lado do teclado (toque em INICIAR e siga a tela), ou com moedas.","Retire o produto na portinhola PUSH, lá embaixo."],
+      pagamento:["Cartão","Moedas"], pagamentoObs:"A máquina fica do lado de fora, na frente da loja 30, à direita da porta." },
     ig:"farmaciaharmonize", wa:"5573998425208", h:["0-6 8-21"], est:true },
 
   /* ---------- MODA, PRAIA & PRESENTES ---------- */
@@ -77,7 +86,7 @@ window.LOJAS = [
     texto:"Camisas, bermudas, chinelos e acessórios masculinos, com moda infantil. A linha masculina da IP Moda, a @ipmodasman.",
     tem:["Moda masculina","Infantil","Chinelos","Acessórios"],
     ig:"ipmodasman", h:["0-6 9-21"], est:true },
-  { slug:"tonys-cortinas", nome:"Tony's Cortinas", grupo:"moda", num:"30", logo:"tony", cor:"#F2ECD8", tinta:"#3B2E12",
+  { slug:"tonys-cortinas", nome:"Tony's Cortinas", grupo:"moda", num:"31", logo:"tony", cor:"#F2ECD8", tinta:"#3B2E12",
     cat:"Decoração", frase:"Cortinas com inovação e credibilidade.",
     texto:"Cortinas sob medida para transformar o ambiente com elegância, conforto e acabamento premium. Também mantas e almofadas.",
     tem:["Cortinas sob medida","Mantas","Almofadas","Projeto para a sua casa de praia"],
@@ -126,7 +135,7 @@ window.LOJAS = [
     texto:"Construção e reforma de casas de praia, com área de lazer e piscina. Do projeto à entrega da chave.",
     tem:["Construção","Reforma","Piscinas e áreas de lazer"],
     wa:"5573999727027", h:["1-5 8-17"], est:true },
-  { slug:"ancorp", nome:"Ancorp", grupo:"servicos", num:"31", logo:"ancorp", cor:"#FFFFFF", tinta:"#0D4C80",
+  { slug:"ancorp", nome:"Ancorp", grupo:"servicos", num:"32", logo:"ancorp", cor:"#FFFFFF", tinta:"#0D4C80",
     cat:"Tratamento de água", frase:"Tecnologia e precisão para tratamento de água.",
     texto:"Análise de água, filtros automáticos, abrandadores e manutenção de sistemas para casas de praia e condomínios. Peça sua análise pelo WhatsApp.",
     tem:["Análise de água","Filtros automáticos","Abrandadores","Manutenção de sistemas"],
@@ -216,8 +225,9 @@ window.NECESSIDADES = [
   { k:["panela","utensilio","cozinha","toalha","copo","garrafa","organizador","utilidades","lampada","balde"], s:[["utililar","Utilidades para a casa de praia"]] },
   { k:["construcao","construir","reforma","pedreiro","obra","piscina","casa nova"], s:[["rui-construcoes","Construção e reforma de casas de praia"],["imoveis-estruturar","Comprar, vender ou alugar imóvel"]] },
   { k:["protetor","protetor solar","filtro solar","bronzeador","pos sol","queimadura de sol","repelente","insolacao"], s:[["farmacia-harmonize","Protetor, pós-sol e repelente: tudo o que a praia pede"]] },
-  { k:["autoatendimento","maquina de remedio","remedio na maquina"], s:[["farmacia-harmonize","Máquina de autoatendimento na frente da farmácia"]] },
-  { k:["remedio","medicamento","dor de cabeca","febre","dor","gripe","enjoo","curativo","band aid","alergia","picada","farmacia","termometro"], s:[["farmacia-harmonize","A farmácia do balneário, com atendimento pelo WhatsApp"]] },
+  { k:["autoatendimento","maquina de remedio","remedio na maquina","24h","24 horas","madrugada","farmacia aberta","farmacia de plantao","remedio agora","fora do horario"], s:[["farmacia-harmonize","Autoatendimento 24h na máquina da frente da farmácia"]] },
+  { k:["preservativo","camisinha"], s:[["farmacia-harmonize","Na farmácia e na máquina 24h da frente"]] },
+  { k:["remedio","medicamento","dor de cabeca","febre","dor","gripe","enjoo","curativo","band aid","alergia","picada","farmacia","termometro"], s:[["farmacia-harmonize","A farmácia do balneário, com autoatendimento 24h na frente"]] },
   { k:["shampoo","sabonete","desodorante","escova de dente","pasta de dente","absorvente","fralda","higiene","maquiagem","hidratante","cuidado com a pele","skincare"], s:[["farmacia-harmonize","Higiene, beleza e cuidados com a pele"],["armazem-do-shopping","O básico de mercearia, se for só pra quebrar o galho"]] },
   { k:["cafe da manha","brunch","tapioca","cuscuz","comecar o dia"], s:[["sorriso-baiano","Especialista em café da manhã e brunch baiano"],["sander-emporium","Café passado na hora, pra sentar sem pressa"]] },
   { k:["cafe","cafezinho","expresso","cappuccino","capuccino","cafeteria"], s:[["sander-emporium","Café passado na hora e lugar pra sentar"],["sorriso-baiano","Cafés e sucos com comidinhas baianas"]] },

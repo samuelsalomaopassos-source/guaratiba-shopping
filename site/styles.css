@@ -1274,3 +1274,13 @@ html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after
 .fh:hover .fh-placa{box-shadow:inset 0 0 0 2px var(--amarelo)}
 .fh:focus-visible .fh-letreiro{outline:4px solid var(--amarelo);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.fh .fh-porta{transition:none}}
+/* farmácia fechada: a legenda avisa que a máquina de autoatendimento continua atendendo (campo aut em data.js) */
+.legenda .leg-aut{display:none;font-size:13.5px;font-weight:600;margin-top:2px}
+@media (max-width:699px){.fh.fechada .legenda{top:calc(var(--floorTop) + 1.3svh)}}
+.fechada .legenda .leg-aut{display:flex}
+.fechada .legenda .leg-aut::before{background:#2E9E57;box-shadow:0 0 8px #2E9E57}
+.loja-alerta .alerta-txt:last-child{margin-bottom:0}
+/* alerta "do bem" (campo ok): o ponto pulsa em verde, como quem diz que está funcionando agora */
+.loja-alerta.ok .alerta-pulso{background:#6FD08C;box-shadow:0 0 0 0 rgba(111,208,140,.6);animation-name:alertaPulsoOk}
+@keyframes alertaPulsoOk{70%{box-shadow:0 0 0 9px rgba(111,208,140,0)}100%{box-shadow:0 0 0 0 rgba(111,208,140,0)}}
+.dir-top small .dt-aut{color:#2E7D4A}

@@ -120,6 +120,10 @@ LOJAS.forEach(l => l._r = regras(l));
 const aberta = (l, dia, h) => l._r.some(r => r.dias.has(dia) && h >= r.ab && h < r.fe);
 const fmtH = h => { const H = Math.floor(h) % 24, M = Math.round((h % 1) * 60); return M ? `${H}h${String(M).padStart(2, "0")}` : `${H}h`; };
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+/* número da loja como aparece nas páginas: "Loja 29", ou "Lojas 29 e 30" para quem ocupa duas salas (campo salas) */
+const rotuloLoja = l => l.salas ? `Lojas ${l.salas}` : `Loja ${l.num}`;
+/* loja com autoatendimento 24h (campo aut): mesmo fechada, atende pela máquina */
+const atende = l => l._st.on || !!l.aut;
 function status(l, dia, h) {
   if (aberta(l, dia, h)) {
     const r = l._r.find(r => r.dias.has(dia) && h >= r.ab && h < r.fe);
@@ -1131,7 +1135,7 @@ function lojaFarmacia(l) {
     ${l.num ? `<span class="numero" aria-hidden="true">${l.num}</span>` : ""}
     <span class="derrame"></span>
     <span class="reflexo"></span><span class="reflexo-pilar"></span>
-    <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span></span>
+    <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span>${l.aut ? `<span class="leg-aut">${l.aut}</span>` : ""}</span>
   </a>`;
 }
 NA_ORDEM.forEach((l, i) => {
@@ -1354,7 +1358,7 @@ function aplicarHora({ leve = false } = {}) {
     b.classList.toggle("fechada", !st.on);
     $(".aviso", b).textContent = st.on ? "Aberto" : "Fechado";
     $(".st", b).textContent = st.txt;
-    b.setAttribute("aria-label", `${l.nome}${l.num ? ", loja " + l.num : ""}. ${l.cat}. ${st.txt}. Abrir a loja`);
+    b.setAttribute("aria-label", `${l.nome}${l.num ? ", " + rotuloLoja(l).toLowerCase() : ""}. ${l.cat}. ${st.txt}${!st.on && l.aut ? `. ${l.aut}` : ""}. Abrir a loja`);
   });
   const ht = ht0;
   $("#horaQuando").textContent = manual ? `de ${DIAS[diaVista]}` : "agora";
@@ -1982,7 +1986,7 @@ function mapaLoja(l) {
       <div class="mp-faixa" aria-hidden="true">
         <span class="mp-entrada"><img src="assets/marca/sol.webp" alt=""></span>
         <div class="mp-portas" style="--n:${n}">${portas}
-          <span class="mp-pin" style="left:${pos(i)};--c:${l.cor}"><b>${l.num ? "Loja " + l.num : l.nome.split(" ")[0]}</b></span>
+          <span class="mp-pin" style="left:${pos(i)};--c:${l.cor}"><b>${l.num ? rotuloLoja(l) : l.nome.split(" ")[0]}</b></span>
           ${eu >= 0 ? `<span class="mp-voce" style="left:${pos(eu)}"><b>Você</b></span>` : ""}
         </div>
         <span class="mp-fim"></span>
@@ -1992,25 +1996,25 @@ function mapaLoja(l) {
 }
 /* "Como funciona": valor, tempo, passo a passo e pagamento (campo opcional guia em data.js) */
 function guiaLoja(g) {
-  return `<section class="loja-guia" aria-label="Como funciona">
-      <h3>Como funciona</h3>
-      <div class="guia-topo">
+  return `<section class="loja-guia" aria-label="${g.titulo || "Como funciona"}">
+      <h3>${g.titulo || "Como funciona"}</h3>
+      ${g.valor || g.tempo ? `<div class="guia-topo">
         ${g.valor ? `<div class="guia-card"><small>Valor</small><strong>${g.valor}</strong>${g.valorObs ? `<span>${g.valorObs}</span>` : ""}</div>` : ""}
         ${g.tempo ? `<div class="guia-card"><small>Tempo</small><strong>${g.tempo.replace(/^de /, "")}</strong><span>por ciclo</span></div>` : ""}
-      </div>
+      </div>` : ""}
       ${g.passos ? `<ol class="guia-passos">${g.passos.map((p, i) => `<li><span class="guia-n" aria-hidden="true">${i + 1}</span><span>${p}</span></li>`).join("")}</ol>` : ""}
       ${g.pagamento ? `<div class="guia-pag"><small>Formas de pagamento</small><ul>${g.pagamento.map(p => `<li>${p}</li>`).join("")}</ul>${g.pagamentoObs ? `<p>${g.pagamentoObs}</p>` : ""}</div>` : ""}
     </section>`;
 }
 /* destaque no topo da loja (campo opcional alerta em data.js), ex.: emergências do Instituto Oral+ */
 function alertaLoja(a) {
-  return `<div class="loja-alerta" role="note">
+  return `<div class="loja-alerta${a.ok ? " ok" : ""}" role="note">
       <p class="alerta-kicker"><span class="alerta-pulso" aria-hidden="true"></span>${a.kicker}</p>
       <p class="alerta-txt">${a.texto}</p>
-      <div class="alerta-acoes">
+      ${a.tel || a.wa ? `<div class="alerta-acoes">
         ${a.tel ? `<a href="tel:+${a.tel}">Ligar ${a.telTexto}</a>` : ""}
         ${a.wa ? `<a href="https://wa.me/${a.wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
-      </div>
+      </div>` : ""}
     </div>`;
 }
 /* "Atendimento": avisos da loja (emergência, agendamento) e nota legal (campo opcional atend em data.js) */
@@ -2038,7 +2042,7 @@ function corpoLoja(l) {
     <div class="loja-placa ${REDONDA.has(l.logo) ? "redonda" : ""}" style="--placa:${PLACA[l.logo]}"><img src="assets/logos/${l.logo}.webp" alt="Logo ${l.nome}"></div>
     <div class="loja-info">
       <h2 id="lojaNome">${l.nome}</h2>
-      <p class="loja-meta">${l.num ? `Loja ${l.num} · ` : ""}${l.cat}</p>
+      <p class="loja-meta">${l.num ? `${rotuloLoja(l)} · ` : ""}${l.cat}</p>
       <p class="loja-status ${st.on ? "" : "fechada"}">${st.txt}${manual ? ` <small>(às ${fmtH(Math.min(hora, 23.99))})</small>` : ""}</p>
       ${l.alerta ? alertaLoja(l.alerta) : ""}
       ${l.slug === portaSlug ? vocAqui(l) : ""}
@@ -2319,10 +2323,10 @@ function sugerir(q) {
   });
   return [...pts].map(([slug, v]) => {
     const l = LOJAS[idx(slug)];
-    return { l, v: v * (l._st.on ? 1.3 : 1) + (l._st.on ? .3 : 0), m: porque.get(slug) || l.tem.find(t => ts.some(x => norm(t).includes(x))) || l.cat };
+    return { l, v: v * (atende(l) ? 1.3 : 1) + (atende(l) ? .3 : 0), m: porque.get(slug) || l.tem.find(t => ts.some(x => norm(t).includes(x))) || l.cat };
   }).sort((a, b) => b.v - a.v).reduce((r, x, i, todos) => {
     // quem precisa agora quer loja aberta: uma aberta quase tão boa passa a frente da fechada
-    if (i === 0 && !x.l._st.on) { const ab = todos.find(y => y.l._st.on && y.v >= x.v * .6); if (ab) return [ab, x, ...todos.filter(y => y !== ab && y !== x)]; }
+    if (i === 0 && !atende(x.l)) { const ab = todos.find(y => atende(y.l) && y.v >= x.v * .6); if (ab) return [ab, x, ...todos.filter(y => y !== ab && y !== x)]; }
     return i === 0 ? todos : r;
   }, []);
 }
@@ -2340,12 +2344,12 @@ function listarDiretorio(q = "") {
     if (r.length) {
       const top = r[0], l = top.l;
       // se a melhor está fechada, mostra também a melhor alternativa aberta agora
-      const aberta = !l._st.on && r.slice(1).find(x => x.l._st.on && x.v >= top.v * .45);
+      const aberta = !atende(l) && r.slice(1).find(x => x.l._st.on && x.v >= top.v * .45);
       out += `<p class="dir-rot">Pra “${esc(q.trim())}”, a melhor opção é</p>
       <button class="dir-top" type="button" data-slug="${l.slug}" style="--cor:${l.cor};--placa:${PLACA[l.logo]}">
         <img src="assets/logos/${l.logo}.webp" alt="">
         <span class="dt-txt"><strong>${l.nome}</strong><span class="dt-porque">${esc(top.m)}</span>
-        <small class="${l._st.on ? "" : "f"}">${l._st.txt}${l.num ? " · loja " + l.num : ""}</small></span>
+        <small class="${l._st.on ? "" : "f"}">${l._st.txt}${!l._st.on && l.aut ? ` · <span class="dt-aut">${l.aut.toLowerCase()}</span>` : ""}${l.num ? " · " + rotuloLoja(l).toLowerCase() : ""}</small></span>
         <span class="dt-ir">Ir até lá <span aria-hidden="true">→</span></span></button>`;
       // o mascote leva até a porta, caminhando junto pela varanda (só quando ele está no site)
       if (document.querySelector(".preguica")) out += `<button class="dir-guia" type="button" data-guia="${l.slug}"><span class="dg-ico" aria-hidden="true">→</span>
@@ -2359,7 +2363,7 @@ function listarDiretorio(q = "") {
   }
   GRUPOS.forEach(g => {
     const ls = LOJAS.filter(l => l.grupo === g.id);
-    out += `<h3>${g.titulo}</h3>` + ls.map(l => itemDir(l, (l.num ? "Loja " + l.num + " · " : "") + l.cat)).join("");
+    out += `<h3>${g.titulo}</h3>` + ls.map(l => itemDir(l, (l.num ? rotuloLoja(l) + " · " : "") + l.cat)).join("");
   });
   $("#diretorio-lista").innerHTML = out;
 }

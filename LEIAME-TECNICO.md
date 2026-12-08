@@ -63,7 +63,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=118**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=119**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
    Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
@@ -96,7 +96,8 @@ HANDOFF.md               este documento
   - **horários:** `aberta()`, `status()` ("Aberta · fecha às 18h", "Fechada · abre amanhã às 9h"), `tabelaHorario()`.
   - **interior vivo das lojas:** as pessoas e os objetos dentro das vitrines.
   - **monta a varanda:** cada loja é uma `.loja-baia`, com parede, rodapé, vitrine, placa e legenda. O Sorriso Baiano tem a casa própria, com o interior em perspectiva (`csInterior()`). Desde a v=112 a fachada é o pergolado (`casaSorrisoPergolado`); a casa de empena antiga continua no código (`casaSorriso`) e volta trocando a constante `FACHADA_SORRISO` para `"empena"`.
-  - **Farmácia Harmonize por fora e por dentro (8/dez, v=118):** `lojaFarmacia()` no app.js e o bloco "Farmácia Harmonize" no fim do styles.css, feitos a partir das fotos e do vídeo da fachada (lojas 28, 29 e 30). A baia tem a mesma largura das outras.
+  - **Farmácia Harmonize por fora e por dentro (8/dez, v=118):** `lojaFarmacia()` no app.js e o bloco "Farmácia Harmonize" no fim do styles.css, feitos a partir das fotos e do vídeo da fachada (a farmácia ocupa as salas 29 e 30; a 28 é a Klar Tech). A baia tem a mesma largura das outras.
+    - **Autoatendimento 24h (8/dez, v=119):** a máquina da frente funciona 24 horas (confirmado pelo Samuel). Campos novos no `data.js`: `salas` ("Lojas 29 e 30" na página, no mapa da varanda, na busca e no leitor de tela, pela função `rotuloLoja()`) e `aut` (com a loja fechada, a legenda ganha a linha verde "Autoatendimento 24h" e a busca trata a loja como atendendo agora, pela função `atende()`). A página tem o aviso verde (`alerta` com `ok:true`, o ponto pulsa em verde) e o "Como usar a máquina 24h" (`guia` com `titulo`, sem valor nem tempo). O texto só cita o que aparece na foto da máquina, sem marcas e sem preços.
     - **Escala:** tudo em centímetros reais. No CSS, `--fhs` é 1 cm na tela (da viga, a 2,92 m, até o chão); `--fhL` é a faixa do letreiro. No interior, `fhPt(x, y, z)` projeta um ponto (olho a 1,5 m do chão e 4,8 m antes do vidro; a fachada é z = 0). Os SVGs do interior e da fachada usam `slice` com a mesma altura em cm, então alinham em qualquer tela; telas mais largas mostram mais dos lados (a vitrine da loja 28 à esquerda e mais da loja 30 à direita).
     - **Letreiro:** `fhLetreiro()`: grade de triângulos do ar-condicionado (`.fh-grade`, ladrilho em SVG) + placa branca com beiral de spots e duas hastes. O logo (`FH_LOGO`, `fhLogo()`) é vetorial: o símbolo foi vetorizado da foto da própria placa (metade esquerda espelhada, o "V" cinza ajustado em curvas) e as letras são contornos da Montserrat ExtraBold (licença OFL), com as duas linhas na mesma largura, como na fachada. À noite, `.fh-luz-placa` (acima da gradação de cor) faz a luz dos spots descer pela placa. O `assets/logos/farmacia.webp` (página da loja e busca) foi refeito com o mesmo desenho, empilhado.
     - **Fachada fixa:** `fhFachada()` (reflexos e céu nos vidros, caixilhos, moldura de madeira da porta, soleira de granito, a placa "Farmácia autoatendimento aqui" colada no vidro e a câmera de segurança), `.fh-viga` e `.fh-poste` (madeira rústica, com `--x` em cm), `.fh-porta` (porta de vidro: aberta para dentro com a loja aberta, fecha com transição quando ela fecha) e `fhCalcada()` (a cadeira azul-petróleo). O número da loja fica no poste ao lado da porta e o aviso Aberto/Fechado pendurado na porta.
@@ -160,7 +161,7 @@ HANDOFF.md               este documento
 | 3 | Nutri Hort Boutique | `nutri-hort` | manha |  |
 | 4 | Peixaria Pedro do Peixe | `peixaria-pedro-do-peixe` | manha | só telefone (5573999206693) |
 | 5 | Armazém do Shopping | `armazem-do-shopping` | manha |  |
-| 6 | Farmácia Harmonize | `farmacia-harmonize` | manha | vitrine própria desde 8/dez (v=118): fachada e interior fiéis às fotos (seção 5, "Farmácia Harmonize por fora e por dentro") |
+| 6 | Farmácia Harmonize | `farmacia-harmonize` | manha | vitrine própria desde 8/dez (v=118): fachada e interior fiéis às fotos (seção 5, "Farmácia Harmonize por fora e por dentro"). Salas 29 e 30; máquina de autoatendimento 24h na frente da 30 (v=119) |
 | 7 | Guaratiba Beach | `guaratiba-beach` | moda |  |
 | 8 | IP Moda Acessórios & Variedades | `ip-moda` | moda |  |
 | 9 | IP Moda & Acessórios | `ip-moda-masculina` | moda |  |
