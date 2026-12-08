@@ -1195,3 +1195,82 @@ html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after
   .pc-msg{position:static}
   .pc-edicao{right:auto;top:auto;left:50%;bottom:1.3cqw;transform:translateX(-50%);writing-mode:horizontal-tb;padding:0 2cqw;gap:1.4cqw;font-size:max(9px,2.2cqw)}
 }
+
+/* ---------- Farmácia Harmonize por fora e por dentro (8/dez) ----------
+   A fachada é desenhada em centímetros reais: --fhs é o tamanho de 1 cm na tela (da viga, a 2,92 m, ao chão).
+   O letreiro fica acima da viga; a vitrine (o interior) é o vão de vidro; postes, viga e porta ficam por cima. */
+.fh{--fhL:14.6svh;--fhs:calc((var(--floorTop) - var(--shopTop) - var(--fhL)) / 292)}
+@media (min-width:700px){.fh{--fhL:13.8vh}}
+/* letreiro: grade de triângulos do ar-condicionado + placa branca com beiral de spots, presa por duas hastes */
+.fh .fh-letreiro{position:absolute;z-index:2;left:calc(11px + 1.4%);right:calc(11px + 1.4%);top:calc(var(--shopTop) + 3.4svh);bottom:calc(100% - var(--floorTop) + 292 * var(--fhs));
+  display:flex;filter:brightness(calc(.8 + var(--dia) * .22 + var(--noite) * .46)) drop-shadow(calc(var(--sx) * -8px) 8px 8px rgba(20,10,0,calc(var(--so) * .8)))}
+.fh .fh-grade{flex:0 0 19%;position:relative;background:linear-gradient(#ffffff,#f1f1ee);box-shadow:inset 0 -2px 0 rgba(0,0,0,.07)}
+.fh .fh-grade::before{content:"";position:absolute;inset:9% 10%;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11'%3E%3Cpath d='M1.3 10L6 1.7L10.7 10ZM7.3 1H16.7L12 9.3ZM-4.7 1H4.7L0 9.3Z' fill='%23767e84'/%3E%3C/svg%3E") 0 0/.86svh .79svh repeat;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.16)}
+.fh .fh-placa{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:2svh 5% 1svh 4%;margin-left:1px;
+  background:linear-gradient(#ffffff,#f7f7f4 65%,#eeeeea);box-shadow:inset 0 -2px 0 rgba(0,0,0,.06)}
+.fh .fh-beiral{position:absolute;left:0;right:-.6%;top:0;height:1.35svh;background:linear-gradient(#ffffff,#e6e6e1);box-shadow:0 2px 3px rgba(0,0,0,.14);z-index:1}
+.fh .fh-beiral::after{content:"";position:absolute;left:3%;right:3%;bottom:14%;height:42%;
+  background:radial-gradient(circle closest-side,#bdbdb6 0 55%,rgba(189,189,182,0) 62%) 0 50%/14.28% 100% repeat-x}
+.fh .fh-logo{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.fh .fh-haste{position:absolute;bottom:96%;width:2px;height:3.6svh;background:linear-gradient(90deg,#3a3a3a,#111);transform-origin:50% 100%;transform:rotate(30deg)}
+.fh .fh-haste.e{left:31%}.fh .fh-haste.d{right:12%}
+/* à noite, a luz dos spots desce pela placa (fica acima da gradação de cor para parecer acesa) */
+.fh .fh-luz-placa{position:absolute;z-index:5;pointer-events:none;left:calc(11px + 1.4% + (100% - 22px - 2.8%) * .19);right:calc(11px + 1.4%);top:calc(var(--shopTop) + 3.4svh);bottom:calc(100% - var(--floorTop) + 292 * var(--fhs));
+  background:radial-gradient(ellipse 55% 100% at 50% 0,rgba(255,246,226,.62),rgba(255,246,226,.18) 55%,rgba(255,246,226,0) 82%) 0 0/14.28% 100% repeat-x;opacity:calc(var(--noite) * .9)}
+/* o vão da fachada e o interior em três planos (o fundo escorrega mais, como numa janela de verdade) */
+.fh .vitrine{left:11px;right:11px;top:calc(var(--floorTop) - 268 * var(--fhs));bottom:calc(100% - var(--floorTop));padding:0;background:#dfe4e3;box-shadow:none}
+.fh .vitrine .vidro,.fh .enrolar{display:none}
+.fh .interior{background:#eef1f0;filter:brightness(calc(.86 + var(--dia) * .1 + var(--noite) * .2))}
+.fh .interior svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fh .interior > .fh-sala{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -12%),0,0)}
+.fh .interior > .fh-meio{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -6%),0,0)}
+.fh .interior > .fh-vit{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -1.8%),0,0)}
+.fh .fh-luz{opacity:calc(.3 + var(--noite) * .7)}
+.fh.fechada .interior{filter:brightness(calc(.22 + var(--dia) * .34)) saturate(.7)}
+.fh.fechada :is(.fh-luz,.fh-gente){opacity:0}
+.fh.fechada .pl-gente{opacity:1}
+/* fachada fixa: reflexos, caixilhos, moldura da porta, soleira, a placa colada no vidro e a câmera */
+.fh .fh-fachada,.fh .fh-calcada{position:absolute;left:11px;top:calc(var(--floorTop) - 292 * var(--fhs));width:calc(100% - 22px);height:calc(306 * var(--fhs));pointer-events:none;overflow:hidden}
+.fh .fh-fachada{z-index:6;filter:brightness(calc(.56 + var(--dia) * .44 + var(--noite) * .16))}
+.fh .fh-calcada{z-index:7;filter:brightness(calc(.42 + var(--dia) * .58 + var(--noite) * .22))}
+.fh .fh-reflexo{opacity:calc(.07 + var(--dia) * .16)}
+.fh .fh-ceu{opacity:calc(var(--dia) * .55)}
+.fh .fh-ceu-a{stop-color:var(--ceu);stop-opacity:.7}
+.fh .fh-ceu-b{stop-color:var(--ceu);stop-opacity:0}
+.fh .fh-viga{position:absolute;z-index:6;left:11px;right:11px;top:calc(var(--floorTop) - 293 * var(--fhs));height:calc(26 * var(--fhs));
+  background:linear-gradient(rgba(255,222,186,.14),rgba(0,0,0,0) 40%,rgba(0,0,0,.4)),var(--tex-madeira) 0 0/380px auto,var(--madeira-esc);box-shadow:0 3px 6px rgba(0,0,0,.35);
+  filter:brightness(calc(.4 + var(--dia) * .52 + var(--noite) * .3))}
+.fh .fh-poste{position:absolute;z-index:6;left:calc(50% + var(--x) * var(--fhs));width:calc(22 * var(--fhs));top:calc(var(--floorTop) - 278 * var(--fhs));bottom:calc(100% - var(--floorTop));
+  background:linear-gradient(to right,rgba(255,222,186,.16),rgba(0,0,0,0) 35%,rgba(0,0,0,.5)),var(--tex-madeira-v) 0 0/auto 700px,var(--madeira-esc);
+  filter:brightness(calc(.42 + var(--dia) * .5 + var(--noite) * .3));box-shadow:2px 0 4px rgba(0,0,0,.3)}
+/* porta de vidro: aberta para fora quando a farmácia está aberta; fecha quando ela fecha */
+.fh .fh-porta{position:absolute;z-index:6;left:calc(50% - 144 * var(--fhs));width:calc(88 * var(--fhs));bottom:calc(100% - var(--floorTop) + 1 * var(--fhs));height:calc(259 * var(--fhs));
+  border:calc(2.4 * var(--fhs)) solid #9aa2a7;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);
+  background:linear-gradient(112deg,rgba(255,255,255,.36) 0 16%,rgba(255,255,255,.06) 16% 50%,rgba(255,255,255,.2) 50% 56%,rgba(255,255,255,.05) 56%),rgba(170,196,208,.14);
+  transform-origin:100% 50%;transform:perspective(calc(480 * var(--fhs))) rotateY(-68deg);transition:transform 1.3s cubic-bezier(.55,0,.2,1)}
+.fh .fh-porta i{position:absolute;left:7%;top:36%;width:calc(2.6 * var(--fhs));height:28%;border-radius:3px;background:linear-gradient(90deg,#f1f3f4,#9ba3a8);box-shadow:1px 1px 2px rgba(0,0,0,.35)}
+.fh.fechada .fh-porta{transform:perspective(calc(480 * var(--fhs))) rotateY(0deg)}
+/* máquina de autoatendimento: sempre acesa (vidro e telas), com o brilho frio à noite */
+.fh .fh-maquina{position:absolute;z-index:7;left:calc(50% + 52 * var(--fhs));width:calc(74 * var(--fhs));bottom:calc(100% - var(--floorTop) - 5 * var(--fhs));height:calc(187 * var(--fhs));
+  filter:brightness(calc(.74 + var(--dia) * .26 + var(--noite) * .14))}
+.fh .fh-maquina svg{position:relative;display:block;width:100%;height:100%}
+.fh .fh-maquina::before{content:"";position:absolute;left:-14%;right:-14%;bottom:-3%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(10,8,6,.45),rgba(10,8,6,0));opacity:calc(.35 + var(--dia) * .65)}
+.fh .fh-maquina::after{content:"";position:absolute;inset:-14% -55% -10%;background:radial-gradient(closest-side,rgba(206,226,255,.42),rgba(206,226,255,0));opacity:var(--noite);pointer-events:none}
+/* placa redonda de bandeira, no pilar */
+.fh .fh-bandeira{position:absolute;z-index:8;left:0;top:calc(var(--floorTop) - 430 * var(--fhs));width:calc(96 * var(--fhs));height:calc(64 * var(--fhs));transform-origin:0 50%;pointer-events:none}
+.fh .fh-braco{position:absolute;left:0;top:42%;width:calc(24 * var(--fhs));height:16%;background:linear-gradient(#f3efe3,#d3ccb9);box-shadow:0 2px 3px rgba(0,0,0,.28);filter:brightness(calc(.5 + var(--dia) * .5 + var(--noite) * .2))}
+.fh .fh-disco{position:absolute;left:calc(22 * var(--fhs));top:0;height:100%;aspect-ratio:1;transform-origin:50% 50%;transform:translateX(calc(-16 * var(--fhs))) scaleX(.48);will-change:transform}
+.fh .fh-disco svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)) brightness(calc(.62 + var(--dia) * .38 + var(--noite) * .4))}
+.fh:not(.fechada) .fh-disco svg{filter:drop-shadow(0 0 calc(1px + var(--noite) * 9px) rgba(96,226,166,calc(.15 + var(--noite) * .7))) brightness(calc(.66 + var(--dia) * .34 + var(--noite) * .5))}
+/* a plaquinha "Aberto/Fechado" pendurada na porta, o reflexo no piso e a luz fria que sai da loja à noite */
+.fh .aviso{left:calc(50% - 100 * var(--fhs));top:calc(var(--floorTop) - 214 * var(--fhs))}
+/* o número da loja no poste ao lado da porta, onde fica a plaquinha "29 LOJA" de verdade */
+.fh .numero{left:calc(50% - 39 * var(--fhs) - 17px);top:calc(var(--floorTop) - 262 * var(--fhs))}
+.fh .reflexo{left:3%;right:3%;background:linear-gradient(to bottom,#eef2f1,rgba(255,255,255,0) 85%)}
+.fh .derrame{background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(232,242,255,.62),rgba(232,242,255,0) 70%)}
+.fh:hover .vitrine,.fh:focus-visible .vitrine,.fh:active .vitrine{transform:none;box-shadow:none}
+.fh:hover .fh-placa{box-shadow:inset 0 0 0 2px var(--amarelo)}
+.fh:focus-visible .fh-letreiro{outline:4px solid var(--amarelo);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.fh .fh-porta{transition:none}}

@@ -58,7 +58,7 @@ window.LOJAS = [
   { slug:"farmacia-harmonize", nome:"Farmácia Harmonize", grupo:"manha", num:"29", logo:"farmacia", cor:"#E9F6D8", tinta:"#1E4E2B",
     cat:"Farmácia", frase:"Cuidado, saúde e bem-estar em um só lugar.",
     texto:"A farmácia do balneário: medicamentos, higiene, cuidados com a pele e tudo o que a temporada de praia pede.",
-    tem:["Medicamentos","Higiene e beleza","Protetor solar","Atendimento pelo WhatsApp"],
+    tem:["Medicamentos","Higiene e beleza","Protetor solar","Máquina de autoatendimento na frente da loja","Atendimento pelo WhatsApp"],
     ig:"farmaciaharmonize", wa:"5573998425208", h:["0-6 8-21"], est:true },
 
   /* ---------- MODA, PRAIA & PRESENTES ---------- */
@@ -216,6 +216,7 @@ window.NECESSIDADES = [
   { k:["panela","utensilio","cozinha","toalha","copo","garrafa","organizador","utilidades","lampada","balde"], s:[["utililar","Utilidades para a casa de praia"]] },
   { k:["construcao","construir","reforma","pedreiro","obra","piscina","casa nova"], s:[["rui-construcoes","Construção e reforma de casas de praia"],["imoveis-estruturar","Comprar, vender ou alugar imóvel"]] },
   { k:["protetor","protetor solar","filtro solar","bronzeador","pos sol","queimadura de sol","repelente","insolacao"], s:[["farmacia-harmonize","Protetor, pós-sol e repelente: tudo o que a praia pede"]] },
+  { k:["autoatendimento","maquina de remedio","remedio na maquina"], s:[["farmacia-harmonize","Máquina de autoatendimento na frente da farmácia"]] },
   { k:["remedio","medicamento","dor de cabeca","febre","dor","gripe","enjoo","curativo","band aid","alergia","picada","farmacia","termometro"], s:[["farmacia-harmonize","A farmácia do balneário, com atendimento pelo WhatsApp"]] },
   { k:["shampoo","sabonete","desodorante","escova de dente","pasta de dente","absorvente","fralda","higiene","maquiagem","hidratante","cuidado com a pele","skincare"], s:[["farmacia-harmonize","Higiene, beleza e cuidados com a pele"],["armazem-do-shopping","O básico de mercearia, se for só pra quebrar o galho"]] },
   { k:["cafe da manha","brunch","tapioca","cuscuz","comecar o dia"], s:[["sorriso-baiano","Especialista em café da manhã e brunch baiano"],["sander-emporium","Café passado na hora, pra sentar sem pressa"]] },

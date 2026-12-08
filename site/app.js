@@ -755,8 +755,388 @@ function casaSorrisoPergolado(l) {
       <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span></span>
     </a>`;
 }
+/* ---------- Farmácia Harmonize por fora e por dentro (8/dez, a partir das fotos e do vídeo da fachada) ----------
+   Por fora: o letreiro branco de verdade, com o símbolo (as folhas, as mãos cinza e a cruz azul) vetorizado da própria
+   placa e FARMÁCIA / HARMONIZE nas letras grossas da fachada, a grade de triângulos do ar-condicionado na ponta e o
+   beiral com spots. Embaixo, a viga e os postes de madeira rústica, a porta de moldura de madeira (fecha quando a
+   farmácia fecha), a vitrine de praia (boia de peixe, macarrões, prancha rosa e cadeira listrada), a cadeira
+   azul-petróleo, o banco de madeira, a máquina de autoatendimento (continua acesa com a farmácia fechada) e a placa
+   "Farmácia autoatendimento aqui". No pilar, a placa redonda da cruz verde, de bandeira: gira conforme você caminha.
+   Por dentro: piso branco, forro de ripas claras com trilhos de spots, prateleiras brancas com as faixas verde-água
+   (Infantil, Fraldas, Medicamentos), as gôndolas, o balcão com a atendente ao fundo, o freezer de picolé, as
+   cestinhas rosa, a torre de papel higiênico e uma turista de chapéu de palha escolhendo o protetor.
+   Tudo em centímetros reais: a fachada é o plano z = 0, o olho fica a 1,5 m do chão e 4,8 m antes do vidro.
+   A fachada (z = 0) é fixa; o interior são três planos que deslizam com a caminhada (o fundo corre mais). */
+const FH_LOGO = {
+  W: 1329, simb: 319, eixo: 160,
+  fe: "M13 54C12 55 12 54 11 56C10 59 9 62 7 67C6 72 3 81 2 87C1 94 0 98 0 105C0 111 0 120 0 126C1 131 1 132 2 137C3 142 5 150 8 156C10 161 12 166 15 171C18 175 21 179 24 184C28 188 33 193 36 196C39 198 38 197 40 200C43 202 49 206 51 208C54 209 52 207 52 208C53 208 53 209 55 210C56 211 60 213 64 215C68 217 72 218 77 221C83 223 93 226 99 228C105 230 110 230 113 230C116 231 119 231 120 231C121 230 120 230 120 230C120 229 121 230 120 229C118 228 114 226 110 223C107 221 102 218 99 215C96 212 93 209 91 206C88 203 86 201 84 198C82 194 79 190 77 187C76 185 76 183 75 182C75 181 75 183 74 181C73 179 71 173 70 170C69 168 69 166 69 165C69 164 70 163 70 163C71 163 71 162 72 163C73 164 74 165 76 167C77 169 78 172 80 174C81 177 82 178 84 180C87 184 93 190 95 192C98 195 97 194 100 196C102 198 106 201 110 204C115 207 124 212 128 214C132 216 128 214 131 215C133 216 141 221 144 222C147 223 149 224 150 224C152 224 151 224 151 222C151 219 152 214 151 207C150 200 148 186 146 179C145 172 144 169 142 166C141 162 140 160 138 157C136 154 134 150 131 146C128 142 124 138 120 135C117 132 114 130 109 126C104 123 98 120 92 116C86 113 78 110 72 106C66 103 58 98 54 96C50 94 51 94 49 92C47 91 44 88 41 86C38 83 36 81 32 77C28 72 20 63 17 59C14 55 16 56 15 55C15 54 15 54 14 54C14 54 13 54 13 54Z",
+  fd: "M306 54C306 54 306 54 305 54C305 54 305 54 304 55C304 56 305 55 302 59C300 63 291 72 287 77C283 81 281 83 278 86C275 88 272 91 270 92C268 94 269 94 265 96C261 98 253 103 247 106C241 110 234 113 228 116C221 120 215 123 210 126C205 130 202 132 199 135C195 138 191 142 188 146C185 150 183 154 181 157C179 160 178 162 177 166C175 169 174 172 173 176C172 181 171 189 170 194C169 200 168 202 168 207C168 211 168 219 168 222C168 224 168 224 169 224C170 224 172 223 175 222C178 221 186 216 188 215C191 214 188 216 191 214C195 212 204 207 209 204C214 201 217 198 219 196C222 194 222 195 224 192C227 190 233 184 235 180C238 178 238 177 239 174C241 172 242 169 243 167C245 165 246 164 247 163C248 162 249 163 249 163C250 163 250 164 250 165C250 166 250 168 249 170C248 173 246 179 245 181C244 183 244 181 244 182C244 183 243 185 242 187C240 190 237 194 235 198C233 201 231 203 228 206C226 209 223 212 220 215C217 218 212 221 209 223C205 226 201 228 200 229C198 230 199 229 199 230C199 230 198 230 199 231C200 231 203 231 206 230C210 230 214 230 221 228C227 226 236 223 242 221C248 218 252 217 255 215C259 213 261 212 264 210C268 208 271 205 274 203C277 201 280 199 283 196C287 192 291 188 295 184C298 179 301 175 304 171C307 166 309 161 312 156C314 150 316 142 317 137C318 132 318 131 319 126C319 120 319 111 319 105C319 98 318 94 317 87C316 81 313 72 312 67C310 62 309 59 308 56C307 54 307 55 306 54Z",
+  cinza: "M160 95C138 89 60 50 52 49C56 116 139 109 159 167C180 109 263 116 267 49C259 50 182 89 160 95Z",
+  azul: "M156-12C154-12 154-11 153-10C152-10 151-10 150-10C149-9 147-7 146-6C145-5 144-4 143-2C143-1 142 1 141 2C141 4 141 5 140 6C140 7 141 10 140 11C140 12 141 13 139 14C137 14 132 14 130 14C127 14 126 15 124 15C123 16 123 15 122 16C120 16 117 19 116 21C114 23 113 25 112 27C111 29 111 32 110 34C110 36 110 36 110 38C111 39 111 42 112 43C112 45 113 46 114 47C115 49 117 50 118 51C120 53 121 53 122 54C124 54 125 55 128 55C130 56 135 56 137 56C139 56 138 55 138 58C139 60 138 67 139 70C139 73 140 73 141 74C142 76 143 77 144 78C145 80 146 81 147 82C149 82 151 83 152 84C154 84 155 84 157 84C158 85 161 85 162 84C164 84 165 84 167 84C168 83 170 82 172 82C173 81 175 79 176 78C177 76 178 76 178 74C179 73 180 72 181 69C181 66 180 60 181 58C181 56 180 56 182 56C184 56 189 56 191 55C194 55 195 54 197 54C199 53 200 53 201 51C202 50 204 49 205 47C206 45 208 42 208 40C209 38 209 37 209 34C208 32 208 28 207 26C206 24 206 24 205 22C203 20 201 17 198 16C196 14 192 14 189 14C186 14 182 14 180 14C179 14 180 13 179 13C179 12 179 12 179 11C179 10 179 8 179 6C178 4 178 3 178 2C177 0 177-1 176-2C175-4 174-5 173-6C172-8 170-9 169-10C168-10 167-10 166-10C165-11 166-12 164-12C162-12 157-12 156-12Z",
+  F: "M409 130V30H488V52H438V130ZM436 96V74H482V96ZM504 130 548 30H576L620 130H591L556 44H567L533 130ZM528 110 535 90H584L592 110ZM643 130V30H688Q710 30 722 40Q733 50 733 67Q733 78 728 86Q722 95 712 99Q703 103 689 103H659L672 92V130ZM705 130 680 94H710L735 130ZM672 95 659 82H687Q696 82 700 78Q705 74 705 67Q705 60 700 56Q696 52 687 52H659L672 39ZM764 130V30H787L828 98H816L857 30H880L880 130H854L854 70H858L828 120H816L784 70H790V130ZM903 130 947 30H975L1019 130H990L955 44H966L932 130ZM927 110 934 90H983L991 110ZM947 22 966 0H994L966 22ZM1092 132Q1080 132 1070 128Q1060 124 1053 117Q1045 110 1041 101Q1037 91 1037 80Q1037 69 1041 59Q1045 50 1053 43Q1060 36 1070 32Q1080 28 1092 28Q1106 28 1117 33Q1128 38 1135 47L1117 63Q1112 57 1106 54Q1101 51 1094 51Q1087 51 1082 53Q1077 55 1074 59Q1070 63 1068 68Q1066 74 1066 80Q1066 86 1068 92Q1070 97 1074 101Q1077 105 1082 107Q1087 109 1094 109Q1101 109 1106 106Q1112 103 1117 97L1135 113Q1128 122 1117 127Q1106 132 1092 132ZM1162 130V30H1190V130ZM1213 130 1257 30H1285L1329 130H1300L1265 44H1276L1242 130ZM1237 110 1244 90H1293L1300 110Z",
+  H: "M476 245V145H504V245ZM409 245V145H438V245ZM436 206V182H478V206ZM511 245 555 145H583L627 245H598L563 159H574L540 245ZM535 226 542 205H591L599 226ZM634 245V145H679Q700 145 712 155Q724 165 724 182Q724 193 719 202Q713 210 703 214Q693 218 680 218H650L662 206V245ZM696 245 671 209H701L726 245ZM662 210 650 197H678Q687 197 691 193Q696 189 696 182Q696 175 691 171Q687 167 678 167H650L662 154ZM738 245V145H762L803 213H791L831 145H854L854 245H828L828 185H833L802 235H790L759 185H764V245ZM924 247Q912 247 901 243Q891 239 884 232Q876 225 872 216Q868 206 868 195Q868 184 872 174Q876 165 884 158Q891 151 901 147Q912 143 924 143Q936 143 946 147Q956 151 963 158Q971 165 975 174Q979 184 979 195Q979 206 975 216Q971 225 963 232Q956 239 946 243Q936 247 924 247ZM924 224Q929 224 934 222Q939 220 943 216Q946 212 948 207Q950 202 950 195Q950 188 948 183Q946 178 943 174Q939 170 934 168Q929 166 924 166Q918 166 913 168Q908 170 904 174Q901 178 898 183Q896 188 896 195Q896 202 898 207Q901 212 904 216Q908 220 913 222Q918 224 924 224ZM992 245V145H1016L1071 212H1060V145H1088V245H1064L1009 178H1020V245ZM1106 245V145H1134V245ZM1148 245V227L1207 157L1210 167H1150V145H1236V163L1177 233L1173 223H1238V245ZM1249 245V145H1327V167H1277V223H1329V245ZM1275 205V184H1321V205Z",
+};
+const FH = { D: 480, olho: 150, teto: 300, fundo: 900, esq: -470, dir: 470 };
+const fhK = z => FH.D / (FH.D + z);
+const fhPt = (x, y, z) => { const k = fhK(z); return [x * k, -(FH.olho + (y - FH.olho) * k)]; };
+const fhXY = (x, y, z) => { const [a, b] = fhPt(x, y, z); return `${r1(a)} ${r1(b)}`; };
+const fhQ = pts => "M" + pts.map(p => fhXY(...p)).join("L") + "Z";
+const fhSvg = (corpo, defs = "") => `<svg viewBox="-480 -268 960 268" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${defs ? `<defs>${defs}</defs>` : ""}${corpo}</svg>`;
+const FH_VERDE = "#4db39b";      // faixa verde-água das prateleiras (amostrada do vídeo)
+
+/* o logo da fachada: símbolo com borda branca de acrílico, letras com espessura e sombra dos spots */
+function fhLogo() {
+  const L = FH_LOGO, e = L.eixo;
+  const grad = (id, x1) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="20" x2="${e}" y2="231"><stop offset="0" stop-color="#9cc93f"/><stop offset=".5" stop-color="#43a03c"/><stop offset="1" stop-color="#0c6a3a"/></linearGradient>`;
+  const tudo = `<path d="${L.fe}"/><path d="${L.fd}"/><path d="${L.cinza}"/><path d="${L.azul}"/><path d="${L.F}"/><path d="${L.H}"/>`;
+  return `<svg class="fh-logo" viewBox="-10 -22 ${L.W + 20} 284" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <defs>${grad("fhFE", 0)}${grad("fhFD", 2 * e)}<filter id="fhSombra" x="-4%" y="-12%" width="108%" height="150%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <g filter="url(#fhSombra)" opacity=".3" transform="translate(4 13)" fill="#5a4632">${tudo}</g>
+    <g transform="translate(0 4)"><path d="${L.F}" fill="#7a1017"/><path d="${L.H}" fill="#3b7a8c"/><path d="${L.fe}" fill="#e6e6e2"/><path d="${L.fd}" fill="#e6e6e2"/></g>
+    <g stroke="#fff" stroke-width="2.8" stroke-linejoin="round"><path d="${L.fe}" fill="url(#fhFE)"/><path d="${L.fd}" fill="url(#fhFD)"/><path d="${L.cinza}" fill="#4a4a4c"/><path d="${L.azul}" fill="#6ca9cb"/></g>
+    <path d="${L.F}" fill="#c1232b"/><path d="${L.H}" fill="#62abc0"/></svg>`;
+}
+
+/* prateleira de frente (sem perspectiva): ladrilho de produtos em centímetros, repetido por um pattern */
+function fhLadrilho(id, R, tipo) {
+  const W = 120, H = 36;
+  let g = `<rect x="0" y="${H - 3}" width="${W}" height="3" fill="#f6f7f6"/><rect x="0" y="${H - 1.4}" width="${W}" height="1.4" fill="#cfd5d4"/>`;
+  const cores = tipo === "remedio" ? ["#e94b3c", "#2f6db5", "#f2a531", "#3aa55d", "#8e4bb0", "#1d9fb6", "#d6336c", "#7a8a99"]
+    : tipo === "bebe" ? ["#7ec6e8", "#f4a3c0", "#fbd65e", "#9ad58a", "#ffffff", "#b5a3e6", "#f28b52"]
+    : ["#e7b7c9", "#c9a06b", "#7c3f8c", "#f0e6d8", "#d24b6a", "#2f2f35", "#e8c45a"];
+  for (let x = 1; x < W - 4;) {
+    const w = tipo === "remedio" ? 6 + R() * 8 : 5 + R() * 9, h = tipo === "remedio" ? 9 + R() * 13 : 12 + R() * 18;
+    const c = cores[Math.floor(R() * cores.length)], y = H - 3 - h;
+    if (tipo === "remedio") g += `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" fill="#fbfbfa"/><rect x="${r1(x)}" y="${r1(y + h * (.15 + R() * .3))}" width="${r1(w)}" height="${r1(h * .28)}" fill="${c}"/>`;
+    else if (tipo === "bebe") g += `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="${r1(w * .2)}" fill="${c}"/><rect x="${r1(x + w * .2)}" y="${r1(y + h * .3)}" width="${r1(w * .6)}" height="${r1(h * .25)}" fill="#fff" opacity=".55"/>`;
+    else g += `<rect x="${r1(x + w * .15)}" y="${r1(y)}" width="${r1(w * .7)}" height="${r1(h)}" rx="${r1(w * .3)}" fill="${c}"/><rect x="${r1(x + w * .35)}" y="${r1(y - 3)}" width="${r1(w * .3)}" height="3.4" fill="#222" opacity=".7"/>`;
+    x += w + .6 + R() * 1.2;
+  }
+  return { def: `<pattern id="${id}" width="${W}" height="${H}" patternUnits="userSpaceOnUse">${g}</pattern>`, W, H };
+}
+/* um pedaço de parede de prateleiras de frente, a uma profundidade z: ladrilho na escala daquela distância */
+function fhEstante(id, base, x0, x1, y0, y1, z) {
+  const k = fhK(z), [a, b] = fhPt(x0, y1, z), [c, d] = fhPt(x1, y0, z);
+  return { def: `<pattern id="${id}" href="#${base}" patternTransform="translate(${r1(a)} ${r1(b)}) scale(${(k).toFixed(4)})"/>`,
+    svg: `<rect x="${r1(a)}" y="${r1(b)}" width="${r1(c - a)}" height="${r1(d - b)}" fill="#e1e5e4"/><rect x="${r1(a)}" y="${r1(b)}" width="${r1(c - a)}" height="${r1(d - b)}" fill="url(#${id})"/>` };
+}
+/* faixa verde-água com o nome da seção, de frente */
+function fhFaixa(x0, x1, y0, y1, z, txt) {
+  const [a, b] = fhPt(x0, y1, z), [c, d] = fhPt(x1, y0, z), h = d - b;
+  return `<rect x="${r1(a)}" y="${r1(b)}" width="${r1(c - a)}" height="${r1(h)}" fill="${FH_VERDE}"/>` +
+    (txt ? `<text x="${r1((a + c) / 2)}" y="${r1(b + h * .74)}" font-family="Jost,sans-serif" font-weight="600" font-size="${r1(h * .7)}" fill="#fff" text-anchor="middle">${txt}</text>` : "");
+}
+/* prateleiras de uma parede lateral, em perspectiva (x fixo), com produtos em blocos de cores */
+function fhLateral(R, x, z0, z1, cores, faixas) {
+  let s = `<path fill="#e4e8e7" d="${fhQ([[x, 0, z0], [x, 228, z0], [x, 228, z1], [x, 0, z1]])}"/>`;
+  const prat = [8, 46, 84, 122, 160, 196];
+  let div = "";
+  prat.forEach((y, i) => {
+    if (i < prat.length - 1) {
+      for (let z = z0 + 4; z < z1 - 10;) {
+        const L = 22 + R() * 46, h = (prat[i + 1] - y) * (.55 + R() * .35), c = cores[Math.floor(R() * cores.length)];
+        const ze = Math.min(z + L, z1 - 4), passo = 6 + R() * 7;
+        s += `<path fill="${c}" d="${fhQ([[x, y + 2, z], [x, y + 2 + h, z], [x, y + 2 + h, ze], [x, y + 2, ze]])}"/>`;
+        for (let zz = z + passo; zz < ze - 2; zz += passo) div += `M${fhXY(x, y + 2, zz)}L${fhXY(x, y + 2 + h, zz)}`;
+        z = ze + 2 + R() * 6;
+      }
+    }
+    s += `<path fill="none" stroke="#fbfcfb" stroke-width="1.4" d="M${fhXY(x, y, z0)}L${fhXY(x, y, z1)}"/>`;
+  });
+  s += `<path fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".7" d="${div}"/>`;
+  faixas.forEach(([za, zb]) => s += `<path fill="${FH_VERDE}" d="${fhQ([[x, 198, za], [x, 222, za], [x, 222, zb], [x, 198, zb]])}"/>`);
+  return s;
+}
+
+/* plano do fundo: teto, paredes, piso, prateleiras das paredes, balcão e a atendente */
+function fhSala() {
+  const R = rnd(207), { teto: T, fundo: ZF, esq: XL, dir: XR } = FH;
+  const rem = fhLadrilho("fhRem", rnd(11), "remedio"), bebe = fhLadrilho("fhBebe", rnd(12), "bebe"), bel = fhLadrilho("fhBel", rnd(13), "beleza");
+  let defs = rem.def + bebe.def + bel.def +
+    csLin("fhForro", [[0, "#b98b57"], [1, "#e3c393"]]) + csLin("fhPiso", [[0, "#f5f6f4"], [.55, "#e9edec"], [1, "#d9dfdf"]]) +
+    csLin("fhParE", [[0, "#dfe3e2"], [1, "#eef0ef"]], false) + csLin("fhParD", [[0, "#f1f2f1"], [1, "#dfe3e2"]], false) +
+    csHalo("fhHalo", "#ffffff", .9) + csHalo("fhPoca", "#ffffff", .75);
+  let s = "";
+  // teto: forro de ripas claras correndo para o fundo
+  s += `<path fill="url(#fhForro)" d="${fhQ([[XL, T, 0], [XR, T, 0], [XR, T, ZF], [XL, T, ZF]])}"/>`;
+  let rip = ""; for (let x = XL; x <= XR; x += 12) rip += `M${fhXY(x, T, 60)}L${fhXY(x, T, ZF)}`;
+  s += `<path d="${rip}" stroke="#a0773f" stroke-width=".8" opacity=".45"/>`;
+  // paredes laterais e do fundo, brancas
+  s += `<path fill="url(#fhParE)" d="${fhQ([[XL, 0, 0], [XL, T, 0], [XL, T, ZF], [XL, 0, ZF]])}"/>`;
+  s += `<path fill="url(#fhParD)" d="${fhQ([[XR, 0, 0], [XR, T, 0], [XR, T, ZF], [XR, 0, ZF]])}"/>`;
+  s += `<path fill="#f2f3f1" d="${fhQ([[XL, 0, ZF], [XL, T, ZF], [XR, T, ZF], [XR, 0, ZF]])}"/>`;
+  // piso de porcelanato branco com as juntas
+  s += `<path fill="url(#fhPiso)" d="${fhQ([[XL, 0, 0], [XR, 0, 0], [XR, 0, ZF], [XL, 0, ZF]])}"/>`;
+  let jun = ""; for (let x = -480; x <= 480; x += 80) jun += `M${fhXY(x, 0, 0)}L${fhXY(x, 0, ZF)}`;
+  for (let z = 80; z < ZF; z += 80) jun += `M${fhXY(XL, 0, z)}L${fhXY(XR, 0, z)}`;
+  s += `<path d="${jun}" stroke="#c9d0d0" stroke-width=".7" opacity=".8"/>`;
+  // parede do fundo: medicamentos atrás do balcão, com a faixa verde-água e o ar-condicionado
+  const zB = ZF - 3;
+  const e1 = fhEstante("fhRemF", "fhRem", -450, -110, 30, 190, zB); defs += e1.def; s += e1.svg;
+  s += fhFaixa(-450, -110, 192, 216, zB, "Medicamentos");
+  const e2 = fhEstante("fhBelF", "fhBel", -50, 170, 30, 168, zB); defs += e2.def;
+  s += `<path fill="#a87a4c" d="${fhQ([[-60, 0, zB], [-60, 180, zB], [180, 180, zB], [180, 0, zB]])}"/>` + e2.svg;
+  const e3 = fhEstante("fhBebeF", "fhBebe", 200, 450, 30, 190, zB); defs += e3.def; s += e3.svg + fhFaixa(200, 450, 192, 216, zB, "");
+  s += `<path fill="#f7f8f7" d="${fhQ([[-340, 236, zB], [-340, 262, zB], [-240, 262, zB], [-240, 236, zB]])}"/><path fill="none" stroke="#c6cccc" stroke-width=".8" d="M${fhXY(-335, 241, zB)}L${fhXY(-245, 241, zB)}"/>`;
+  // paredes laterais com prateleiras: Infantil e Fraldas à esquerda; beleza e higiene à direita
+  s += fhLateral(R, XL + 4, 120, ZF - 6, ["#7ec6e8", "#f4a3c0", "#fbd65e", "#9ad58a", "#ffffff", "#7b4fb3", "#2fa36b", "#29b3c4"], [[140, 480], [500, 880]]);
+  s += fhLateral(R, XR - 4, 200, ZF - 6, ["#e7b7c9", "#d24b6a", "#7c3f8c", "#f0e6d8", "#e8c45a", "#ffffff", "#2f6db5"], [[220, 880]]);
+  // trilhos de spots no forro (acendem mais à noite) e as poças de luz no piso
+  let tri = "", spot = "", halo = "", poca = "";
+  [150, 330, 510, 690, 860].forEach(z => {
+    const k = fhK(z);
+    tri += `M${fhXY(-420, T - 1, z)}L${fhXY(420, T - 1, z)}`;
+    for (let x = -360; x <= 360; x += 90) {
+      const [a, b] = fhPt(x, T - 2, z), w = 7 * k, h = 13 * k;
+      spot += `<rect x="${r1(a - w / 2)}" y="${r1(b)}" width="${r1(w)}" height="${r1(h)}" rx="${r1(w * .2)}" fill="#f4f4f2"/><rect x="${r1(a - w / 2)}" y="${r1(b + h - 1.6 * k)}" width="${r1(w)}" height="${r1(1.8 * k)}" fill="#3a3a3a"/>`;
+      halo += `<circle cx="${r1(a)}" cy="${r1(b + h + 2 * k)}" r="${r1(16 * k)}" fill="url(#fhHalo)"/>`;
+      const [c, d] = fhPt(x, 0, z + 30);
+      if (z > 200) poca += `<ellipse cx="${r1(c)}" cy="${r1(d)}" rx="${r1(30 * k)}" ry="${r1(7 * k)}" fill="url(#fhPoca)"/>`;
+    }
+  });
+  s += `<g class="fh-luz">${poca}</g><path d="${tri}" stroke="#1b1b1b" stroke-width="2.2"/>${spot}<g class="fh-luz">${halo}</g>`;
+  // balcão branco com o computador e a atendente
+  const zc = 760, zp = 805, C0 = -430, C1 = -170;
+  const [ax, ay] = fhPt(-285, 0, zp), kp = fhK(zp);
+  s += `<g class="fh-gente">` +
+    `<path fill="#2f3a46" d="M${r1(ax - 20 * kp)} ${r1(fhPt(0, 100, zp)[1])}L${r1(ax - 21 * kp)} ${r1(fhPt(0, 134, zp)[1])}Q${r1(ax)} ${r1(fhPt(0, 144, zp)[1])} ${r1(ax + 21 * kp)} ${r1(fhPt(0, 134, zp)[1])}L${r1(ax + 20 * kp)} ${r1(fhPt(0, 100, zp)[1])}Z"/>` +
+    `<rect x="${r1(ax - 4 * kp)}" y="${r1(fhPt(0, 148, zp)[1])}" width="${r1(8 * kp)}" height="${r1(8 * kp)}" fill="#b97d57"/>` +
+    `<ellipse cx="${r1(ax)}" cy="${r1(fhPt(0, 158, zp)[1])}" rx="${r1(9 * kp)}" ry="${r1(11 * kp)}" fill="#c48760"/>` +
+    `<path fill="#241a16" d="M${r1(ax - 10 * kp)} ${r1(fhPt(0, 160, zp)[1])}Q${r1(ax - 11 * kp)} ${r1(fhPt(0, 172, zp)[1])} ${r1(ax)} ${r1(fhPt(0, 171, zp)[1])}Q${r1(ax + 11 * kp)} ${r1(fhPt(0, 172, zp)[1])} ${r1(ax + 10 * kp)} ${r1(fhPt(0, 158, zp)[1])}L${r1(ax + 12 * kp)} ${r1(fhPt(0, 128, zp)[1])}L${r1(ax + 6 * kp)} ${r1(fhPt(0, 140, zp)[1])}L${r1(ax + 8 * kp)} ${r1(fhPt(0, 156, zp)[1])}Q${r1(ax)} ${r1(fhPt(0, 164, zp)[1])} ${r1(ax - 8 * kp)} ${r1(fhPt(0, 156, zp)[1])}L${r1(ax - 6 * kp)} ${r1(fhPt(0, 138, zp)[1])}L${r1(ax - 12 * kp)} ${r1(fhPt(0, 130, zp)[1])}Z"/></g>`;
+  s += `<path fill="#e9ecea" d="${fhQ([[C0, 100, zc], [C1, 100, zc], [C1, 100, zc + 50], [C0, 100, zc + 50]])}"/>`;
+  s += `<path fill="#fafbfa" d="${fhQ([[C0, 0, zc], [C0, 100, zc], [C1, 100, zc], [C1, 0, zc]])}"/>`;
+  s += `<path fill="#eef1f0" d="${fhQ([[C1, 0, zc], [C1, 100, zc], [C1, 100, zc + 50], [C1, 0, zc + 50]])}"/>`;
+  s += `<path fill="none" stroke="#cdd3d2" stroke-width=".8" d="M${fhXY(C0, 14, zc)}L${fhXY(C1, 14, zc)}"/>`;
+  s += `<path fill="#151719" d="${fhQ([[-400, 104, zc + 30], [-400, 140, zc + 30], [-350, 140, zc + 30], [-350, 104, zc + 30]])}"/><path fill="#8fb7d6" d="${fhQ([[-396, 108, zc + 29], [-396, 136, zc + 29], [-354, 136, zc + 29], [-354, 108, zc + 29]])}" class="fh-luz"/>`;
+  s += `<path fill="${FH_VERDE}" d="${fhQ([[C0, 86, zc - 1], [C0, 100, zc - 1], [C1, 100, zc - 1], [C1, 86, zc - 1]])}"/>`;
+  return fhSvg(s, defs);
+}
+
+/* gôndola branca no meio da loja: a ponta de frente para a vitrine e a lateral que se vê do corredor */
+function fhGondola(R, x0, x1, z0, z1, base) {
+  const H = 140, prat = [10, 42, 74, 106, 138];
+  let s = "", defs = "";
+  const lado = x1 < 0 ? x1 : x0 > 0 ? x0 : null;
+  if (lado !== null) {
+    s += `<path fill="#eceff0" d="${fhQ([[lado, 0, z0], [lado, H, z0], [lado, H, z1], [lado, 0, z1]])}"/>`;
+    const cores = ["#e7b7c9", "#d24b6a", "#7c3f8c", "#f6e8c9", "#e8c45a", "#ffffff", "#2f6db5", "#3aa55d", "#f28b52"];
+    let div = "";
+    prat.forEach((y, i) => {
+      if (i < prat.length - 1) for (let z = z0 + 3; z < z1 - 8;) {
+        const L = 14 + R() * 30, h = (prat[i + 1] - y) * (.55 + R() * .38), ze = Math.min(z + L, z1 - 3), passo = 5 + R() * 6;
+        s += `<path fill="${cores[Math.floor(R() * cores.length)]}" d="${fhQ([[lado, y + 2, z], [lado, y + 2 + h, z], [lado, y + 2 + h, ze], [lado, y + 2, ze]])}"/>`;
+        for (let zz = z + passo; zz < ze - 2; zz += passo) div += `M${fhXY(lado, y + 2, zz)}L${fhXY(lado, y + 2 + h, zz)}`;
+        z = ze + 1.5 + R() * 4;
+      }
+      s += `<path fill="none" stroke="#fdfdfd" stroke-width="1.6" d="M${fhXY(lado, y, z0)}L${fhXY(lado, y, z1)}"/>`;
+    });
+    s += `<path fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".6" d="${div}"/>`;
+  }
+  // tampo e ponta (de frente)
+  s += `<path fill="#f7f8f8" d="${fhQ([[x0, H, z0], [x1, H, z0], [x1, H, z1], [x0, H, z1]])}"/>`;
+  const e = fhEstante("fhG" + Math.round(x0 + 600) + "_" + z0, base, x0, x1, 4, H, z0); defs += e.def;
+  s += `<path fill="#f3f5f5" d="${fhQ([[x0 - 2, 0, z0], [x0 - 2, H + 2, z0], [x1 + 2, H + 2, z0], [x1 + 2, 0, z0]])}"/>` + e.svg;
+  return [s, defs];
+}
+/* plano do meio: gôndolas, a torre de papel higiênico, o freezer de picolé, as cestinhas e a turista */
+function fhMeio() {
+  const R = rnd(331);
+  let s = "", defs = "";
+  const add = ([a, b]) => { s += a; defs += b; };
+  add(fhGondola(R, 160, 220, 230, 560, "fhBel"));
+  add(fhGondola(R, -60, 0, 240, 560, "fhBebe"));
+  add(fhGondola(R, -350, -290, 230, 560, "fhRem"));
+  // torre de papel higiênico atrás da vitrine da loja 28: fardos brancos com faixa escura
+  const tp = (x0, x1, z, y0, y1) => {
+    let g = `<path fill="#e3e6e6" d="${fhQ([[x1, y0, z], [x1, y1, z], [x1, y1, z + 50], [x1, y0, z + 50]])}"/>`;
+    for (let y = y0; y < y1 - 1; y += 36) for (let x = x0; x < x1 - 1; x += 38) {
+      g += `<path fill="#fbfbfb" d="${fhQ([[x + 1, y + 1, z], [x + 1, y + 35, z], [x + 37, y + 35, z], [x + 37, y + 1, z]])}"/>`;
+      g += `<path fill="#26282b" d="${fhQ([[x + 1, y + 14, z], [x + 1, y + 25, z], [x + 37, y + 25, z], [x + 37, y + 14, z]])}"/>`;
+      g += `<path fill="#f2c94c" d="${fhQ([[x + 27, y + 25, z], [x + 27, y + 32, z], [x + 36, y + 32, z], [x + 36, y + 25, z]])}"/>`;
+    }
+    return g;
+  };
+  s += tp(-300, -224, 60, 0, 144);
+  // cestinhas rosa empilhadas e o freezer horizontal de picolé logo depois da porta
+  const zf = 80, kf = fhK(zf);
+  s += `<path fill="#d8dfe2" d="${fhQ([[-150, 86, zf], [-82, 86, zf], [-82, 86, zf + 62], [-150, 86, zf + 62]])}"/>`;
+  s += `<path fill="#eef1f2" d="${fhQ([[-82, 0, zf], [-82, 86, zf], [-82, 86, zf + 62], [-82, 0, zf + 62]])}"/>`;
+  s += `<path fill="#f7f8f8" d="${fhQ([[-150, 0, zf], [-150, 86, zf], [-82, 86, zf], [-82, 0, zf]])}"/>`;
+  s += `<path fill="#1f5fae" d="${fhQ([[-147, 10, zf - .5], [-147, 76, zf - .5], [-85, 76, zf - .5], [-85, 10, zf - .5]])}"/>`;
+  s += `<path fill="#e23b2e" d="${fhQ([[-140, 58, zf - 1], [-140, 70, zf - 1], [-104, 70, zf - 1], [-104, 58, zf - 1]])}"/>`;
+  const [px, py] = fhPt(-106, 22, zf - 1);
+  s += `<rect x="${r1(px - 1.2 * kf)}" y="${r1(py)}" width="${r1(2.4 * kf)}" height="${r1(8 * kf)}" fill="#e9d2a4"/><rect x="${r1(px - 6 * kf)}" y="${r1(py - 24 * kf)}" width="${r1(12 * kf)}" height="${r1(26 * kf)}" rx="${r1(5 * kf)}" fill="#5a2f1c"/><rect x="${r1(px - 6 * kf)}" y="${r1(py - 24 * kf)}" width="${r1(12 * kf)}" height="${r1(8 * kf)}" rx="${r1(5 * kf)}" fill="#3e1f12"/>`;
+  const cesta = (x, z, y) => `<path fill="#e8457e" d="${fhQ([[x, y, z], [x, y + 22, z], [x + 36, y + 22, z], [x + 36, y, z]])}"/><path fill="none" stroke="#c42f66" stroke-width="1" d="M${fhXY(x + 4, y + 22, z)}Q${fhXY(x + 18, y + 34, z)} ${fhXY(x + 32, y + 22, z)}"/>`;
+  s += cesta(-184, 96, 0) + cesta(-184, 96, 20);
+  // a turista de chapéu de palha e saída de praia, escolhendo o protetor
+  const zt = 340, kt = fhK(zt), [tx, tyc] = fhPt(-112, 0, zt), Y = y => r1(fhPt(0, y, zt)[1]), X = d => r1(tx + d * kt);
+  s += `<g class="fh-gente">` +
+    `<path fill="#c08058" d="M${X(-9)} ${Y(4)}L${X(-6)} ${Y(62)}L${X(-1)} ${Y(62)}L${X(-3)} ${Y(4)}ZM${X(2)} ${Y(4)}L${X(1)} ${Y(62)}L${X(6)} ${Y(62)}L${X(8)} ${Y(4)}Z"/>` +
+    `<path fill="#7a4a2c" d="M${X(-11)} ${Y(0)}h${r1(9 * kt)}v${r1(3 * kt)}h${r1(-9 * kt)}ZM${X(1)} ${Y(0)}h${r1(9 * kt)}v${r1(3 * kt)}h${r1(-9 * kt)}Z"/>` +
+    `<path fill="#ef7d5b" d="M${X(-12)} ${Y(132)}Q${X(-17)} ${Y(100)} ${X(-21)} ${Y(56)}Q${X(0)} ${Y(50)} ${X(21)} ${Y(56)}Q${X(17)} ${Y(100)} ${X(12)} ${Y(132)}Z"/>` +
+    `<path fill="none" stroke="#fde3c8" stroke-width="${r1(1.6 * kt)}" stroke-dasharray="${r1(3 * kt)} ${r1(4 * kt)}" d="M${X(-18)} ${Y(70)}Q${X(0)} ${Y(66)} ${X(18)} ${Y(70)}M${X(-15)} ${Y(96)}Q${X(0)} ${Y(92)} ${X(15)} ${Y(96)}"/>` +
+    `<path fill="none" stroke="#c08058" stroke-width="${r1(5 * kt)}" stroke-linecap="round" d="M${X(-13)} ${Y(128)}Q${X(-20)} ${Y(106)} ${X(-15)} ${Y(86)}M${X(13)} ${Y(128)}Q${X(22)} ${Y(110)} ${X(26)} ${Y(96)}"/>` +
+    `<path fill="#e8457e" d="M${X(18)} ${Y(96)}h${r1(22 * kt)}v${r1(-16 * kt)}h${r1(-22 * kt)}Z"/>` +
+    `<rect x="${X(-4)}" y="${Y(140)}" width="${r1(8 * kt)}" height="${r1(8 * kt)}" fill="#b97752"/>` +
+    `<ellipse cx="${X(0)}" cy="${Y(150)}" rx="${r1(9 * kt)}" ry="${r1(11 * kt)}" fill="#3b2418"/>` +
+    `<path fill="#3b2418" d="M${X(-9)} ${Y(150)}Q${X(-11)} ${Y(126)} ${X(-4)} ${Y(122)}L${X(5)} ${Y(122)}Q${X(11)} ${Y(128)} ${X(9)} ${Y(150)}Z"/>` +
+    `<ellipse cx="${X(0)}" cy="${Y(158)}" rx="${r1(24 * kt)}" ry="${r1(6 * kt)}" fill="#e3c27a"/><path fill="#d8b366" d="M${X(-10)} ${Y(158)}Q${X(-10)} ${Y(172)} ${X(0)} ${Y(172)}Q${X(10)} ${Y(172)} ${X(10)} ${Y(158)}Z"/>` +
+    `<path fill="#3a5f8a" d="M${X(-10)} ${Y(160)}H${X(10)}V${Y(163)}H${X(-10)}Z"/></g>`;
+  return fhSvg(s, defs);
+}
+/* plano da frente: o que está logo atrás do vidro (vitrine de praia e as fraldas da loja 28) */
+function fhVitrine() {
+  const z = 26, k = fhK(z), P = (x, y) => fhXY(x, y, z), X = x => r1(fhPt(x, 0, z)[0]), Y = y => r1(fhPt(0, y, z)[1]);
+  const defs = csLin("fhPrancha", [[0, "#ff8db4"], [.5, "#f2558c"], [1, "#d93a72"]], false) + csLin("fhBoia", [[0, "#5aa8f0"], [1, "#1f63c4"]]);
+  let s = "";
+  // macarrões de piscina encostados (amarelo, rosa, azul, laranja e verde)
+  [["#f6d23a", -30, -6], ["#f26aa2", -24, 2], ["#3a8fe0", -18, 10], ["#f08a3a", -12, 18], ["#4cc06b", -6, 26]].forEach(([c, xb, xt], i) => {
+    const w = 7 * k;
+    s += `<path d="M${P(xb, 9)}L${P(xt, 196 - i * 6)}" stroke="${c}" stroke-width="${r1(w)}" stroke-linecap="round"/><path d="M${P(xb - 1.6, 9)}L${P(xt - 1.6, 196 - i * 6)}" stroke="#fff" stroke-opacity=".35" stroke-width="${r1(w * .25)}" stroke-linecap="round"/>`;
+  });
+  // cadeira de praia dobrada com a lona listrada
+  let lista = ""; ["#e8457e", "#f28b52", "#8e4bb0", "#e23b2e", "#f5b2c8", "#6a3fa0"].forEach((c, i) => lista += `<path fill="${c}" d="M${P(36 + i * 5, 16)}L${P(36 + i * 5, 86)}L${P(41 + i * 5, 86)}L${P(41 + i * 5, 16)}Z"/>`);
+  s += lista + `<path fill="none" stroke="#c7ccd0" stroke-width="${r1(1.8 * k)}" d="M${P(35, 8)}L${P(35, 90)}L${P(67, 90)}L${P(67, 8)}M${P(35, 50)}L${P(67, 50)}"/>`;
+  // prancha rosa com a etiqueta de papelão e o pino da cordinha
+  s += `<path fill="url(#fhPrancha)" d="M${P(-12, 18)}Q${P(-14, 106)} ${P(10, 114)}Q${P(34, 106)} ${P(32, 18)}Q${P(31, 9)} ${P(10, 9)}Q${P(-11, 9)} ${P(-12, 18)}Z"/>`;
+  s += `<path fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="${r1(1.4 * k)}" d="M${P(-4, 30)}Q${P(-5, 92)} ${P(10, 100)}M${P(24, 30)}Q${P(25, 92)} ${P(10, 100)}"/>`;
+  s += `<circle cx="${X(10)}" cy="${Y(100)}" r="${r1(2.4 * k)}" fill="#3a2a30"/><path fill="#1e1e1e" d="M${P(1, 14)}L${P(1, 38)}L${P(19, 38)}L${P(19, 14)}Z"/><path fill="#f2f2f2" d="M${P(3, 20)}L${P(3, 34)}L${P(17, 34)}L${P(17, 20)}Z"/>`;
+  // boia de peixe azul pendurada, de olhos grandes
+  const bx = X(-8), by = Y(224);
+  s += `<path fill="none" stroke="#2b2b2b" stroke-width=".8" d="M${bx} ${Y(268)}V${r1(by - 16 * k)}"/>`;
+  s += `<ellipse cx="${bx}" cy="${by}" rx="${r1(30 * k)}" ry="${r1(19 * k)}" fill="url(#fhBoia)"/><ellipse cx="${bx}" cy="${r1(by + 2 * k)}" rx="${r1(13 * k)}" ry="${r1(7 * k)}" fill="#e7eef0"/>`;
+  s += `<path fill="#2a6fd0" d="M${r1(bx + 26 * k)} ${r1(by)}l${r1(14 * k)} ${r1(-10 * k)}l${r1(-3 * k)} ${r1(10 * k)}l${r1(3 * k)} ${r1(10 * k)}Z"/>`;
+  [-11, 9].forEach(d => s += `<circle cx="${r1(bx + d * k)}" cy="${r1(by - 15 * k)}" r="${r1(8 * k)}" fill="#fff"/><circle cx="${r1(bx + d * k + 2 * k)}" cy="${r1(by - 14 * k)}" r="${r1(3.6 * k)}" fill="#141414"/>`);
+  // fraldas empilhadas na frente da vitrine da loja 28 (aparecem nas telas largas)
+  let fr = "";
+  [[-332, "#2fa36b"], [-300, "#29b3c4"], [-268, "#e9f2fb"], [-236, "#7b4fb3"], [-204, "#2fa36b"]].forEach(([x, c], i) => {
+    fr += `<path fill="${c}" d="M${P(x, 9)}L${P(x, 44 + (i % 2) * 6)}L${P(x + 30, 44 + (i % 2) * 6)}L${P(x + 30, 9)}Z"/><path fill="#fff" opacity=".6" d="M${P(x + 6, 20)}L${P(x + 6, 32)}L${P(x + 24, 32)}L${P(x + 24, 20)}Z"/>`;
+  });
+  s += fr;
+  return fhSvg(s, defs);
+}
+
+/* a fachada (z = 0): reflexos dos vidros, caixilhos, a moldura da porta, a soleira de granito, a placa do
+   autoatendimento colada no vidro e a câmera de segurança. Os postes e a viga são de madeira (CSS). */
+const FH_VAOS = [[-420, -172], [-28, 172], [194, 420]];
+function fhFachada() {
+  const Y = y => -y;
+  let s = "", ref = "", ceu = "";
+  FH_VAOS.forEach(([a, b]) => {
+    ceu += `<rect x="${a}" y="${Y(268)}" width="${b - a}" height="110" fill="url(#fhCeu)"/>`;
+    const w = b - a;
+    ref += `<path d="M${a + w * .08} ${Y(8)}L${a + w * .3} ${Y(8)}L${a + w * .52} ${Y(268)}L${a + w * .3} ${Y(268)}Z"/><path d="M${a + w * .62} ${Y(8)}L${a + w * .68} ${Y(8)}L${a + w * .9} ${Y(268)}L${a + w * .84} ${Y(268)}Z"/>`;
+    s += `<rect x="${a + 1}" y="${Y(267)}" width="${w - 2}" height="259" fill="none" stroke="#2a2c2e" stroke-width="3"/>`;
+  });
+  // moldura de madeira da porta
+  s += `<path fill="url(#fhMoldura)" d="M-150 ${Y(0)}V${Y(268)}H-50V${Y(0)}H-56V${Y(262)}H-144V${Y(0)}Z"/>`;
+  s += `<path fill="none" stroke="#3b1d10" stroke-width="1" opacity=".5" d="M-144 ${Y(0)}V${Y(262)}H-56V${Y(0)}"/>`;
+  // soleira de granito preto
+  s += `<rect x="-420" y="${Y(8)}" width="840" height="8" fill="#141516"/><rect x="-420" y="${Y(8)}" width="840" height="1.2" fill="#4a4d50"/>`;
+  // placa do autoatendimento colada no vidro, apontando para a máquina
+  const pa = 126, pl = 50, pt = 172, ph = 108, cx = pa + pl / 2, AZ = "#2b7fd4";
+  s += `<g class="fh-cartaz"><rect x="${pa}" y="${Y(pt)}" width="${pl}" height="${ph}" fill="#fbfbfa"/>` +
+    `<circle cx="${cx}" cy="${Y(pt - 14)}" r="9" fill="none" stroke="${AZ}" stroke-width="1.8"/><path fill="${AZ}" d="M${cx - 2} ${Y(pt - 14) - 6}h4v4h4v4h-4v4h-4v-4h-4v-4h4Z"/>` +
+    `<text x="${cx}" y="${Y(pt - 40)}" font-family="Jost,sans-serif" font-weight="800" font-size="10.5" fill="${AZ}" text-anchor="middle" textLength="${pl - 8}" lengthAdjust="spacingAndGlyphs">FARMÁCIA</text>` +
+    `<rect x="${pa + 3}" y="${Y(pt - 46)}" width="${pl - 6}" height="11" rx="5.5" fill="${AZ}"/>` +
+    `<text x="${cx}" y="${Y(pt - 54)}" font-family="Jost,sans-serif" font-weight="700" font-size="6" fill="#fff" text-anchor="middle" textLength="${pl - 12}" lengthAdjust="spacingAndGlyphs">AUTOATENDIMENTO</text>` +
+    `<text x="${cx}" y="${Y(pt - 71)}" font-family="Jost,sans-serif" font-weight="800" font-size="9" fill="${AZ}" text-anchor="middle">AQUI</text>` +
+    `<path fill="${AZ}" d="M${pa + 8} ${Y(pt - 86)}l9 -6v4h22v4h-22v4Z"/></g>`;
+  // câmera de segurança presa embaixo da viga
+  s += `<rect x="92" y="${Y(268)}" width="10" height="3" fill="#e9e9e6"/><path fill="#f4f4f1" d="M89 ${Y(265)}a8 8 0 0 0 16 0Z"/><circle cx="97" cy="${Y(259)}" r="2.6" fill="#1b1b1d"/>`;
+  const defs = `<defs><linearGradient id="fhCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="fh-ceu-a"/><stop offset="1" class="fh-ceu-b"/></linearGradient>
+    <linearGradient id="fhMoldura" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b341b"/><stop offset=".5" stop-color="#8a4a2a"/><stop offset="1" stop-color="#5c2c16"/></linearGradient></defs>`;
+  return `<svg class="fh-fachada" viewBox="-420 -292 840 306" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${defs}<g class="fh-ceu">${ceu}</g><g class="fh-reflexo" fill="#fff">${ref}</g>${s}</svg>`;
+}
+/* o que fica na calçada, na frente da fachada: o banco de madeira e a cadeira azul-petróleo */
+function fhCalcada() {
+  const Y = y => -y;
+  let s = "";
+  // cadeira de plástico azul-petróleo (encosto com três vazados em gota, como a da porta)
+  const C = "#2f6c72", E = "#24575c";
+  s += `<path fill="none" stroke="${E}" stroke-width="2.4" stroke-linecap="round" d="M-15 ${Y(44)}L-18 ${Y(2)}M9 ${Y(44)}L12 ${Y(2)}"/>`;
+  s += `<path fill="none" stroke="${C}" stroke-width="3" stroke-linecap="round" d="M-22 ${Y(44)}L-27 ${Y(0)}M16 ${Y(44)}L21 ${Y(0)}"/>`;
+  s += `<path fill="${C}" fill-rule="evenodd" d="M-23 ${Y(47)}C-26 ${Y(70)} -22 ${Y(88)} -3 ${Y(90)}C16 ${Y(88)} 20 ${Y(70)} 17 ${Y(47)}Z` +
+    `M-17 ${Y(52)}C-19 ${Y(66)} -18 ${Y(78)} -12 ${Y(82)}C-9 ${Y(76)} -9 ${Y(62)} -11 ${Y(52)}Z` +
+    `M-6 ${Y(52)}C-8 ${Y(68)} -7 ${Y(80)} -3 ${Y(85)}C1 ${Y(80)} 2 ${Y(68)} 0 ${Y(52)}Z` +
+    `M5 ${Y(52)}C3 ${Y(62)} 3 ${Y(76)} 6 ${Y(82)}C12 ${Y(78)} 13 ${Y(66)} 11 ${Y(52)}Z"/>`;
+  s += `<path fill="${E}" d="M-27 ${Y(49)}Q-3 ${Y(53)} 21 ${Y(49)}L20 ${Y(43)}Q-3 ${Y(46)} -26 ${Y(43)}Z"/>`;
+  return `<svg class="fh-calcada" viewBox="-420 -292 840 306" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${s}</svg>`;
+}
+/* a máquina de autoatendimento: corpo preto, porta de vidro com moldura clara, seis prateleiras de espiral,
+   painel com o adesivo "digite os dois dígitos", a tela azul, o teclado, a maquininha de cartão, as moedas e a gaveta PUSH */
+function fhMaquina() {
+  const R = rnd(77);
+  const cores = ["#f6d23a", "#ffffff", "#e23b2e", "#c93d8f", "#2f6db5", "#e94b3c", "#f4f4f4", "#1f5fae", "#1b1b1b", "#ef4b4b", "#3aa55d", "#7ec6e8", "#f28b52"];
+  let s = `<rect x="0" y="0" width="74" height="187" rx="2" fill="url(#fhMaqCorpo)"/>`;
+  s += `<rect x="3" y="7" width="49" height="143" rx="1.2" fill="#ecebe6"/><rect x="6.5" y="10.5" width="42" height="136" fill="#2b2f33"/>`;
+  s += `<rect x="6.5" y="10.5" width="42" height="136" fill="url(#fhMaqLuz)" class="fh-maq-luz"/>`;
+  for (let i = 0; i < 6; i++) {
+    const yb = 31 + i * 21.5;
+    let x = 8.5;
+    for (let j = 0; j < 6; j++) {
+      const w = 4.5 + R() * 1.6, h = (i === 5 ? 12 : 7) + R() * 6, c = cores[Math.floor(R() * cores.length)];
+      s += `<rect x="${r1(x)}" y="${r1(yb - h)}" width="${r1(w)}" height="${r1(h)}" rx=".5" fill="${c}"/>`;
+      if (c === "#ffffff" || c === "#f4f4f4") s += `<rect x="${r1(x)}" y="${r1(yb - h * .6)}" width="${r1(w)}" height="${r1(h * .22)}" fill="${cores[2 + Math.floor(R() * 4)]}"/>`;
+      x += w + 1.6;
+    }
+    s += `<rect x="7" y="${r1(yb)}" width="41" height="2.6" fill="#f2f2f0"/><path d="M9 ${r1(yb + 1.3)}h3M17 ${r1(yb + 1.3)}h3M24 ${r1(yb + 1.3)}h3M31 ${r1(yb + 1.3)}h3M38 ${r1(yb + 1.3)}h3" stroke="#c22" stroke-width=".7"/>`;
+  }
+  s += `<rect x="6.5" y="10.5" width="42" height="136" fill="url(#fhMaqVidro)"/>`;
+  // painel de comando
+  s += `<rect x="54" y="9" width="17" height="132" rx="1.5" fill="#202326"/>`;
+  s += `<rect x="56" y="13" width="13" height="7" fill="#f1efe9"/><path d="M57.5 15.5h10M57.5 17.6h8" stroke="#555" stroke-width=".7"/>`;
+  s += `<rect x="56" y="23" width="13" height="8" rx=".6" fill="#2a6ad1" class="fh-tela"/><rect x="58" y="27" width="9" height="1.6" fill="#cfe0ff" opacity=".8"/>`;
+  s += `<rect x="56.5" y="34" width="12" height="14" rx=".6" fill="#b9bcbf"/>`;
+  let tec = ""; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) tec += `<rect x="${57.6 + c * 2.6}" y="${35.2 + r * 3.1}" width="2" height="2.2" rx=".3" fill="#eceeef"/>`;
+  s += tec + `<rect x="65.6" y="35.2" width="2.4" height="11.6" rx=".3" fill="#e4e6e7"/>`;
+  s += `<rect x="55" y="51" width="15" height="21" rx="1.6" fill="#7ac143"/><rect x="56" y="52" width="13" height="19" rx="1.2" fill="#1b1d1f"/><rect x="57.2" y="55" width="10.6" height="14" rx=".6" fill="#dfe8f7" class="fh-tela"/><circle cx="62.5" cy="62" r="2.8" fill="none" stroke="#3b7dd8" stroke-width=".5"/>`;
+  s += `<rect x="56" y="75" width="13" height="11" fill="#fafafa"/><path d="M57.5 77h3v3h-3ZM64.5 77h3v3h-3ZM57.5 82h3v3h-3Z" fill="#222"/><path d="M61.5 78h2v2h-2ZM62 82h4v1h-4ZM65 83.5h2v1.5h-2Z" fill="#444"/>`;
+  s += `<rect x="57" y="93" width="11" height="4" rx=".6" fill="#c9ccce"/><circle cx="62.5" cy="106" r="3.4" fill="#2c2f31" stroke="#8c9194" stroke-width=".7"/><circle cx="62.5" cy="118" r="3.4" fill="#2c2f31" stroke="#8c9194" stroke-width=".7"/>`;
+  // gaveta PUSH com as duas setas amarelas
+  s += `<rect x="6" y="153" width="44" height="26" rx="1" fill="#0d0e0f"/><text x="28" y="160" font-family="Georgia,serif" font-weight="700" font-size="4.6" fill="#f2f2f2" text-anchor="middle" letter-spacing=".5">PUSH</text>`;
+  s += `<rect x="10" y="163" width="36" height="12" rx=".8" fill="#1b1c1e" stroke="#2f3133" stroke-width=".6"/><path fill="#f5c400" d="M17 165.6h5v3h2.6l-5 4.4-5-4.4h2.4ZM34 165.6h5v3h2.6l-5 4.4-5-4.4h2.4Z"/>`;
+  s += `<rect x="1.5" y="183" width="71" height="4" fill="#0b0b0b"/>`;
+  const defs = `<defs><linearGradient id="fhMaqCorpo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2d30"/><stop offset=".08" stop-color="#121314"/><stop offset=".9" stop-color="#161718"/><stop offset="1" stop-color="#2c2f32"/></linearGradient>
+    <linearGradient id="fhMaqLuz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset=".22" stop-color="#e8f1ff" stop-opacity=".22"/><stop offset="1" stop-color="#e8f1ff" stop-opacity=".1"/></linearGradient>
+    <linearGradient id="fhMaqVidro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".1"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  return `<span class="fh-maquina" aria-hidden="true"><svg viewBox="0 0 74 187" preserveAspectRatio="none" focusable="false">${defs}${s}</svg></span>`;
+}
+/* a placa redonda da cruz verde, de bandeira, presa no pilar (gira conforme a caminhada; ver profundidade()) */
+function fhBandeira() {
+  return `<span class="fh-bandeira" aria-hidden="true"><i class="fh-braco"></i><span class="fh-disco"><svg viewBox="-50 -50 100 100" focusable="false">
+    <circle r="49" fill="#efece2"/><circle r="45.5" fill="#fbfbf8" class="fh-disco-face"/>
+    <path fill="#4fc08d" d="M-13 -40h26v27h27v26h-27v27h-26v-27h-27v-26h27Z"/>
+    <text y="5.6" font-family="Jost,sans-serif" font-weight="700" font-size="15.5" fill="#fff" text-anchor="middle" textLength="70" lengthAdjust="spacingAndGlyphs">FARMÁCIA</text></svg></span></span>`;
+}
+/* o letreiro: a grade de triângulos do ar-condicionado e a placa branca com beiral de spots, presa por duas hastes */
+function fhLetreiro() {
+  return `<div class="fh-letreiro" aria-hidden="true"><span class="fh-haste e"></span><span class="fh-haste d"></span>
+      <span class="fh-grade"></span><span class="fh-placa"><span class="fh-beiral"></span>${fhLogo()}</span></div>
+    <span class="fh-luz-placa" aria-hidden="true"></span>`;
+}
+function lojaFarmacia(l) {
+  return `<a class="bay loja-baia fh" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"
+    style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
+    <div class="parede"></div><div class="rodape"></div>
+    <div class="pilar"><span class="mao e"></span><span class="mao d"></span><i></i></div>
+    <span class="luminaria"></span><span class="cone"></span>
+    ${fhLetreiro()}
+    <div class="vitrine"><div class="interior"><div class="pl-fundo fh-sala">${fhSala()}</div><div class="pl-gente fh-meio">${fhMeio()}</div><div class="pl-frente fh-vit">${fhVitrine()}</div></div><span class="vidro"></span><span class="enrolar"></span></div>
+    ${fhFachada()}
+    <span class="fh-viga" aria-hidden="true"></span><span class="fh-poste" style="--x:-172" aria-hidden="true"></span><span class="fh-poste" style="--x:-50" aria-hidden="true"></span><span class="fh-poste" style="--x:172" aria-hidden="true"></span>
+    <span class="fh-porta" aria-hidden="true"><i></i></span>
+    ${fhCalcada()}${fhMaquina()}${fhBandeira()}
+    <span class="aviso">Aberto</span>
+    ${l.num ? `<span class="numero" aria-hidden="true">${l.num}</span>` : ""}
+    <span class="derrame"></span>
+    <span class="reflexo"></span><span class="reflexo-pilar"></span>
+    <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span></span>
+  </a>`;
+}
 NA_ORDEM.forEach((l, i) => {
   if (l.slug === "sorriso-baiano") { html += (FACHADA_SORRISO === "empena" ? casaSorriso : casaSorrisoPergolado)(l); return; }
+  if (l.slug === "farmacia-harmonize") { html += lojaFarmacia(l); return; }
   html += `<a class="bay loja-baia" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"
     style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
     <div class="parede"></div><div class="rodape"></div>
@@ -2290,8 +2670,16 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
   if (reduz) return;
   const grama = $("#gramaFrente"); grama.style.transformOrigin = "50% 100%";
   // vitrines: posição de cada uma na varanda, para a paralaxe dos planos
-  const vits = [...document.querySelectorAll(".loja-baia")].map(b => ({ b, v: b.querySelector(".vitrine"), l: 0, w: 0, ultimo: 9 }));
-  const medeV = () => vits.forEach(o => { const r = o.b.getBoundingClientRect(); o.l = r.left + walk.scrollLeft; o.w = r.width; });
+  const vits = [...document.querySelectorAll(".loja-baia")].map(b => ({ b, v: b.querySelector(".vitrine"), f: b.querySelector(".fh-bandeira"), l: 0, w: 0, ultimo: 9 }));
+  const medeV = () => vits.forEach(o => { const r = o.b.getBoundingClientRect(); o.l = r.left + walk.scrollLeft; o.w = r.width;
+    if (o.f) { o.cm = o.b.querySelector(".fh-fachada").getBoundingClientRect().height / 306; o.fd = o.f.querySelector(".fh-disco"); } });
+  /* placa redonda da farmácia, de bandeira (perpendicular à fachada, presa no pilar): de frente ela quase some;
+     quanto mais de lado você está, mais se vê a cruz. Largura aparente = |dx| / distância; o disco fica do lado do centro. */
+  const bandeira = (o, c) => {
+    const dx = c - o.w / 2, dz = 360 * o.cm, f = Math.max(.08, Math.abs(dx) / Math.hypot(dx, dz)), dir = dx < 0 ? 1 : -1;
+    o.f.style.transform = `scaleX(${dir})`;
+    o.fd.style.transform = `translateX(${(-(1 - f) * 31 * o.cm).toFixed(1)}px) scaleX(${(f * dir).toFixed(3)})`;
+  };
   function profundidade(x) {
     const W = innerWidth;
     for (const o of vits) {
@@ -2300,6 +2688,7 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
       const d = Math.max(-1.2, Math.min(1.2, c / W));
       if (Math.abs(d - o.ultimo) < .002) continue;
       o.ultimo = d; o.v.style.setProperty("--px", d.toFixed(3));
+      if (o.f) bandeira(o, c);
     }
   }
   medeV(); addEventListener("resize", () => { medeV(); profundidade(walk.scrollLeft); }); profundidade(walk.scrollLeft);
