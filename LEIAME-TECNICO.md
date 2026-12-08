@@ -63,7 +63,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=116**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=117**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
    Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
@@ -109,7 +109,7 @@ HANDOFF.md               este documento
   - **Novidades da v=116 (7/dez):**
     - letreiro aceso: à noite o nome da entrada ganha luz de fundo e liga piscando uma vez quando escurece (`ligaLetreiro()`, classe `.ligando`);
     - placas de praia: a tábua "A varanda" é azul-mar com corda de sisal e os avisos Aberto/Fechado têm alça de corda;
-    - camadas estilo Apple (dentro da física da caminhada): folhas de coqueiro desfocadas em `#camadaPerto` passam a 1,6× a velocidade da varanda, só ao longo dela; na entrada, o texto adianta e some e o totem adianta. Sem partículas; desligado com "reduzir movimento" e no modo leve;
+    - camadas estilo Apple (dentro da física da caminhada): na entrada, o texto adianta e some e o totem adianta. Desligado com "reduzir movimento". As folhas de coqueiro desfocadas na frente da tela entraram na v=116 e saíram na v=117 (8/dez): o Samuel achou sem sentido. **Não voltar a propor elemento solto passando na frente do site;**
     - lua com a fase real do dia (`faseLua()`); `?lua=0.25` força uma fase para apresentar;
     - Guaratibinha guia: na busca, "O Guaratibinha te leva até a porta" (`guiarAte()`) caminha até a loja com ele junto e, na porta, ele apresenta a loja. O mascote escuta o evento `guaratibinha:guiar`;
     - minimapa "Onde fica na varanda" na página da loja (`mapaLoja()`), com "Você" para quem veio pelo QR de outra porta. "Porta ao lado" e as setas agora seguem a ordem da varanda (`vizinha()`);

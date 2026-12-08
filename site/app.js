@@ -2312,32 +2312,12 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
   const itens = [...document.querySelectorAll(".aviso,.grupo-tabua")].map(el => ({ el, bay: el.closest(".loja-baia,.bay-grupo"), p: el.classList.contains("grupo-tabua") ? .005 : .008, g: el.classList.contains("grupo-tabua") ? .028 : .045, k: .85 + Math.random() * .3, a: 0, v: 0, l: 0, w: 0 }));
   const mede = () => itens.forEach(b => { const r = b.bay.getBoundingClientRect(); b.l = r.left + walk.scrollLeft; b.w = r.width; });
   mede(); addEventListener("resize", mede);
-  /* camadas no estilo Apple: o que está mais perto da câmera passa mais rápido.
-     Folhas de coqueiro desfocadas penduradas do alto (1,6× a varanda) e, na entrada, o texto e o totem adiantam e o texto some. */
-  const perto = $("#camadaPerto"), VEL = 1.6, folhas = [];
-  let fw = 0, entFim = false;
+  /* camadas no estilo Apple: na entrada, o texto e o totem adiantam e o texto some quando você começa a andar.
+     (As folhas de coqueiro desfocadas na frente saíram em 8/dez: o Samuel achou sem sentido.) */
+  let entFim = false;
   const entTxt = $(".entrada-texto"), entTotem = [$(".totem"), $(".canteiro-totem")];
-  function montaFolhas() {
-    perto.innerHTML = ""; folhas.length = 0; fw = 0;
-    // só ao longo da varanda: no fim, o postal fica livre
-    const praca = $("#praca"), fimVaranda = praca ? praca.getBoundingClientRect().left + walk.scrollLeft : walk.scrollWidth;
-    const W = innerWidth, total = (fimVaranda - W * .6) * VEL, r = rnd(31);
-    for (let X = W * 1.6; X < total; X += W * 2.4 * (.8 + r() * .5)) {
-      const lado = r() < .5 ? "e" : "d", img = document.createElement("img");
-      img.className = "folha-perto"; img.src = `assets/copa-${lado}.webp`; img.alt = ""; img.decoding = "async"; img.draggable = false;
-      perto.appendChild(img);
-      // a parte esfumada da foto fica acima da tela: as folhas parecem vir de um coqueiro bem na frente
-      folhas.push({ img, X, rot: (lado === "e" ? -90 : 90) + (r() - .5) * 24, y: -(.1 + r() * .12), vis: false });
-    }
-  }
   function camadas(x) {
     const W = innerWidth;
-    if (!fw && folhas.length) fw = folhas[0].img.offsetWidth;
-    for (const f of folhas) {
-      const p = f.X - x * VEL, ve = p > -fw * 1.3 && p < W + fw * .3;
-      if (ve !== f.vis) { f.vis = ve; f.img.style.visibility = ve ? "visible" : "hidden"; }
-      if (ve) f.img.style.transform = `translate3d(${p.toFixed(1)}px,${(f.y * fw).toFixed(1)}px,0) rotate(${f.rot.toFixed(1)}deg)`;
-    }
     const t = Math.min(1, Math.max(0, x / (W * .9)));
     if (t < 1 || !entFim) {
       entFim = t >= 1;
@@ -2346,8 +2326,7 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
       entTotem.forEach(el => el && (el.style.transform = t ? `translate3d(${(-x * .1).toFixed(1)}px,0,0)` : ""));
     }
   }
-  montaFolhas(); camadas(walk.scrollLeft);
-  let refazT; addEventListener("resize", () => { clearTimeout(refazT); refazT = setTimeout(() => { montaFolhas(); camadas(walk.scrollLeft); }, 200); });
+  camadas(walk.scrollLeft);
   let ultX = walk.scrollLeft, raf = 0, gv = 0, vSuave = 0, tAnt = performance.now();
   function passoFis() {
     const agora = performance.now(), passos = Math.max(1, Math.min(4, Math.round((agora - tAnt) / 16.7))); tAnt = agora;
