@@ -1201,23 +1201,19 @@ html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after
    O letreiro fica acima da viga; a vitrine (o interior) é o vão de vidro; postes, viga e porta ficam por cima. */
 .fh{--fhL:14.6svh;--fhs:calc((var(--floorTop) - var(--shopTop) - var(--fhL)) / 292)}
 @media (min-width:700px){.fh{--fhL:13.8vh}}
-/* letreiro: grade de triângulos do ar-condicionado + placa branca com beiral de spots, presa por duas hastes */
+/* letreiro: placa branca com beiral de spots, presa por duas hastes (sem a grade do ar-condicionado desde a v=120) */
 .fh .fh-letreiro{position:absolute;z-index:2;left:calc(11px + 1.4%);right:calc(11px + 1.4%);top:calc(var(--shopTop) + 3.4svh);bottom:calc(100% - var(--floorTop) + 292 * var(--fhs));
   display:flex;filter:brightness(calc(.8 + var(--dia) * .22 + var(--noite) * .46)) drop-shadow(calc(var(--sx) * -8px) 8px 8px rgba(20,10,0,calc(var(--so) * .8)))}
-.fh .fh-grade{flex:0 0 19%;position:relative;background:linear-gradient(#ffffff,#f1f1ee);box-shadow:inset 0 -2px 0 rgba(0,0,0,.07)}
-.fh .fh-grade::before{content:"";position:absolute;inset:9% 10%;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11'%3E%3Cpath d='M1.3 10L6 1.7L10.7 10ZM7.3 1H16.7L12 9.3ZM-4.7 1H4.7L0 9.3Z' fill='%23767e84'/%3E%3C/svg%3E") 0 0/.86svh .79svh repeat;
-  box-shadow:inset 0 1px 3px rgba(0,0,0,.16)}
-.fh .fh-placa{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:2svh 5% 1svh 4%;margin-left:1px;
+.fh .fh-placa{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:2svh 5% 1svh;
   background:linear-gradient(#ffffff,#f7f7f4 65%,#eeeeea);box-shadow:inset 0 -2px 0 rgba(0,0,0,.06)}
 .fh .fh-beiral{position:absolute;left:0;right:-.6%;top:0;height:1.35svh;background:linear-gradient(#ffffff,#e6e6e1);box-shadow:0 2px 3px rgba(0,0,0,.14);z-index:1}
 .fh .fh-beiral::after{content:"";position:absolute;left:3%;right:3%;bottom:14%;height:42%;
   background:radial-gradient(circle closest-side,#bdbdb6 0 55%,rgba(189,189,182,0) 62%) 0 50%/14.28% 100% repeat-x}
 .fh .fh-logo{position:relative;display:block;width:100%;height:100%;overflow:visible}
 .fh .fh-haste{position:absolute;bottom:96%;width:2px;height:3.6svh;background:linear-gradient(90deg,#3a3a3a,#111);transform-origin:50% 100%;transform:rotate(30deg)}
-.fh .fh-haste.e{left:31%}.fh .fh-haste.d{right:12%}
+.fh .fh-haste.e{left:12%}.fh .fh-haste.d{right:12%}
 /* à noite, a luz dos spots desce pela placa (fica acima da gradação de cor para parecer acesa) */
-.fh .fh-luz-placa{position:absolute;z-index:5;pointer-events:none;left:calc(11px + 1.4% + (100% - 22px - 2.8%) * .19);right:calc(11px + 1.4%);top:calc(var(--shopTop) + 3.4svh);bottom:calc(100% - var(--floorTop) + 292 * var(--fhs));
+.fh .fh-luz-placa{position:absolute;z-index:5;pointer-events:none;left:calc(11px + 1.4%);right:calc(11px + 1.4%);top:calc(var(--shopTop) + 3.4svh);bottom:calc(100% - var(--floorTop) + 292 * var(--fhs));
   background:radial-gradient(ellipse 55% 100% at 50% 0,rgba(255,246,226,.62),rgba(255,246,226,.18) 55%,rgba(255,246,226,0) 82%) 0 0/14.28% 100% repeat-x;opacity:calc(var(--noite) * .9)}
 /* o vão da fachada e o interior em três planos (o fundo escorrega mais, como numa janela de verdade) */
 .fh .vitrine{left:11px;right:11px;top:calc(var(--floorTop) - 268 * var(--fhs));bottom:calc(100% - var(--floorTop));padding:0;background:#dfe4e3;box-shadow:none}

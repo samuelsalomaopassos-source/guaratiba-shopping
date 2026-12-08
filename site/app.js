@@ -761,10 +761,10 @@ function casaSorrisoPergolado(l) {
 }
 /* ---------- Farmácia Harmonize por fora e por dentro (8/dez, a partir das fotos e do vídeo da fachada) ----------
    Por fora: o letreiro branco de verdade, com o símbolo (as folhas, as mãos cinza e a cruz azul) vetorizado da própria
-   placa e FARMÁCIA / HARMONIZE nas letras grossas da fachada, a grade de triângulos do ar-condicionado na ponta e o
-   beiral com spots. Embaixo, a viga e os postes de madeira rústica, a porta de moldura de madeira (fecha quando a
-   farmácia fecha), a vitrine de praia (boia de peixe, macarrões, prancha rosa e cadeira listrada), a cadeira
-   azul-petróleo, o banco de madeira, a máquina de autoatendimento (continua acesa com a farmácia fechada) e a placa
+   placa e FARMÁCIA / HARMONIZE nas letras grossas da fachada, e o beiral com spots (a grade de triângulos do
+   ar-condicionado e a boia de peixe saíram a pedido do Samuel em 8/dez). Embaixo, a viga e os postes de madeira rústica, a porta de moldura de madeira (fecha quando a
+   farmácia fecha), a vitrine de praia (macarrões, prancha rosa e cadeira listrada), a cadeira
+   azul-petróleo, a máquina de autoatendimento (continua acesa com a farmácia fechada) e a placa
    "Farmácia autoatendimento aqui". No pilar, a placa redonda da cruz verde, de bandeira: gira conforme você caminha.
    Por dentro: piso branco, forro de ripas claras com trilhos de spots, prateleiras brancas com as faixas verde-água
    (Infantil, Fraldas, Medicamentos), as gôndolas, o balcão com a atendente ao fundo, o freezer de picolé, as
@@ -991,7 +991,7 @@ function fhMeio() {
 /* plano da frente: o que está logo atrás do vidro (vitrine de praia e as fraldas da loja 28) */
 function fhVitrine() {
   const z = 26, k = fhK(z), P = (x, y) => fhXY(x, y, z), X = x => r1(fhPt(x, 0, z)[0]), Y = y => r1(fhPt(0, y, z)[1]);
-  const defs = csLin("fhPrancha", [[0, "#ff8db4"], [.5, "#f2558c"], [1, "#d93a72"]], false) + csLin("fhBoia", [[0, "#5aa8f0"], [1, "#1f63c4"]]);
+  const defs = csLin("fhPrancha", [[0, "#ff8db4"], [.5, "#f2558c"], [1, "#d93a72"]], false);
   let s = "";
   // macarrões de piscina encostados (amarelo, rosa, azul, laranja e verde)
   [["#f6d23a", -30, -6], ["#f26aa2", -24, 2], ["#3a8fe0", -18, 10], ["#f08a3a", -12, 18], ["#4cc06b", -6, 26]].forEach(([c, xb, xt], i) => {
@@ -1005,12 +1005,6 @@ function fhVitrine() {
   s += `<path fill="url(#fhPrancha)" d="M${P(-12, 18)}Q${P(-14, 106)} ${P(10, 114)}Q${P(34, 106)} ${P(32, 18)}Q${P(31, 9)} ${P(10, 9)}Q${P(-11, 9)} ${P(-12, 18)}Z"/>`;
   s += `<path fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="${r1(1.4 * k)}" d="M${P(-4, 30)}Q${P(-5, 92)} ${P(10, 100)}M${P(24, 30)}Q${P(25, 92)} ${P(10, 100)}"/>`;
   s += `<circle cx="${X(10)}" cy="${Y(100)}" r="${r1(2.4 * k)}" fill="#3a2a30"/><path fill="#1e1e1e" d="M${P(1, 14)}L${P(1, 38)}L${P(19, 38)}L${P(19, 14)}Z"/><path fill="#f2f2f2" d="M${P(3, 20)}L${P(3, 34)}L${P(17, 34)}L${P(17, 20)}Z"/>`;
-  // boia de peixe azul pendurada, de olhos grandes
-  const bx = X(-8), by = Y(224);
-  s += `<path fill="none" stroke="#2b2b2b" stroke-width=".8" d="M${bx} ${Y(268)}V${r1(by - 16 * k)}"/>`;
-  s += `<ellipse cx="${bx}" cy="${by}" rx="${r1(30 * k)}" ry="${r1(19 * k)}" fill="url(#fhBoia)"/><ellipse cx="${bx}" cy="${r1(by + 2 * k)}" rx="${r1(13 * k)}" ry="${r1(7 * k)}" fill="#e7eef0"/>`;
-  s += `<path fill="#2a6fd0" d="M${r1(bx + 26 * k)} ${r1(by)}l${r1(14 * k)} ${r1(-10 * k)}l${r1(-3 * k)} ${r1(10 * k)}l${r1(3 * k)} ${r1(10 * k)}Z"/>`;
-  [-11, 9].forEach(d => s += `<circle cx="${r1(bx + d * k)}" cy="${r1(by - 15 * k)}" r="${r1(8 * k)}" fill="#fff"/><circle cx="${r1(bx + d * k + 2 * k)}" cy="${r1(by - 14 * k)}" r="${r1(3.6 * k)}" fill="#141414"/>`);
   // fraldas empilhadas na frente da vitrine da loja 28 (aparecem nas telas largas)
   let fr = "";
   [[-332, "#2fa36b"], [-300, "#29b3c4"], [-268, "#e9f2fb"], [-236, "#7b4fb3"], [-204, "#2fa36b"]].forEach(([x, c], i) => {
@@ -1116,7 +1110,7 @@ function fhBandeira() {
 /* o letreiro: a grade de triângulos do ar-condicionado e a placa branca com beiral de spots, presa por duas hastes */
 function fhLetreiro() {
   return `<div class="fh-letreiro" aria-hidden="true"><span class="fh-haste e"></span><span class="fh-haste d"></span>
-      <span class="fh-grade"></span><span class="fh-placa"><span class="fh-beiral"></span>${fhLogo()}</span></div>
+      <span class="fh-placa"><span class="fh-beiral"></span>${fhLogo()}</span></div>
     <span class="fh-luz-placa" aria-hidden="true"></span>`;
 }
 function lojaFarmacia(l) {
