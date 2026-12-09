@@ -106,6 +106,17 @@ HANDOFF.md               este documento
     - **Interior em três planos** (com as classes `pl-*`, a câmera da entrada atravessa a cena): `fhSala()` (forro de ripas com trilhos de spots, paredes e piso branco, prateleiras com as faixas verde-água `FH_VERDE` "Medicamentos" e das laterais, o balcão com a atendente, o armário de madeira), `fhMeio()` (gôndolas, torre de papel higiênico, freezer de picolé, cestinhas rosa e a turista de chapéu de palha) e `fhVitrine()` (macarrões de piscina, prancha rosa e cadeira de praia listrada; a boia de peixe saiu na v=120). Os produtos de frente usam `pattern` (`fhLadrilho` + `fhEstante`); os em perspectiva são blocos com divisórias. Paralaxe de janela: o fundo corre mais (12%, 6% e 1,8%). Sem marcas de terceiros nas embalagens.
     - **Fechada:** sem porta de enrolar; a porta fecha, o interior escurece, as pessoas somem e os spots apagam. A máquina continua acesa.
     - **Peso:** cerca de 900 elementos SVG; a rolagem em volta da farmácia ficou mais leve que a do Sorriso Baiano.
+  - **IP Moda masculina (19), Espaço Play Kids (21) e IP Moda feminina (24) por fora e por dentro (8/dez, v=121):** bloco entre os marcadores `/* >>> lojas desenhadas pelas fotos ... */` e `/* <<< ... */` no app.js e no styles.css (classe `.lr`), feito a partir das 14 fotos da noite de 8/dez (20h50). Mesmo sistema da farmácia (centímetros reais, `fhPt`, olho a 1,5 m e 4,8 m antes do vidro); `--rs` é 1 cm na tela e `--rL` a faixa do letreiro. As três salas têm vidro da vitrine à esquerda, poste do meio e porta à direita, com a plaquinha do número no poste da direita (o círculo do número fica à direita da baia, `right:3.5%`). Medidas das fotos de frente, em cm a partir do centro da baia: IP masculina vidro -178 a 49, porta 72 a 184; Play Kids vidro -171 a 24, porta 46 a 165; IP feminina vidro -172 a 51, porta 75 a 181.
+    - **Montagem:** `LOJAS_REAIS[slug](l)` chama `lojaReal(l, {...})` (uma linha no `NA_ORDEM.forEach`). Para voltar uma delas à vitrine genérica, basta tirar a chave dela de `LOJAS_REAIS`.
+    - **Objetos de frente em cm:** `lrG(x, z, corpo)` põe um desenho feito em cm (origem no chão, y negativo para cima) na profundidade z, com a escala da perspectiva. Pisos, paredes e tetos continuam com `fhQ`/`fhPt` (`lrSala()`).
+    - **Manequins:** `lrManequim(id, {f, c, pele:"b"|"z", pose:""|"e"|"d", roupa, sobre, base})` (corpo em `lrCorpo()`, membros com `lrTubo()`, curvas por Catmull-Rom em `lrCR()`/`lrLaco()`/`lrSim()`); roupas por `lrBlusa()` (gola o, polo, v, reta, quadrada; manga curta ou sem), `lrCalca()` (calça, bermuda, short, com cinto) e `lrSaia()`; acessórios `lrCorrente()`, `lrPerolas()`, `lrPulseira()`. Pele branca laqueada ou bronze (`lrPele()`).
+    - **Letreiros vetoriais:** `LR_G` guarda os contornos (Cinzel para a IP, Baloo 2 para o Play Kids, ambas OFL) e a palmeira do logo da IP (vetorizada do logo da loja). Gerados por `ferramentas/letreiros/glifos.py`; não editar à mão. `lrIPLogo()` monta a placa com as posições medidas nas fotos (dourado em relevo com sombra), `lrIPDisco()` a placa redonda luminosa e `pkPlaca()` a placa impressa do Play Kids (raios, piscina de bolinhas, balões, título de letras gordas, faixa vermelha, ingresso individual e os três selos).
+    - **Placas redondas de bandeira:** `lrBandeira()` no poste da direita das duas IP. A mesma `bandeira()` da farmácia gira as duas: agora ela lê `o.pr` (onde o poste está na baia, `offsetLeft`) e `o.raio` (`data-r`, metade do disco em cm).
+    - **Interiores (três planos, paralaxe 12%, 6% e 1,8%):** IP masculina `ipmSala/ipmMeio/ipmFrente` (painel de madeira com roupa dobrada e arara de camisas, logo redondo aceso, vitrine das correntes com bonés, balcão; tablado com quatro manequins e óculos, perfumes, relógios e copos térmicos; expositor de chinelos e arara de cobre com calças cinza pela porta). Play Kids `pkSala/pkMeio/pkFrente` (paredes azul-lavanda, telha vã com caibros, tapete de EVA, cortinas de luzinhas, bolinhas de luz do globo em `.pk-pontos`, cama elástica, piscina de bolinhas com toldo e escorregador, cercadinho com porta de ursinho, cavalinhos, poltrona vermelha, coluna de bolas na rede, estante de brinquedos). IP feminina `ipfSala/ipfMeio/ipfFrente` (parede do fundo dourada, balcão com a vendedora em `.lr-gente`, pendentes de cobre, bolsas, biquínis, arara colorida, parede de folhagem com florzinhas, araras douradas em arco, mesinhas de pés dourados, manequins da porta e cinco manequins na vitrine, palmeira e pendentes de lâmpada em corda de sisal).
+    - **Fachada e calçada:** `lrFachada()` (perfis pretos, reflexos do céu, soleira; na Play Kids a porta de vidro é fixa, com o puxador duplo), `.lr-viga`/`.lr-poste` (CSS, `--x` e `--w` em cm), `.lr-porta` (IP: abre para dentro com a loja aberta e fecha quando ela fecha), `lrCalcadaSvg()` com o banco branco de ferro (`ipmBanco()`), o tapete BEM-VINDO (`lrTapete()`) e os três jipinhos (`pkJipe()`, classe `.pk-jipes`: somem com a loja fechada, como se fossem guardados).
+    - **Fechada:** as luzes `.lr-luz` apagam, a vendedora sai, o interior escurece; os manequins ficam.
+    - **Logos da página da loja:** `assets/logos/ipmodam.webp` e `ipmodaf.webp` (1120×700, empilhados, feitos com o mesmo vetor do letreiro). O `ipmoda.webp` antigo ficou no repositório, sem uso.
+    - **Peso:** 700 a 780 elementos SVG por loja; rolagem medida igual à da farmácia.
   - **tempo:** céu (`sky.js` em canvas), sol e lua que andam com a hora, e a régua de hora no topo, com botão "Agora". As vitrines acendem à noite e as lojas mostram se estão abertas na hora escolhida. O parâmetro `?h=21` abre direto num horário.
   - **caminhar:** a roda do mouse vira passo lateral com inércia; no celular, deslizar na vertical também anda.
   - **Fim da varanda, o Postal:** ver seção 8.
@@ -163,12 +174,12 @@ HANDOFF.md               este documento
 | 5 | Armazém do Shopping | `armazem-do-shopping` | manha |  |
 | 6 | Farmácia Harmonize | `farmacia-harmonize` | manha | vitrine própria desde 8/dez (v=118): fachada e interior fiéis às fotos (seção 5, "Farmácia Harmonize por fora e por dentro"). Salas 29 e 30; máquina de autoatendimento 24h na frente da 30 (v=119) |
 | 7 | Guaratiba Beach | `guaratiba-beach` | moda |  |
-| 8 | IP Moda Acessórios & Variedades | `ip-moda` | moda |  |
-| 9 | IP Moda & Acessórios | `ip-moda-masculina` | moda |  |
+| 8 | IP Moda Acessórios & Variedades | `ip-moda` | moda | vitrine própria desde 8/dez (v=121), loja 24 |
+| 9 | IP Moda & Acessórios | `ip-moda-masculina` | moda | vitrine própria desde 8/dez (v=121), loja 19 |
 | 10 | Tony's Cortinas | `tonys-cortinas` | moda |  |
 | 11 | Leva & Lava | `leva-e-lava` | servicos |  |
 | 12 | UtiliLar | `utililar` | servicos |  |
-| 13 | Espaço Play Kids | `espaco-play-kids` | servicos |  |
+| 13 | Espaço Play Kids | `espaco-play-kids` | servicos | vitrine própria desde 8/dez (v=121), loja 21 |
 | 14 | Instituto Oral+ | `instituto-oral-mais` | servicos |  |
 | 15 | Salão do Shopping | `salao-do-shopping` | servicos |  |
 | 16 | Rui Construções | `rui-construcoes` | servicos |  |
@@ -302,6 +313,8 @@ Precisam de `google-chrome` headless e sobem um servidor local na porta 8765, se
 
 - `run2.sh 1440 820 nome b-<slug>`: print do computador centralizado numa loja. Salva `h-nome.jpg`.
 - `runp.sh 390 844 nome <p> <hora>`: print do postal na posição `p` (0 = começo do fim da varanda, ~0.35 = frente, 1 = verso) e na hora informada. Salva `p-nome.jpg`.
+- `multi.mjs W H hora tag:b-<slug>[:aberta|fechada][:deslocamento]`: várias fotos numa sessão só do Chrome (servidor já rodando). `aberta` força a loja aberta; o deslocamento (em telas, ex.: 0.3) tira a loja do centro para ver a paralaxe e as placas de bandeira. Salva `m-tag.jpg`.
+- `peca.mjs "<seletor>" largura altura saida.png`: fotografa um pedaço isolado e grande (ex.: a placa do Play Kids).
 - Medidas padrão: celular 390×844 e computador 1440×820.
 
 ---

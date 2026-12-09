@@ -1280,3 +1280,95 @@ html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after
 .loja-alerta.ok .alerta-pulso{background:#6FD08C;box-shadow:0 0 0 0 rgba(111,208,140,.6);animation-name:alertaPulsoOk}
 @keyframes alertaPulsoOk{70%{box-shadow:0 0 0 9px rgba(111,208,140,0)}100%{box-shadow:0 0 0 0 rgba(111,208,140,0)}}
 .dir-top small .dt-aut{color:#2E7D4A}
+/* >>> lojas desenhadas pelas fotos */
+/* ---------- IP Moda masculina (19), Espaço Play Kids (21) e IP Moda feminina (24) por fora e por dentro (8/dez, fotos da noite) ----------
+   Mesmo sistema da farmácia: --rs é o tamanho de 1 cm na tela (da viga, a 2,92 m, ao chão); o letreiro fica acima da viga,
+   a vitrine é o vão inteiro da fachada (vidro, poste do meio e porta) e os postes, a viga e a porta ficam por cima. */
+.lr{--rL:14.6svh;--rs:calc((var(--floorTop) - var(--shopTop) - var(--rL)) / 292)}
+@media (min-width:700px){.lr{--rL:13.8vh}}
+.lr .lr-letreiro{position:absolute;z-index:2;left:calc(11px + 1.4%);right:calc(11px + 1.4%);top:calc(var(--shopTop) + 3.4svh);bottom:calc(100% - var(--floorTop) + 292 * var(--rs));
+  filter:brightness(calc(.78 + var(--dia) * .22 + var(--noite) * .4)) drop-shadow(calc(var(--sx) * -8px) 8px 8px rgba(20,10,0,calc(var(--so) * .8)))}
+/* IP Moda: placa branca com moldura de latão e as letras douradas em relevo */
+.lr .ip-placa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1.2svh 2.2% .9svh;
+  background:linear-gradient(#ffffff,#f8f7f2 60%,#efede6);border:max(2px,.42svh) solid #b8933f;border-image:linear-gradient(180deg,#f3dc95,#b38a37 40%,#e6c97a 60%,#8f6c27) 1}
+.lr .ip-logo{display:block;width:100%;height:100%;overflow:visible}
+/* Play Kids: a placa impressa, redesenhada em vetor */
+.lr .pk-placa{position:absolute;inset:0;overflow:hidden;border-radius:2px;box-shadow:0 0 0 max(1.5px,.22svh) #20305e}
+.lr .pk-svg{display:block;width:100%;height:100%}
+/* hastes com os refletores pretos que iluminam a placa de cima */
+.lr .lr-haste{position:absolute;bottom:97%;width:2px;height:4.4svh;background:linear-gradient(90deg,#3a3a3a,#0e0e0e);transform-origin:50% 100%}
+.lr .lr-haste.e{left:15%;transform:rotate(-26deg)}.lr .lr-haste.d{right:15%;transform:rotate(26deg)}
+.lr .lr-haste::after{content:"";position:absolute;left:50%;top:-3px;width:13px;height:7px;border-radius:2px;background:linear-gradient(#2e2e2e,#0f0f0f);transform:translateX(-50%);
+  box-shadow:0 4px 7px rgba(255,240,205,calc(var(--noite) * .95)),inset 0 -2px 0 rgba(255,248,226,calc(.25 + var(--noite) * .7))}
+/* câmeras de segurança (a preta giratória da IP masculina, os domos brancos, a de bala do Play Kids) */
+.lr .lr-camera{position:absolute;right:-3.4%;top:6%;width:2.4svh;height:2.4svh;border-radius:30% 30% 50% 50%;
+  background:radial-gradient(circle at 50% 64%,#111 0 20%,#454545 22% 28%,transparent 30%),linear-gradient(#f4f4f1,#cdcdc8);box-shadow:0 2px 3px rgba(0,0,0,.35);filter:brightness(calc(.55 + var(--dia) * .45 + var(--noite) * .2))}
+.lr .lr-camera.preta{background:radial-gradient(circle at 50% 64%,#7a8a99 0 14%,#060606 16% 30%,transparent 32%),linear-gradient(#2e2e2e,#0c0c0c)}
+.lr .lr-camera.bala{right:auto;left:-3.4%;top:34%;width:3.2svh;height:1.5svh;border-radius:2px 45% 45% 2px}
+/* à noite, a luz dos dois refletores desce pela placa */
+.lr .lr-luz-placa{position:absolute;z-index:5;pointer-events:none;left:calc(11px + 1.4%);right:calc(11px + 1.4%);top:calc(var(--shopTop) + 3.4svh);bottom:calc(100% - var(--floorTop) + 292 * var(--rs));
+  background:radial-gradient(ellipse 30% 95% at 24% 0,rgba(255,246,226,.5),rgba(255,246,226,0) 80%),radial-gradient(ellipse 30% 95% at 76% 0,rgba(255,246,226,.5),rgba(255,246,226,0) 80%);opacity:calc(var(--noite) * .85)}
+.lr.pk .lr-luz-placa{opacity:calc(var(--noite) * .55)}
+/* o vão da fachada e o interior em três planos (o fundo escorrega mais, como numa janela de verdade) */
+.lr .vitrine{left:11px;right:11px;top:calc(var(--floorTop) - 268 * var(--rs));bottom:calc(100% - var(--floorTop));padding:0;background:#1d1b19;box-shadow:none}
+.lr .vitrine .vidro,.lr .enrolar{display:none}
+.lr .interior{background:#e8e2d6;filter:brightness(calc(.84 + var(--dia) * .1 + var(--noite) * .2))}
+.lr.pk .interior{background:#a9b8e6}
+.lr .interior svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lr .interior > .pl-fundo{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -12%),0,0)}
+.lr .interior > .pl-gente{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -6%),0,0)}
+.lr .interior > .pl-frente{left:-14%;right:-14%;transform:translate3d(calc(var(--px,0) * -1.8%),0,0)}
+.lr .lr-luz{opacity:calc(.3 + var(--noite) * .7)}
+.lr .pk-pontos{opacity:calc(.12 + var(--noite) * .88)}
+/* fechada: as luzes apagam, a vendedora sai e o interior escurece; os manequins continuam na vitrine */
+.lr.fechada .interior{filter:brightness(calc(.24 + var(--dia) * .34)) saturate(.75)}
+.lr.fechada :is(.lr-luz,.lr-gente){opacity:0}
+.lr.fechada .pl-gente{opacity:1}
+/* fachada fixa: reflexos do céu, perfis pretos do vidro e soleira; a calçada na frente (banco, tapete, jipinhos) */
+.lr .lr-fachada,.lr .lr-calcada{position:absolute;left:11px;top:calc(var(--floorTop) - 292 * var(--rs));width:calc(100% - 22px);height:calc(306 * var(--rs));pointer-events:none;overflow:hidden}
+.lr .lr-fachada{z-index:6;filter:brightness(calc(.56 + var(--dia) * .44 + var(--noite) * .16))}
+.lr .lr-calcada{z-index:7;height:calc(324 * var(--rs));filter:brightness(calc(.5 + var(--dia) * .5 + var(--noite) * .38))}
+.lr .lr-reflexo{opacity:calc(.06 + var(--dia) * .15)}
+.lr .lr-ceu{opacity:calc(var(--dia) * .5)}
+.lr .lr-ceu-a{stop-color:var(--ceu);stop-opacity:.7}
+.lr .lr-ceu-b{stop-color:var(--ceu);stop-opacity:0}
+.lr .lr-viga{position:absolute;z-index:6;left:11px;right:11px;top:calc(var(--floorTop) - 293 * var(--rs));height:calc(26 * var(--rs));
+  background:linear-gradient(rgba(255,222,186,.12),rgba(0,0,0,0) 40%,rgba(0,0,0,.45)),var(--tex-madeira) 0 0/380px auto,#2f1d12;box-shadow:0 3px 6px rgba(0,0,0,.35);
+  filter:brightness(calc(.36 + var(--dia) * .5 + var(--noite) * .26))}
+.lr .lr-poste{position:absolute;z-index:6;left:calc(50% + (var(--x) - var(--w) / 2) * var(--rs));width:calc(var(--w) * var(--rs));top:calc(var(--floorTop) - 278 * var(--rs));bottom:calc(100% - var(--floorTop));
+  background:linear-gradient(to right,rgba(255,222,186,.14),rgba(0,0,0,0) 35%,rgba(0,0,0,.52)),var(--tex-madeira-v) 0 0/auto 700px,#2f1d12;
+  filter:brightness(calc(.38 + var(--dia) * .48 + var(--noite) * .26));box-shadow:2px 0 4px rgba(0,0,0,.3)}
+.lr .lr-poste::after{content:"";position:absolute;left:-5%;right:-5%;bottom:0;height:calc(18 * var(--rs));background:linear-gradient(#232323,#0e0e0e)}
+/* portas de vidro: abertas para dentro com a loja aberta; fecham quando ela fecha (a do Play Kids fica sempre fechada) */
+.lr .lr-porta{position:absolute;z-index:6;bottom:calc(100% - var(--floorTop) + 1 * var(--rs));height:calc(260 * var(--rs));border:calc(1.4 * var(--rs)) solid rgba(196,206,212,.55);
+  background:linear-gradient(112deg,rgba(255,255,255,.32) 0 16%,rgba(255,255,255,.05) 16% 50%,rgba(255,255,255,.18) 50% 56%,rgba(255,255,255,.04) 56%),rgba(170,196,208,.12);
+  transition:transform 1.3s cubic-bezier(.55,0,.2,1)}
+.lr .lr-porta i{position:absolute;top:30%;width:calc(2.6 * var(--rs));height:34%;border-radius:3px;background:linear-gradient(90deg,#f1f3f4,#9ba3a8);box-shadow:1px 1px 2px rgba(0,0,0,.35)}
+.lr .ipm-porta{left:calc(50% + 73 * var(--rs));width:calc(110 * var(--rs));transform-origin:0 50%;transform:perspective(calc(480 * var(--rs))) rotateY(66deg)}
+.lr .ipm-porta i{right:5%}
+.lr .ipf-porta{left:calc(50% + 76 * var(--rs));width:calc(104 * var(--rs));transform-origin:100% 50%;transform:perspective(calc(480 * var(--rs))) rotateY(-66deg)}
+.lr .ipf-porta i{left:5%}
+.lr.fechada :is(.ipm-porta,.ipf-porta){transform:perspective(calc(480 * var(--rs))) rotateY(0deg)}
+/* os jipinhos de aluguel ficam na calçada só com a loja aberta (à noite, fechada, eles são guardados) */
+.lr .pk-jipes{transition:opacity 1.2s ease}
+.lr.pk.fechada .pk-jipes{opacity:0}
+.lr .pk-puxador{filter:brightness(calc(.7 + var(--dia) * .3 + var(--noite) * .3))}
+/* placa redonda luminosa da IP, de bandeira, no poste da direita */
+.lr .lr-bandeira{position:absolute;z-index:8;left:calc(50% + 201 * var(--rs));top:calc(var(--floorTop) - 292 * var(--rs));width:calc(76 * var(--rs));height:calc(58 * var(--rs));transform-origin:0 50%;pointer-events:none}
+.lr .lr-braco{position:absolute;left:0;top:44%;width:calc(18 * var(--rs));height:12%;background:linear-gradient(#f1d78f,#a8842f);box-shadow:0 2px 3px rgba(0,0,0,.28);filter:brightness(calc(.5 + var(--dia) * .5 + var(--noite) * .2))}
+.lr .lr-disco{position:absolute;left:calc(16 * var(--rs));top:0;height:100%;aspect-ratio:1;transform-origin:50% 50%;transform:translateX(calc(-14 * var(--rs))) scaleX(.48);will-change:transform}
+.lr .lr-disco svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3)) brightness(calc(.6 + var(--dia) * .38 + var(--noite) * .36))}
+.lr:not(.fechada) .lr-disco svg{filter:drop-shadow(0 0 calc(1px + var(--noite) * 8px) rgba(255,236,190,calc(.15 + var(--noite) * .6))) brightness(calc(.7 + var(--dia) * .3 + var(--noite) * .42))}
+/* a plaquinha Aberto/Fechado pendurada na porta e o número no poste da direita, onde fica a plaquinha de verdade */
+.lr .aviso{left:calc(50% + 104 * var(--rs));top:calc(var(--floorTop) - 236 * var(--rs))}
+.lr.pk .aviso{left:calc(50% + 100 * var(--rs))}
+.lr .numero{left:auto;right:3.5%;top:calc(var(--floorTop) - 212 * var(--rs))}
+.lr .reflexo{left:3%;right:3%;background:linear-gradient(to bottom,#f1e2c4,rgba(255,255,255,0) 85%)}
+.lr.pk .reflexo{background:linear-gradient(to bottom,#b9c6f0,rgba(255,255,255,0) 85%)}
+.lr .derrame{background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(255,226,170,.62),rgba(255,226,170,0) 70%)}
+.lr.pk .derrame{background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(214,224,255,.6),rgba(214,224,255,0) 70%)}
+.lr:hover .vitrine,.lr:focus-visible .vitrine,.lr:active .vitrine{transform:none;box-shadow:none}
+.lr:hover :is(.ip-placa,.pk-placa){outline:2px solid var(--amarelo);outline-offset:-2px}
+.lr:focus-visible .lr-letreiro{outline:4px solid var(--amarelo);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.lr .lr-porta{transition:none}}
+/* <<< lojas desenhadas pelas fotos */
