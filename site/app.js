@@ -1800,7 +1800,7 @@ const LOJAS_REAIS = {
     fachada: lrFachada({ id: "ipmF", vidros: [[-178, 49]], portas: [[72, 184]] }),
     postes: [[-198, 40], [60, 23], [201, 34]],
     porta: `<span class="lr-porta ipm-porta" aria-hidden="true"><i></i></span>`,
-    calcada: lrCalcadaSvg(lrG(-150, -26, ipmBanco()) + lrTapete(86, 176)), extra: lrBandeira(0) }),
+    calcada: lrCalcadaSvg(lrG(-94, -26, `<g transform="scale(.88)">${ipmBanco()}</g>`) + lrTapete(78, 146)), extra: lrBandeira(0) }),
   "espaco-play-kids": l => lojaReal(l, { cls: "pk",
     letreiro: `<div class="lr-letreiro pk-letreiro" aria-hidden="true"><span class="lr-haste e"></span><span class="lr-haste d"></span><span class="pk-placa">${pkPlaca()}</span></div><span class="lr-luz-placa" aria-hidden="true"></span>`,
     sala: pkSala(), meio: pkMeio(), frente: pkFrente(),
@@ -1808,13 +1808,13 @@ const LOJAS_REAIS = {
       extra: `<rect x="47" y="-262" width="5" height="10" fill="#c9cdd0"/><rect x="47" y="-12" width="5" height="10" fill="#c9cdd0"/><rect x="158" y="-262" width="5" height="10" fill="#c9cdd0"/><rect x="158" y="-12" width="5" height="10" fill="#c9cdd0"/>` +
         `<g class="pk-puxador"><path d="M62 -84V-162M68 -84V-162" stroke="#d9dde0" stroke-width="2.4" stroke-linecap="round"/><path d="M62 -94h6M62 -152h6" stroke="#9aa1a6" stroke-width="2"/><rect x="48" y="-122" width="6" height="12" rx="1" fill="#1d1e20"/></g>` }),
     postes: [[-189, 36], [35, 22], [188, 46]],
-    calcada: lrCalcadaSvg(`<g class="pk-jipes">${[[-152, "#cf2422", "#a51a18"], [-74, "#e8409c", "#c22a7e"], [4, "#e8409c", "#c22a7e"]].map(([x, c1, c2]) => lrG(x, -30, `<g transform="scale(.86)">${pkJipe(c1, c2)}</g>`)).join("")}</g>`) }),
+    calcada: lrCalcadaSvg(`<g class="pk-jipes">${[[-122, -30, "#cf2422", "#a51a18"], [12, -30, "#e8409c", "#c22a7e"], [-55, -40, "#e8409c", "#c22a7e"]].map(([x, z, c1, c2]) => lrG(x, z, `<g transform="scale(.8)">${pkJipe(c1, c2)}</g>`)).join("")}</g>`) }),
   "ip-moda": l => lojaReal(l, { cls: "ipf",
     letreiro: lrIPLetreiro(1, "ipfL"), sala: ipfSala(), meio: ipfMeio(), frente: ipfFrente(),
     fachada: lrFachada({ id: "ipfF", vidros: [[-172, 51]], portas: [[75, 181]] }),
     postes: [[-197, 40], [63, 24], [198, 34]],
     porta: `<span class="lr-porta ipf-porta" aria-hidden="true"><i></i></span>`,
-    calcada: lrCalcadaSvg(lrTapete(88, 178)), extra: lrBandeira(1) }),
+    calcada: lrCalcadaSvg(lrTapete(80, 148)), extra: lrBandeira(1) }),
 };
 /* <<< lojas desenhadas pelas fotos */
 NA_ORDEM.forEach((l, i) => {
