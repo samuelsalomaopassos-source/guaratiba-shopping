@@ -118,6 +118,14 @@ HANDOFF.md               este documento
     - **Fechada:** as luzes `.lr-luz` apagam, a vendedora sai, o interior escurece; os manequins ficam.
     - **Logos da página da loja:** `assets/logos/ipmodam.webp` e `ipmodaf.webp` (1120×700, empilhados, feitos com o mesmo vetor do letreiro). O `ipmoda.webp` antigo ficou no repositório, sem uso.
     - **Peso:** 700 a 780 elementos SVG por loja; rolagem medida igual à da farmácia.
+  - **Grupo Guaratiba (loja 3) por fora e por dentro (11/dez, v=125):** no mesmo bloco `.lr`, funções `gg*` no app.js e regras `.lr.gg`/`.gg-*` no styles.css, feitas a partir das fotos IMG_2114 a 2126 e dos vídeos IMG_2123 e IMG_2128 do prédio do grupo (enviados pelo Samuel em 11/dez). Sala: `GG {XL:-205, XR:205, T:320, ZF:560}`.
+    - **Letreiro:** `ggLetreiro()` junta o vidro do andar de cima (`ggSobrado()`: céu de dia, luz quente à noite, caibros e juntas) e a placa azul `ggPlaca()`, desenhada nas posições da placa real (4,4 x 1). O azul é o fundo do elemento e o desenho fica centralizado: em faixa mais comprida a placa só alonga. Ela ocupa até 78% da faixa (`min(78cqh, 22.7cqw)`, container query); o resto é o vidro de cima. O símbolo é `ggSimbolo()`: dois anéis "G", o azul é o laranja girado 180° e a diagonal laranja é redesenhada por cima, para o encaixe.
+    - **Fachada:** `ggFachada()` (caixilho grafite #4a4845, bandeira de quatro vidros, vidros fixos e o revestimento grafite nas laterais, que aparece nas telas largas), `ggBasculantes()` (três basculantes `.gg-basc` que abrem para fora com a loja aberta e fecham com ela fechada) e a porta preta de vidro `.gg-porta` (dobradiça à direita, abre para fora).
+    - **Interior (três planos):** `ggSala()` (forro de esteira com caibros roliços e vigas de eucalipto, paredes verde-oliva com o mural de folhas amarelas `ggFolha()`, "GRUPO | GUARATIBA" com o símbolo na parede do fundo, quadros, arandelas e a escada flutuante branca com guarda-corpo de vidro), `ggMeio()` (figueira, recepcionista e notebook, balcão de pedra rústica `ggPedra()` com o GG aceso e pilares de madeira de demolição, luminária de bambu trançado e pendente de palha) e `ggFrente()` (mesa rústica, poltrona branca e o sino de bronze no quadro de madeira, `ggSino()`, que balança quando o mouse passa pela loja).
+    - **Calçada:** `ggCalcada()`, duas ânforas de barro (`ggVaso()`), uma com arbusto e outra com areca.
+    - **Composição:** o GG do balcão, o notebook e a recepcionista ficam no vão da porta aberta, para aparecerem em qualquer tela; a placa Aberto/Fechado fica à direita deles.
+    - **Fechada:** basculantes e porta fecham, o interior escurece, a recepcionista sai e as luzes apagam.
+    - **Peso:** cerca de 400 elementos na baia.
   - **tempo:** céu (`sky.js` em canvas), sol e lua que andam com a hora, e a régua de hora no topo, com botão "Agora". As vitrines acendem à noite e as lojas mostram se estão abertas na hora escolhida. O parâmetro `?h=21` abre direto num horário.
   - **caminhar:** a roda do mouse vira passo lateral com inércia; no celular, deslizar na vertical também anda.
   - **Fim da varanda, o Postal:** ver seção 8.
@@ -187,7 +195,7 @@ HANDOFF.md               este documento
 | 17 | Ancorp | `ancorp` | servicos |  |
 | 18 | Empório Raízes da Terra | `emporio-raizes-da-terra` | manha |  |
 | 19 | Klar Tech | `klar-tech` | servicos |  |
-| 20 | Grupo Guaratiba | `grupo-guaratiba` | servicos |  |
+| 20 | Grupo Guaratiba | `grupo-guaratiba` | servicos | vitrine própria desde 11/dez (v=125), loja 3 |
 | 21 | Imóveis Estruturar | `imoveis-estruturar` | servicos |  |
 | 22 | Acarajé Costa Baiana | `acaraje-costa-baiana` | noite |  |
 | 23 | Pastelão Paulista | `pastelao-paulista` | noite |  |
@@ -293,7 +301,7 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
    - [ ] as datas e a programação de Natal, Réveillon e Carnaval (trocar na `AGENDA`; o postal atualiza sozinho);
    - [ ] a foto aérea do shopping, se vier.
 3. **Sites personalizados das lojas:** reunião e site pronto até 8/dez (modelo: La Taverna).
-4. **Sorriso Baiano:** confirmar o horário real com a dona (o cadastrado desde a v=112, 7h–19h todos os dias, é estimado; ela funciona do fim da tarde para a noite). Trocar `h` e tirar `est` no `data.js`.
+4. **Sorriso Baiano:** confirmar o horário real com a dona (o cadastrado desde a v=124, 7h–22h todos os dias, ainda é estimado; a v=124 foi feita só na `main` pela sessão da nuvem e passou para a `fonte` em 11/dez, junto com a v=125; ela funciona do fim da tarde para a noite). Trocar `h` e tirar `est` no `data.js`.
 5. **Revisão de segurança `lancar-site` antes de 10/dez:**
    - [ ] o `robots.txt` aponta o sitemap para `guaratiba-shopping.netlify.app` (endereço antigo). Trocar para o endereço real (GitHub Pages ou domínio final) e conferir o `sitemap.xml`;
    - [ ] o `netlify.toml` tem os cabeçalhos de segurança (CSP etc.), mas o GitHub Pages NÃO aplica cabeçalhos. Avaliar: CSP por `<meta>` no `index.html`, ou mudar de hospedagem / usar Cloudflare na frente se tiver domínio próprio;

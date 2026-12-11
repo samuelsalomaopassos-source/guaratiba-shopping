@@ -1776,6 +1776,219 @@ function ipfFrente() {
 /* placa redonda luminosa da IP, de bandeira, presa no poste da direita (gira conforme a caminhada; ver profundidade()) */
 const lrBandeira = fem => `<span class="lr-bandeira" data-r="29" aria-hidden="true"><i class="lr-braco"></i><span class="lr-disco">${lrIPDisco(fem)}</span></span>`;
 /* a baia de uma loja desenhada pelas fotos: letreiro próprio, o interior em três planos, a fachada fixa por cima */
+/* ---------- Grupo Guaratiba (loja 3) por fora e por dentro (11/dez, fotos e vídeos de 11/dez) ----------
+   O prédio é de vidro, com dois andares e moldura grafite. Na varanda entra só o vão do meio, na mesma altura das outras lojas.
+   Acima da viga, a faixa do letreiro é o vidro do andar de cima (com os caibros roliços no alto) e a placa azul na base, como na
+   fachada. Abaixo: a bandeira de quatro vidros, as três basculantes abertas (fecham com a loja fechada) e a porta preta.
+   Por dentro (mesma câmera das outras lojas): teto de esteira com caibros roliços e terças, a escada flutuante com guarda-corpo
+   de vidro subindo pela parede da esquerda, o mural de folhas amarelas com o GG e as letras brancas, o balcão de pedra com o GG
+   aceso, os pendentes de palha, a figueira, a poltrona branca, a mesa de madeira maciça e o sino de bronze ao lado da porta
+   (ele balança quando o mouse passa). */
+const GG = { XL: -205, XR: 205, T: 320, ZF: 560 };
+const GG_PAR = { F: "#5b5c53", E: "#55564e", D: "#5f6057" };
+/* o símbolo: dois anéis em "G"; o segundo é o primeiro girado 180°, e a diagonal de cada um passa por cima da ponta do outro.
+   Unidades do desenho: anéis de raio 40 (no meio do traço), centros em x = -36 e x = 36; o todo mede 171 x 99. */
+const GG_G = "M-36 0H-15Q-6 0 -1.4 20A40 40 0 1 1 -5.4 -25.7";
+const ggSimbolo = (c1, c2, w = 19) => `<g fill="none" stroke-width="${w}" stroke-linejoin="round"><path d="${GG_G}" stroke="${c1}"/><path d="${GG_G}" transform="rotate(180)" stroke="${c2}"/><path d="M-15 0Q-6 0 -1.4 20" stroke="${c1}"/></g>`;
+/* a placa azul da fachada: símbolo, divisória, nome em duas linhas, @ e telefone, nas posições da foto (placa real de 4,4 x 1).
+   O azul é o fundo do elemento e o desenho fica centralizado: se a faixa for mais comprida, a placa só fica mais longa */
+function ggPlaca() {
+  return `<span class="gg-placa"><svg viewBox="0 0 440 100" aria-hidden="true" focusable="false">
+    <g transform="translate(141 38) scale(.567)">${ggSimbolo("#e99a35", "#2aa0ba")}</g><path d="M204 21V57" stroke="#e8e5dc" stroke-width="1.4"/>
+    <g font-family="Jost,system-ui,sans-serif" font-weight="500" fill="#ece8dd"><text x="214" y="38" font-size="27" textLength="85" lengthAdjust="spacingAndGlyphs">GRUPO</text><text x="214" y="61" font-size="27" textLength="137" lengthAdjust="spacingAndGlyphs">GUARATIBA</text>
+    <text x="92" y="88" font-size="12.5" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#dde3f0">@grupoguaratiba</text><text x="277" y="88" font-size="12.5" font-weight="700" textLength="71" lengthAdjust="spacingAndGlyphs" fill="#fff">73 99820-9084</text></g></svg></span>`;
+}
+/* o vidro do andar de cima, acima da placa: reflexo do céu, juntas, o forro de esteira e os caibros roliços vistos pelo vidro.
+   preserveAspectRatio="none" porque a faixa muda de proporção conforme a tela (só tem retas e degradês) */
+function ggSobrado() {
+  let cai = ""; for (let x = 16; x < 440; x += 36) cai += `M${x} 6V19`;
+  return `<svg class="gg-sobrado" viewBox="0 0 440 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>
+      <linearGradient id="ggVidroS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lr-ceu-a"/><stop offset="1" stop-color="#1a2830" stop-opacity=".2"/></linearGradient>
+      ${csLin("ggNoiteS", [[0, "#ffcf8a", .85], [1, "#a8642a", .15]])}</defs>
+    <rect width="440" height="60" fill="#23313a"/><rect class="gg-acesa" width="440" height="60" fill="url(#ggNoiteS)"/><rect class="gg-ceu" width="440" height="60" fill="url(#ggVidroS)"/>
+    <rect width="440" height="6" fill="#5e4a33"/><path d="${cai}" stroke="#b08a59" stroke-width="5.6" stroke-linecap="round"/><path d="${cai}" transform="translate(-1.2 0)" stroke="#e2c796" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M110 0V60M220 0V60M330 0V60" stroke="#11171b" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
+    <path d="M24 60L84 0H112L52 60ZM246 60L292 0H304L258 60Z" fill="#fff" opacity=".08"/></svg>`;
+}
+const ggLetreiro = () => `<div class="lr-letreiro gg-letreiro" aria-hidden="true">${ggSobrado()}${ggPlaca()}</div>`;
+/* fachada fixa: bandeira de quatro vidros, vidros fixos embaixo das basculantes, montantes e travessas grafite.
+   As basculantes (.gg-basc) e a porta (.gg-porta) são elementos à parte, para abrir e fechar com transição. */
+function ggFachada() {
+  const G = "#4a4845", Y = y => -y;
+  const vid = [[-190, 212, 190, 262], [-190, 4, -2, 110], [95, 4, 190, 110]];
+  let ceu = "", ref = "";
+  vid.forEach(([a, y0, b, y1]) => {
+    const w = b - a;
+    ceu += `<rect x="${a}" y="${Y(y1)}" width="${w}" height="${Math.min(110, y1 - y0)}" fill="url(#ggFCeu)"/>`;
+    ref += `<path d="M${a + w * .08} ${Y(y0)}L${a + w * .2} ${Y(y0)}L${a + w * .36} ${Y(y1)}L${a + w * .24} ${Y(y1)}Z"/><path d="M${a + w * .62} ${Y(y0)}L${a + w * .66} ${Y(y0)}L${a + w * .82} ${Y(y1)}L${a + w * .78} ${Y(y1)}Z"/>`;
+  });
+  // as laterais fora do vidro são o revestimento grafite do prédio (em telas largas aparecem; sem isso, via-se o fundo da sala)
+  let f = `<rect x="-420" y="-268" width="230" height="268"/><rect x="190" y="-268" width="230" height="268"/><rect x="-190" y="-213" width="380" height="6"/><rect x="-190" y="-268" width="380" height="6"/>`;
+  [-97, -2, 93].forEach(x => f += `<rect x="${x}" y="-262" width="4" height="${x === -97 ? 49 : 262}"/>`);
+  f += `<rect x="-97" y="-207" width="4" height="207"/><rect x="-190" y="-114" width="188" height="4"/><rect x="95" y="-114" width="95" height="4"/>`;
+  return `<svg class="lr-fachada" viewBox="-420 -292 840 306" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="ggFCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lr-ceu-a"/><stop offset="1" class="lr-ceu-b"/></linearGradient></defs>
+    <g class="lr-ceu">${ceu}</g><g class="lr-reflexo" fill="#fff">${ref}</g><g fill="${G}">${f}</g><rect x="-190" y="-4" width="380" height="4" fill="#2a2928"/><rect x="0" y="-1.4" width="93" height="1.4" fill="#77736c"/></svg>`;
+}
+const ggBasculantes = () => [[-143.5, 93], [-49.5, 93], [143.5, 91]].map(([x, w]) => `<span class="gg-basc" style="--x:${x};--w:${w}" aria-hidden="true"></span>`).join("");
+
+/* uma folha do mural (traço amarelo sobre a parede): contorno, nervura do meio e nervuras paralelas.
+   p(u, v) leva da parede para a tela; o miolo tem a cor da parede, para a folha da frente cobrir a de trás, como no mural */
+function ggFolha(p, u, v, L, ang, W, cor) {
+  const a = ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const P = (t, o) => { const w = W * Math.sin(Math.PI * Math.pow(Math.min(1, t), .7)) * o + .07 * L * Math.sin(Math.PI * t);
+    const [x, y] = p(u + t * L * ca - w * sa, v + t * L * sa + w * ca); return `${r1(x)} ${r1(y)}`; };
+  let c = "M" + P(0, 0);
+  for (let t = .07; t <= 1.001; t += .07) c += "L" + P(t, 1);
+  for (let t = .93; t > 0; t -= .07) c += "L" + P(t, -1);
+  let n = "M" + P(0, 0); for (let t = .125; t <= 1.001; t += .125) n += "L" + P(t, 0);
+  for (let t = .1; t < .86; t += .068) n += `M${P(t, 0)}L${P(t + .1, .95)}M${P(t, 0)}L${P(t + .1, -.95)}`;
+  return `<path d="${c}Z" fill="${cor}" stroke="#d6aa38" stroke-width="1.25" stroke-linejoin="round"/><path d="${n}" fill="none" stroke="#d6aa38" stroke-width=".9"/>`;
+}
+function ggSala() {
+  const R = rnd(330), { XL, XR, T, ZF } = GG;
+  let defs = csHalo("ggHaloS", "#ffdca6", .8) + `<clipPath id="ggClipF"><path d="${fhQ([[XL, 0, ZF], [XL, T, ZF], [XR, T, ZF], [XR, 0, ZF]])}"/></clipPath><clipPath id="ggClipD"><path d="${fhQ([[XR, 0, 0], [XR, T, 0], [XR, T, ZF], [XR, 0, ZF]])}"/></clipPath>`;
+  let s = lrSala(R, { XL, XR, T, ZF, teto: "#7a5a37", parE: GG_PAR.E, parD: GG_PAR.D, fundo: GG_PAR.F, piso: "#8c8d89", junta: 120, cJunta: "#a1a29e" });
+  // teto de esteira: as taliscas finas atravessadas
+  let est = ""; for (let z = 4; z < ZF; z += 7) est += `M${fhXY(XL, T - .3, z)}L${fhXY(XR, T - .3, z)}`;
+  s += `<path d="${est}" stroke="#4f3921" stroke-width=".55" opacity=".6"/>`;
+  // o mural de folhas amarelas: no fundo e na parede da direita (cada parede recortada no próprio plano)
+  const pF = (u, v) => fhPt(u, v, ZF - .5), pD = (u, v) => fhPt(XR - .5, v, u);
+  s += `<g clip-path="url(#ggClipF)">${[[-200, 30, 190, 62, 32], [-110, 170, 150, 28, 26], [-30, -10, 210, 84, 34], [70, 20, 180, 112, 30], [150, -20, 240, 96, 36], [200, 150, 160, 150, 28], [-60, 210, 150, 12, 24]].map(f => ggFolha(pF, ...f, GG_PAR.F)).join("")}</g>`;
+  s += `<g clip-path="url(#ggClipD)">${[[40, 10, 220, 68, 36], [150, -20, 250, 58, 40], [250, 40, 210, 82, 36], [330, 130, 180, 48, 32], [420, -10, 240, 76, 38], [470, 160, 170, 112, 30], [90, 180, 170, 30, 30], [200, 210, 150, 122, 28], [530, 50, 180, 96, 30]].map(f => ggFolha(pD, ...f, GG_PAR.D)).join("")}</g>`;
+  s += `<path fill="#000" opacity=".1" d="${fhQ([[XR, 0, 0], [XR, T, 0], [XR, T, ZF], [XR, 0, ZF]])}"/>`;
+  // o GG e as letras brancas em relevo no fundo, sobre o mural
+  const nome = (cor, d) => `<g font-family="Jost,system-ui,sans-serif" font-weight="500" fill="${cor}" transform="translate(${d} ${d})"><text x="78" y="-197" font-size="21" textLength="64" lengthAdjust="spacingAndGlyphs">GRUPO</text><text x="78" y="-174" font-size="21" textLength="106" lengthAdjust="spacingAndGlyphs">GUARATIBA</text></g>`;
+  s += lrG(-16, ZF - 1, `<g transform="translate(31 -195) scale(.36)"><g transform="translate(5 5)" opacity=".45">${ggSimbolo("#22231f", "#22231f")}</g>${ggSimbolo("#dc8a3b", "#2262c6")}</g><path d="M70 -215V-175" stroke="#ecebe5" stroke-width="2.2"/>${nome("#272823", 1.6)}${nome("#f3f2ed", 0)}`);
+  // quadros e arandelas na parede da esquerda, acima da escada
+  [[150, 214, 196, 252], [300, 362, 248, 304]].forEach(([za, zb, ya, yb]) => {
+    s += `<path fill="#7d6436" d="${fhQ([[XL + .5, ya, za], [XL + .5, yb, za], [XL + .5, yb, zb], [XL + .5, ya, zb]])}"/>`;
+    s += `<path fill="#22211d" d="${fhQ([[XL + 1, ya + 5, za + 4], [XL + 1, yb - 5, za + 4], [XL + 1, yb - 5, zb - 4], [XL + 1, ya + 5, zb - 4]])}"/>`;
+    s += `<path fill="#a07a3a" opacity=".55" d="${fhQ([[XL + 1.2, ya + 14, za + 18], [XL + 1.2, yb - 12, za + 26], [XL + 1.2, yb - 18, zb - 16], [XL + 1.2, ya + 18, zb - 22]])}"/>`;
+  });
+  [[250, 232], [410, 288]].forEach(([z, y]) => {
+    const [a, b] = fhPt(XL + 1, y, z), k = fhK(z);
+    s += `<g class="lr-luz"><path fill="url(#ggHaloS)" d="M${r1(a - 2 * k)} ${r1(b - 3 * k)}L${r1(a + 7 * k)} ${r1(b - 34 * k)}L${r1(a - 9 * k)} ${r1(b - 34 * k)}ZM${r1(a - 2 * k)} ${r1(b + 3 * k)}L${r1(a + 7 * k)} ${r1(b + 34 * k)}L${r1(a - 9 * k)} ${r1(b + 34 * k)}Z"/></g><rect x="${r1(a - 3 * k)}" y="${r1(b - 5 * k)}" width="${r1(5 * k)}" height="${r1(10 * k)}" fill="#141414"/>`;
+  });
+  // vão da escada no forro (fundo, à esquerda), caibros roliços e as duas terças
+  s += `<path fill="#2b231a" d="${fhQ([[XL, T, 420], [-110, T, 420], [-110, T, ZF], [XL, T, ZF]])}"/><path fill="#ffcf8a" opacity=".12" class="lr-luz" d="${fhQ([[XL, T, 440], [-120, T, 440], [-120, T, ZF], [XL, T, ZF]])}"/>`;
+  let cai = "", bri = "";
+  for (let x = XL + 23; x < XR; x += 46) {
+    const z1 = x < -110 ? 420 : ZF;
+    cai += `M${fhXY(x - 5, T - 1, 0)}L${fhXY(x + 5, T - 1, 0)}L${fhXY(x + 5, T - 1, z1)}L${fhXY(x - 5, T - 1, z1)}Z`;
+    bri += `M${fhXY(x - 1.6, T - 1.4, 0)}L${fhXY(x + 1.4, T - 1.4, 0)}L${fhXY(x + 1.4, T - 1.4, z1)}L${fhXY(x - 1.6, T - 1.4, z1)}Z`;
+  }
+  s += `<path fill="#a47a48" d="${cai}"/><path fill="#d9b67f" opacity=".75" d="${bri}"/>`;
+  [[500, -110], [330, XL]].forEach(([z, x0]) => {
+    s += `<path fill="#6b4d2d" d="${fhQ([[x0, T - 20, z], [XR, T - 20, z], [XR, T - 20, z + 18], [x0, T - 20, z + 18]])}"/><path fill="#94703f" d="${fhQ([[x0, T - 20, z], [XR, T - 20, z], [XR, T - 1, z], [x0, T - 1, z]])}"/><path stroke="#c9a06a" stroke-width=".9" d="M${fhXY(x0, T - 8, z)}L${fhXY(XR, T - 8, z)}"/>`;
+  });
+  // a escada flutuante: degraus brancos presos na parede da esquerda, do fundo para a frente; guarda-corpo de vidro com pinças pretas
+  const E = { x0: XL, x1: -116, z0: 96, run: 25, rise: 18, e: 5 };
+  let pin = "";
+  for (let i = 17; i >= 0; i--) {
+    const za = E.z0 + E.run * i, zb = za + E.run, yt = E.rise * (i + 1), yb = yt - E.e;
+    if (yb > T) continue;
+    s += `<path fill="#c6c4bd" d="${fhQ([[E.x1, yb, za], [E.x1, yt, za], [E.x1, yt, zb], [E.x1, yb, zb]])}"/>`;
+    s += yt < FH.olho ? `<path fill="#f2f1ec" d="${fhQ([[E.x0, yt, za], [E.x1, yt, za], [E.x1, yt, zb], [E.x0, yt, zb]])}"/>` : `<path fill="#a9a7a0" d="${fhQ([[E.x0, yb, za], [E.x1, yb, za], [E.x1, yb, zb], [E.x0, yb, zb]])}"/>`;
+    s += `<path fill="#dcdad3" d="${fhQ([[E.x0, yb, za], [E.x1, yb, za], [E.x1, yt, za], [E.x0, yt, za]])}"/>`;
+    if (i % 2 === 0 && yt + 24 < T) pin += `M${fhXY(E.x1 + 1, yt, za + 12)}L${fhXY(E.x1 + 1, yt + 24, za + 12)}`;
+  }
+  const inc = E.rise / E.run, zT = E.z0 + (T - E.rise) / inc, zC = E.z0 + (T - E.rise - 95) / inc;
+  s += `<path fill="#d4e7ee" fill-opacity=".16" stroke="#eef6f8" stroke-opacity=".5" stroke-width=".6" d="${fhQ([[E.x1 + 1, E.rise, E.z0], [E.x1 + 1, T, zT], [E.x1 + 1, T, zC], [E.x1 + 1, E.rise + 95, E.z0]])}"/><path d="${pin}" stroke="#111" stroke-width="1.5"/>`;
+  return fhSvg(s, defs);
+}
+/* pedra rústica do balcão: pedras arredondadas em fiadas desencontradas (o ladrilho de 72 x 48 cm fecha nas bordas),
+   com sombra embaixo, brilho em cima e a argamassa escura entre elas */
+function ggPedra(id, R) {
+  const W = 80, H = 54, C = ["#d6c9b0", "#bfae90", "#e0d5bf", "#ad9c7f", "#cbbd9f", "#b8a888", "#d3c3a2", "#c9c3b6"];
+  const bolo = (rx, ry) => { const n = 6, p = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + R() * .5, k = .8 + R() * .34; p.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]); }
+    const m = (a, b) => `${r1((a[0] + b[0]) / 2)} ${r1((a[1] + b[1]) / 2)}`;
+    return `M${m(p[n - 1], p[0])}` + p.map((a, i) => `Q${r1(a[0])} ${r1(a[1])} ${m(a, p[(i + 1) % n])}`).join("") + "Z"; };
+  let s = `<rect width="${W}" height="${H}" fill="#6b6152"/>`;
+  [[0, 18, 2, 0], [18, 36, 3, 13], [36, 54, 2, 27]].forEach(([y0, y1, n, off]) => {
+    const w = W / n;
+    for (let i = 0; i < n; i++) {
+      const cx = off + w * (i + .5), cy = (y0 + y1) / 2 + (R() - .5) * 1.6, d = bolo(w / 2 * 1.02, (y1 - y0) / 2 * .98), cor = C[Math.floor(R() * C.length)];
+      [0, -W].forEach(dx => { const x = cx + dx; if (x + w / 2 < 0 || x - w / 2 > W) return;
+        s += `<g transform="translate(${r1(x)} ${r1(cy)})"><path d="${d}" fill="#4f473b" transform="translate(1 1.3)"/><path d="${d}" fill="${cor}"/><path d="${d}" fill="#fff" opacity=".14" transform="translate(-1 -1.2) scale(.66)"/></g>`; });
+    }
+  });
+  return `<pattern id="${id}" width="${W}" height="${H}" patternUnits="userSpaceOnUse">${s}</pattern>`;
+}
+function ggMeio() {
+  const R = rnd(331), { T } = GG;
+  let defs = csHalo("ggHaloM", "#ffd59a", .85) + ggPedra("ggPedra", R) + csLin("ggSombraB", [[0, "#000", .28], [.25, "#000", 0], [.8, "#000", 0], [1, "#000", .3]]) +
+    `<pattern id="ggTrama" width="3.2" height="3.2" patternUnits="userSpaceOnUse"><path d="M0 0L3.2 3.2M3.2 0L0 3.2" stroke="#9c6a35" stroke-width=".55"/></pattern>`;
+  let s = "";
+  // figueira no vaso branco, ao pé da escada
+  let fo = ""; [[-15, -94, -38], [13, -106, 32], [-5, -121, -12], [17, -84, 52], [-21, -72, -62], [4, -134, 6], [-17, -110, -30], [21, -120, 42], [1, -98, 4], [-9, -82, -20]].forEach(([x, y, a], i) =>
+    fo += `<ellipse cx="${x}" cy="${y}" rx="6.2" ry="12" transform="rotate(${a} ${x} ${y})" fill="${["#2c4a2a", "#3f6338", "#52763f"][i % 3]}"/>`);
+  s += lrG(-150, 210, `<path d="M0 -36V-124M0 -62L-15 -78M0 -82L15 -100M0 -102L-10 -116" stroke="#5a4a2e" stroke-width="1.6" fill="none"/>${fo}<path fill="#ecebe6" d="M-17 -38h34l-3 38h-28z"/><path fill="#d2d0ca" d="M-17 -38h34v4h-34z"/>`);
+  // recepcionista e notebook atrás do balcão (somem com a loja fechada)
+  s += lrG(58, 352, `<path fill="#e6e1ec" d="M-18 -98Q-17 -112 0 -113Q17 -112 18 -98V-92H-18Z"/><rect x="-4" y="-123" width="8" height="13" fill="#77492f"/><ellipse cx="0" cy="-132" rx="8.6" ry="10.4" fill="#84533a"/>` +
+    `<path fill="#1c1512" d="M-10 -132Q-12 -147 0 -148Q12 -147 10 -132Q9 -140 0 -141Q-9 -140 -10 -132Z"/><circle cx="0" cy="-153" r="9.6" fill="#1c1512"/><circle cx="-7" cy="-157" r="4.6" fill="#241b17"/><circle cx="6" cy="-158" r="5" fill="#241b17"/><circle cx="1" cy="-162" r="4.4" fill="#2a201b"/>`, "lr-gente");
+  s += lrG(28, 334, `<path fill="#c8cbd0" d="M-16 -132H16L17 -112H-17Z"/><path fill="#a7abb1" d="M-17 -112H17V-110H-17Z"/><circle cx="0" cy="-122" r="2" fill="#e3e5e8"/>`);
+  // balcão: frente de pedra, pilares de madeira de demolição, o GG aceso por trás e o tampo de madeira clara
+  s += lrG(36, 300, `<rect x="-112" y="-106" width="224" height="106" fill="url(#ggPedra)"/><rect x="-112" y="-106" width="224" height="106" fill="url(#ggSombraB)"/>` +
+    `<g class="lr-luz"><ellipse cx="0" cy="-54" rx="84" ry="46" fill="url(#ggHaloM)"/></g><g transform="translate(0 -54) scale(.42)"><g transform="translate(4 5)" opacity=".35">${ggSimbolo("#000", "#000")}</g>${ggSimbolo("#dc8a3b", "#2262c6")}</g>` +
+    `<path fill="#3a2a20" d="M-128 -108h18V0h-18zM110 -108h18V0h-18z"/><path d="M-124 -100v92M-117 -104v96M114 -100v94M121 -104v98" stroke="#55402f" stroke-width="1.2"/>`);
+  s += `<path fill="#b5875a" d="${fhQ([[-98, 106, 296], [170, 106, 296], [170, 113, 296], [-98, 113, 296]])}"/><path fill="#d2a772" d="${fhQ([[-98, 113, 296], [170, 113, 296], [170, 113, 372], [-98, 113, 372]])}"/>`;
+  // pendentes: a luminária de bambu trançado (três gomos) e a de palha desfiada, com o fio subindo até o teto
+  const fio = (x, z, y) => `<path d="M${fhXY(x, T + 40, z)}L${fhXY(x, y, z)}" stroke="#2a241f" stroke-width=".7"/>`;
+  const gomos = "M-10 -288Q-19 -287 -19 -279Q-23 -272 -21 -263Q-18 -252 -12 -248H12Q18 -252 21 -263Q23 -272 19 -279Q19 -287 10 -288Z";
+  s += fio(-70, 270, 288) + lrG(-70, 270, `<g class="lr-luz"><ellipse cx="0" cy="-262" rx="62" ry="50" fill="url(#ggHaloM)"/></g><path fill="#d6a163" d="${gomos}"/><path fill="url(#ggTrama)" d="${gomos}"/><path d="M-19 -279H19M-21.6 -264H21.6" stroke="#a87038" stroke-width="1.3"/><ellipse class="lr-luz" cx="0" cy="-249" rx="10" ry="2.4" fill="#fff0cc"/>`);
+  let fios = "", fios2 = "";
+  for (let x = -22; x <= 22; x += 2.2) { const y1 = -207 + R() * 9; fios += `M${r1(x)} -298L${r1(x * 1.05)} ${r1(y1)}`; if (R() < .45) fios2 += `M${r1(x + 1)} -296L${r1(x * 1.05 + 1)} ${r1(y1 + 3)}`; }
+  s += fio(72, 330, 304) + lrG(72, 330, `<g class="lr-luz"><ellipse cx="0" cy="-250" rx="70" ry="64" fill="url(#ggHaloM)"/></g><path fill="#cfa36a" d="M-22 -276Q-22 -305 0 -305Q22 -305 22 -276L24 -210L-24 -210Z"/><path d="${fios}" stroke="#a87a45" stroke-width=".7"/><path d="${fios2}" stroke="#f0d19e" stroke-width=".6"/>` +
+    `<g class="lr-luz" fill="#fff4d6"><circle cx="-8" cy="-232" r="1.6"/><circle cx="7" cy="-246" r="1.4"/><circle cx="-2" cy="-221" r="1.3"/><circle cx="12" cy="-226" r="1.2"/></g>`);
+  return fhSvg(s, defs);
+}
+/* sino de bronze no quadro de madeira, ao lado da porta (como no saguão); balança quando o mouse passa pela loja */
+function ggSino() {
+  return `<path fill="#9c7246" d="M-28 -188h7V0h-7zM21 -188h7V0h-7z"/><path fill="#83592f" d="M-34 -194h68v10h-68z"/><path fill="#8c6238" d="M-38 -6h24v6h-24zM14 -6h24v6h-24z"/><path d="M-25.5 -182V-6M23.5 -182V-6" stroke="#c99e69" stroke-width="1.2" opacity=".55"/>` +
+    `<g class="gg-sino"><path d="M0 -184v9" stroke="#3a2c1e" stroke-width="2.2"/><path fill="url(#ggBronze)" d="M-4 -175h8l1 3c8 1 11 8 11 15 0 8 1 13 6 16v3h-38v-3c5-3 6-8 6-16 0-7 3-14 11-15z"/><ellipse cx="0" cy="-138" rx="19" ry="2.6" fill="#6a4b20"/><path d="M0 -136v30" stroke="#d8cba4" stroke-width="1"/><circle cx="0" cy="-105" r="1.7" fill="#d8cba4"/></g>`;
+}
+function ggFrente() {
+  let defs = csLin("ggBronze", [[0, "#6f5020"], [.35, "#d6b26a"], [.6, "#b48b45"], [1, "#6a4a1d"]], false);
+  let s = `<path fill="#87613e" d="${fhQ([[-74, 40, 125], [54, 40, 125], [54, 40, 175], [-74, 40, 175]])}"/>`;
+  // mesa de centro de madeira maciça (tampo grosso sobre dois blocos)
+  s += lrG(-10, 125, `<path fill="#4b3220" d="M-50 -26h18V0h-18zM32 -26h18V0h-18z"/><path fill="#6b482c" d="M-64 -40h128v14h-128z"/><path d="M-62 -35c20 -2 40 2 62 -1s40 1 60 -1M-60 -30c26 1 52 -2 120 0" stroke="#4a311f" stroke-width=".8" fill="none"/>`);
+  // poltrona branca de braços largos com a madeira aparente
+  s += lrG(-95, 100, `<path fill="#d4d0c8" d="M-34 -86h68v48h-68z"/><path fill="#f1efea" d="M-31 -83h62v42h-62z"/><path fill="#e2dfd8" d="M-34 -44h68v16h-68z"/><path fill="#f5f3ee" d="M-30 -46h60v6h-60z"/>` +
+    `<path fill="#eeebe5" d="M-45 -63h12v45h-12zM33 -63h12v45h-12z"/><path fill="#c2935a" d="M-47 -61h3V0h-3zM44 -61h3V0h-3zM-45 -20h90v3h-90z"/><path fill="#000" opacity=".12" d="M-34 -28h68v4h-68z"/>`);
+  s += lrG(-48, 150, ggSino());
+  return fhSvg(s, defs);
+}
+/* calçada: os dois vasos de barro em ânfora, um com o arbusto cinza-esverdeado e outro com a areca, como na foto da fachada */
+function ggVaso(planta) {
+  const corpo = "M-15 0C-17 -6 -22 -30 -22 -52C-22 -70 -16 -80 -14 -86L-15 -90Q-16 -93 -12 -93H12Q16 -93 15 -90L14 -86C16 -80 22 -70 22 -52C22 -30 17 -6 15 0Z";
+  return `<ellipse cx="4" cy="-1" rx="30" ry="5" fill="#000" opacity=".2"/><path fill="url(#ggBarro)" d="${corpo}"/><path d="M-16 -60c6 2 10 -1 15 1M4 -40c5 1 9 -2 14 0M-12 -22c4 1 8 -1 11 1" stroke="#8a3e20" stroke-width="1.1" opacity=".35" fill="none"/><path fill="#7d3a1e" opacity=".5" d="M-12 -93H12L13 -90H-13Z"/>${planta}`;
+}
+function ggCalcada() {
+  const R = rnd(332);
+  // arbusto: bolinhas de folhas em três tons
+  const tons = ["", "", ""];
+  for (let i = 0; i < 78; i++) { const a = R() * Math.PI * 2, r = Math.sqrt(R()), x = Math.cos(a) * r * 30, y = -121 + Math.sin(a) * r * 23 - (1 - r) * 6, rr = 2.2 + R() * 2;
+    tons[i % 3] += `M${r1(x - rr)} ${r1(y)}a${r1(rr)} ${r1(rr)} 0 1 0 ${r1(2 * rr)} 0a${r1(rr)} ${r1(rr)} 0 1 0 ${r1(-2 * rr)} 0`; }
+  const arbusto = `<path d="M0 -92V-112M0 -100L-12 -114M2 -104L14 -118" stroke="#5c4b33" stroke-width="1.4" fill="none"/><path fill="#66774f" d="${tons[0]}"/><path fill="#7f9166" d="${tons[1]}"/><path fill="#9aab80" d="${tons[2]}"/>`;
+  // areca: folhas arqueadas saindo do vaso, com os folíolos caídos
+  let mid = "", fol = "", fol2 = "";
+  const B = [0, -96];
+  for (let i = 0; i < 10; i++) {
+    const a = (-162 + i * 16 + (R() - .5) * 8) * Math.PI / 180, L = 64 + R() * 30;
+    const C = [B[0] + Math.cos(a) * L * .55, B[1] + Math.sin(a) * L * .7 - 22], P = [B[0] + Math.cos(a) * L, B[1] + Math.sin(a) * L * .45 + 6];
+    mid += `M${B[0]} ${B[1]}Q${r1(C[0])} ${r1(C[1])} ${r1(P[0])} ${r1(P[1])}`;
+    for (let t = .14; t < .98; t += .075) {
+      const q = [(1 - t) * (1 - t) * B[0] + 2 * (1 - t) * t * C[0] + t * t * P[0], (1 - t) * (1 - t) * B[1] + 2 * (1 - t) * t * C[1] + t * t * P[1]];
+      const dx = 2 * (1 - t) * (C[0] - B[0]) + 2 * t * (P[0] - C[0]), dy = 2 * (1 - t) * (C[1] - B[1]) + 2 * t * (P[1] - C[1]), n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, len = 15 * (1 - t * .55);
+      [-1, 1].forEach(sd => { const e = [q[0] + (-uy * sd * .85 + ux * .5) * len, q[1] + (ux * sd * .85 + uy * .5) * len + 5];
+        const seg = `M${r1(q[0])} ${r1(q[1])}L${r1(e[0])} ${r1(e[1])}`; if (R() < .3) fol2 += seg; else fol += seg; });
+    }
+  }
+  const palmeira = `<path d="${fol}" stroke="#a9b72c" stroke-width="1.6" stroke-linecap="round"/><path d="${fol2}" stroke="#d6dc56" stroke-width="1.5" stroke-linecap="round"/><path d="${mid}" stroke="#8b9526" stroke-width="1.5" fill="none"/>`;
+  return lrCalcadaSvg(`<defs>${csLin("ggBarro", [[0, "#93462a"], [.38, "#d0794b"], [.62, "#c56c40"], [1, "#8a4124"]], false)}</defs>` + lrG(-125, -40, ggVaso(arbusto)) + lrG(125, -40, ggVaso(palmeira)));
+}
+
 function lojaReal(l, o) {
   return `<a class="bay loja-baia lr ${o.cls}" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"
     style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
@@ -1815,6 +2028,10 @@ const LOJAS_REAIS = {
     postes: [[-197, 40], [63, 24], [198, 34]],
     porta: `<span class="lr-porta ipf-porta" aria-hidden="true"><i></i></span>`,
     calcada: lrCalcadaSvg(lrTapete(80, 148)), extra: lrBandeira(1) }),
+  "grupo-guaratiba": l => lojaReal(l, { cls: "gg",
+    letreiro: ggLetreiro(), sala: ggSala(), meio: ggMeio(), frente: ggFrente(),
+    fachada: ggFachada(), postes: [[-205, 30], [205, 30]],
+    porta: `<span class="lr-porta gg-porta" aria-hidden="true"><i></i></span>`, calcada: ggCalcada(), extra: ggBasculantes() }),
 };
 /* <<< lojas desenhadas pelas fotos */
 NA_ORDEM.forEach((l, i) => {

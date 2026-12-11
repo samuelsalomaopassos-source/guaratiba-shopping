@@ -1425,4 +1425,39 @@ html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after
 .lr:hover :is(.ip-placa,.pk-placa){outline:2px solid var(--amarelo);outline-offset:-2px}
 .lr:focus-visible .lr-letreiro{outline:4px solid var(--amarelo);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.lr .lr-porta{transition:none}}
+/* ---------- Grupo Guaratiba (loja 3), 11/dez: o vão do meio do prédio de vidro, com moldura grafite ----------
+   Na faixa do letreiro, o vidro do andar de cima (caibros roliços no alto) e a placa azul na base, na proporção real (4,4 x 1).
+   Embaixo, as três basculantes abertas para fora (fecham com a loja fechada) e a porta de vidro de perfil preto. */
+/* a placa fica com até 78% da faixa (e nunca mais alta que a proporção real); o resto, em cima, é o vidro do andar de cima */
+.lr.gg .lr-letreiro{container-type:size;background:#4a4845;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.lr .gg-placa{position:absolute;left:0;right:0;bottom:0;height:78%;height:min(78cqh,22.7cqw);box-sizing:border-box;border:max(1px,.25svh) solid #163a80;
+  background:linear-gradient(rgba(255,255,255,.06) 0 30%,rgba(255,255,255,0) 30%),linear-gradient(#2554b2,#1c4596);box-shadow:0 calc(2 * var(--rs)) calc(5 * var(--rs)) rgba(0,0,0,.35)}
+.lr .gg-placa svg{display:block;width:100%;height:100%}
+.lr .gg-sobrado{position:absolute;left:calc(8 * var(--rs));top:calc(6 * var(--rs));width:calc(100% - 16 * var(--rs));height:calc(22% - 6 * var(--rs));height:calc(100cqh - min(78cqh,22.7cqw) - 6 * var(--rs))}
+.lr .gg-ceu{opacity:calc(.3 + var(--dia) * .55)}
+.lr .gg-acesa{opacity:calc(var(--noite) * .9)}
+.lr.gg.fechada .gg-acesa{opacity:calc(var(--noite) * .12)}
+.lr.gg .lr-viga{background:linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,0) 40%,rgba(0,0,0,.32)),#4a4845}
+.lr.gg .lr-poste{background:linear-gradient(to right,rgba(255,255,255,.12),rgba(0,0,0,0) 35%,rgba(0,0,0,.32)),#4a4845}
+.lr.gg .lr-poste::after{display:none}
+.lr.gg .interior{background:#5b5c53}
+/* basculantes: presas em cima, abertas para fora (o vidro reflete o céu claro); fecham devagar quando a loja fecha */
+.lr .gg-basc{position:absolute;z-index:6;left:calc(50% + (var(--x) - var(--w) / 2) * var(--rs));width:calc(var(--w) * var(--rs));top:calc(var(--floorTop) - 207 * var(--rs));height:calc(93 * var(--rs));
+  box-sizing:border-box;border:calc(2.2 * var(--rs)) solid #1d1e1f;
+  border-bottom-width:calc(3.4 * var(--rs));background:linear-gradient(166deg,rgba(255,255,255,.8),rgba(232,238,242,.52) 34%,rgba(198,211,218,.32) 66%,rgba(170,186,196,.42));
+  transform-origin:50% 0;transform:perspective(calc(480 * var(--rs))) rotateX(40deg);transition:transform 1.3s cubic-bezier(.55,0,.2,1);
+  filter:brightness(calc(.5 + var(--dia) * .5 + var(--noite) * .14))}
+.lr.fechada .gg-basc{transform:perspective(calc(480 * var(--rs))) rotateX(0deg)}
+/* porta de vidro de perfil preto com o puxador comprido */
+.lr .gg-porta{left:calc(50% + 2 * var(--rs));width:calc(91 * var(--rs));height:calc(204 * var(--rs));border:calc(3 * var(--rs)) solid #161718;transform-origin:100% 50%;transform:perspective(calc(480 * var(--rs))) rotateY(-66deg)}
+.lr .gg-porta i{left:9%;top:24%;height:46%;width:calc(2.2 * var(--rs));border-radius:2px;background:linear-gradient(90deg,#3a3b3d,#0e0f10)}
+.lr.fechada .gg-porta{transform:perspective(calc(480 * var(--rs))) rotateY(0deg)}
+.lr.gg .aviso{left:calc(50% + 97 * var(--rs));top:calc(var(--floorTop) - 152 * var(--rs))}
+.lr.gg .reflexo{background:linear-gradient(to bottom,#cdc6b6,rgba(255,255,255,0) 85%)}
+.lr.gg:hover .gg-placa{outline:2px solid var(--amarelo);outline-offset:-2px}
+/* o sino de bronze ao lado da porta balança quando o mouse passa pela loja */
+.lr .gg-sino{transform-box:fill-box;transform-origin:50% 0}
+.lr.gg:is(:hover,:focus-visible) .gg-sino{animation:gg-sino 1.8s ease-in-out}
+@keyframes gg-sino{0%,100%{transform:rotate(0)}18%{transform:rotate(10deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.lr .gg-basc{transition:none}.lr.gg:is(:hover,:focus-visible) .gg-sino{animation:none}}
 /* <<< lojas desenhadas pelas fotos */
