@@ -1444,7 +1444,20 @@ html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after
   filter:brightness(calc(.42 + var(--dia) * .62 + var(--noite) * .14)) saturate(1.05)}
 .lr .gg-cumeeira{left:calc(50% - 470 * var(--rs));width:calc(940 * var(--rs));top:calc(var(--ggE) - 100 * var(--rs));height:calc(42 * var(--rs));overflow:visible;
   filter:brightness(calc(.42 + var(--dia) * .62 + var(--noite) * .14))}
-.lr .gg-ceu{opacity:calc(.12 + var(--dia) * .72)}
+/* o vidro espelhado de cima: o céu da cena (--ceu), mais fundo no alto e mais claro embaixo; a camada <i> (nuvens, brilhos
+   e coqueiros em silhueta) desliza com a caminhada, como os planos das vitrines (--px) */
+.lr .gg-espelho{left:calc(50% - 430 * var(--rs));width:calc(860 * var(--rs));top:var(--ggE);height:calc(var(--floorTop) - 340 * var(--rs) - var(--ggE));
+  z-index:0;overflow:hidden;background:var(--ceu)}
+.lr .gg-espelho::before,.lr .gg-espelho::after{content:"";position:absolute;inset:0;pointer-events:none}
+.lr .gg-espelho::before{background:linear-gradient(to bottom,rgba(22,78,165,.62),rgba(22,78,165,.24) 55%,rgba(22,78,165,0) 88%);opacity:calc(.3 + var(--dia) * .7)}
+.lr .gg-espelho::after{background:linear-gradient(to top,rgba(255,255,255,.2),rgba(255,255,255,0) 40%);opacity:calc(.2 + var(--dia) * .8)}
+.lr .gg-espelho > i{position:absolute;top:0;bottom:0;left:-22%;right:-22%;--px:inherit;transform:translate3d(calc(var(--px,0) * -12%),0,0)}
+.viva .gg-espelho > i{will-change:transform}
+.lr .gg-espelho svg{position:absolute;inset:0;width:100%;height:100%}
+.lr .gg-nuvens{opacity:calc(var(--dia) * (.25 + var(--lua-nuvem,.2) * .75))}
+.lr .gg-brilho{opacity:calc(.05 + var(--dia) * .07)}
+.lr .gg-coqueiros{position:absolute;inset:0;filter:brightness(0);opacity:calc(.26 + var(--dia) * .16)}
+.lr .gg-coqueiros b{position:absolute;display:block}
 .lr .gg-acesa{opacity:calc(var(--noite) * .95)}
 .lr.gg.fechada .gg-acesa{opacity:calc(var(--noite) * .12)}
 /* a placa azul, sozinha sobre a faixa e o vidro de cima, no vão da porta */

@@ -1779,8 +1779,8 @@ function ipfFrente() {
 const lrBandeira = fem => `<span class="lr-bandeira" data-r="29" aria-hidden="true"><i class="lr-braco"></i><span class="lr-disco">${lrIPDisco(fem)}</span></span>`;
 /* a baia de uma loja desenhada pelas fotos: letreiro próprio, o interior em três planos, a fachada fixa por cima */
 /* ---------- Grupo Guaratiba (loja 3): o prédio do grupo, por fora e por dentro (fotos e vídeos de 11/dez) ----------
-   O prédio fica na entrada, antes do Sorriso Baiano, e é o único de dois andares: vidro com moldura grafite e telhado de telha
-   com caibros roliços de eucalipto. Entram os dois vãos da frente, cada um com 4,1 m entre os pilares, na escala das outras
+   O prédio fica na entrada, antes do Sorriso Baiano, e é o único de dois andares: vidro com moldura grafite (o de cima,
+   espelhado) e telhado de telha. Entram os dois vãos da frente, cada um com 4,1 m entre os pilares, na escala das outras
    lojas (--rs): o da esquerda, todo de vidro, e o da placa, com a porta. x = 0 é o pilar do meio; o vão de vidro vai de -394
    a -15 e o da placa de 15 a 394. (O terceiro vão, o do café, é a casa do Sorriso Baiano, que vem logo depois.)
    Térreo: mais alto que o das lojas da varanda, como no prédio. A bandeira de quatro vidros tem 87 cm, as três basculantes
@@ -1808,45 +1808,63 @@ function ggPlaca() {
     <g font-family="Jost,system-ui,sans-serif" font-weight="500" fill="#ece8dd"><text x="214" y="38" font-size="27" textLength="85" lengthAdjust="spacingAndGlyphs">GRUPO</text><text x="214" y="61" font-size="27" textLength="137" lengthAdjust="spacingAndGlyphs">GUARATIBA</text>
     <text x="92" y="88" font-size="12.5" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#dde3f0">@grupoguaratiba</text><text x="277" y="88" font-size="12.5" font-weight="700" textLength="71" lengthAdjust="spacingAndGlyphs" fill="#fff">73 99820-9084</text></g></svg></span>`;
 }
-/* o andar de cima e o telhado. Os vidros dos dois vãos mostram o céu de dia e a luz do saguão à noite; no alto, por dentro,
-   o forro de esteira e os caibros. Os pilares grafite sobem até a viga do beiral. Os vidros esticam na altura
-   (preserveAspectRatio="none": só retas e degradês); o beiral (viga, forro por baixo do telhado, caibros roliços a cada
-   70 cm e a testeira) fica em centímetros, e o telhado de quatro águas é a mesma telha da varanda. */
+/* o andar de cima e o telhado. O vidro de cima é espelhado, como no prédio (fotos de 11/dez): ele mostra o céu atrás de
+   quem olha, na cor do céu da cena (--ceu), mais fundo no alto e mais claro perto do horizonte; azul de dia, lilás no fim
+   da tarde, azul-escuro à noite. Embaixo aparecem as copas dos coqueiros do outro lado da rua, e o reflexo desliza quando
+   você caminha (ggReflexo, com --px, como os planos das vitrines). Por cima, num desenho esticado
+   (preserveAspectRatio="none": só retas e degradês), a luz do saguão à noite, a sombra do beiral, o tom de cada vidro, as
+   juntas e os pilares grafite. O beiral (viga, forro e testeira) fica em centímetros, e o telhado de quatro águas é a
+   mesma telha da varanda. Sem caibros à mostra: desenhados de frente, eles pareciam canos. */
 function ggAlto() {
-  let base = "", luz = "", ceu = "", est = "", cai = "", jun = "", ref = "", mol = "";
-  [[-394, -15], [15, 394]].forEach(([a, b]) => {
+  let luz = "", tom = "", jun = "", mol = "", vid = "";
+  const tons = [.05, -.035, .028, -.012, -.028, .042, -.04, .022];
+  [[-394, -15], [15, 394]].forEach(([a, b], k) => {
     const w = b - a, r = `x="${a}" width="${w}"`;
-    base += `<rect ${r} height="100"/>`; luz += `<rect ${r} height="100"/>`; ceu += `<rect ${r} height="100"/>`; est += `<rect ${r} height="9"/>`;
-    for (let x = a + 14; x < b - 4; x += 36) cai += `M${x} 4V17`;
-    for (let i = 1; i < 4; i++) jun += `M${r1(a + w * i / 4)} 0V100`;
-    ref += `M${r1(a + w * .05)} 100L${r1(a + w * .2)} 0H${r1(a + w * .28)}L${r1(a + w * .13)} 100ZM${r1(a + w * .55)} 100L${r1(a + w * .65)} 0H${r1(a + w * .69)}L${r1(a + w * .59)} 100Z`;
-    mol += `<rect ${r} height="100"/>`;
+    luz += `<rect ${r} height="100"/>`; vid += `<rect ${r} height="100"/>`; mol += `<rect ${r} height="100"/>`;
+    for (let i = 0; i < 4; i++) {
+      const x0 = r1(a + w * i / 4), t = tons[k * 4 + i];
+      if (i) jun += `M${x0} 0V100`;
+      tom += `<rect x="${x0}" width="${r1(w / 4)}" height="100" fill="${t > 0 ? "#fff" : "#000"}" fill-opacity="${Math.abs(t)}"/>`;
+    }
   });
   const pil = `<rect x="-430" width="36" height="100"/><rect x="-15" width="30" height="100"/><rect x="394" width="36" height="100"/>`;
+  const espelho = `<span class="gg-espelho"><i>${ggReflexo()}</i></span>`;
   const vidros = `<svg class="gg-vidros" viewBox="-430 0 860 100" preserveAspectRatio="none" focusable="false"><defs>
-      <linearGradient id="ggVidroS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lr-ceu-a"/><stop offset=".75" stop-color="#1a2830" stop-opacity=".12"/><stop offset="1" stop-color="#1a2830" stop-opacity=".3"/></linearGradient>
-      ${csLin("ggNoiteS", [[0, "#ffd699", .95], [.45, "#e3a05a", .55], [1, "#b2702f", .32]])}${csLin("ggEsteira", [[0, "#3d2b1a"], [1, "#6a5034"]])}
+      ${csLin("ggNoiteS", [[0, "#ffd699", .95], [.45, "#e3a05a", .55], [1, "#b2702f", .32]])}
+      <linearGradient id="ggSombraB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".05" stop-color="#000" stop-opacity=".26"/><stop offset=".2" stop-color="#000" stop-opacity=".08"/><stop offset=".36" stop-color="#000" stop-opacity="0"/></linearGradient>
       <linearGradient id="ggPilarA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>
-    <g fill="#23313a">${base}</g><g class="gg-acesa" fill="url(#ggNoiteS)">${luz}</g><g fill="url(#ggEsteira)">${est}</g>
-    <path d="${cai}" stroke="#a8824f" stroke-width="5.6" stroke-linecap="round"/><path d="${cai}" transform="translate(-1.2 0)" stroke="#e2c796" stroke-width="1.8" stroke-linecap="round"/>
-    <g class="gg-ceu" fill="url(#ggVidroS)">${ceu}</g><path d="${ref}" fill="#fff" opacity=".07"/>
+    <g class="gg-acesa" fill="url(#ggNoiteS)">${luz}</g>${tom}<g fill="url(#ggSombraB)">${vid}</g>
     <path d="${jun}" stroke="#11171b" stroke-width="1.2" vector-effect="non-scaling-stroke"/><g fill="none" stroke="#151617" stroke-width="2" vector-effect="non-scaling-stroke">${mol}</g>
     <g fill="#4a4845">${pil}</g><g fill="url(#ggPilarA)">${pil}</g></svg>`;
   // o beiral: y = 0 é a base da viga (o alto do vidro); para cima, negativo, como nos outros desenhos
-  let pg = ""; for (let x = -420; x <= 420; x += 70) pg += `<use href="#ggCaibro" x="${x}"/>`;
-  const beiral = `<svg class="gg-beiral" viewBox="-470 -60 940 60" focusable="false"><defs>
-      <linearGradient id="ggToraG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d5d38"/><stop offset=".35" stop-color="#d9c094"/><stop offset=".65" stop-color="#bc9c6c"/><stop offset="1" stop-color="#76552f"/></linearGradient>
-      <g id="ggCaibro"><path d="M-6.5 -56H6.5V-27Q6.5 -21 0 -21Q-6.5 -21 -6.5 -27Z" fill="url(#ggToraG)"/><path d="M-3 -50Q-2 -40 -3.5 -30M2.5 -52Q3.5 -42 2 -32" stroke="#8a6a42" stroke-width=".6" fill="none" opacity=".7"/>
-        <ellipse cx="0" cy="-25.6" rx="6.1" ry="4.6" fill="#e7d3a9"/><ellipse cx="0" cy="-25.6" rx="3.4" ry="2.5" fill="none" stroke="#b39467" stroke-width=".7"/><circle cx="0" cy="-25.6" r=".9" fill="#a5845a"/></g></defs>
+  const beiral = `<svg class="gg-beiral" viewBox="-470 -60 940 60" focusable="false">
     <rect x="-470" y="-50" width="940" height="22" fill="#3a2a1b"/><path d="M-470 -44H470M-470 -38H470M-470 -33H470" stroke="#58412a" stroke-width=".7" opacity=".7"/>
     <rect x="-432" y="-30" width="864" height="30" fill="#4a4845"/><rect x="-432" y="-30" width="864" height="1.6" fill="#6c6a65"/><rect x="-432" y="-3" width="864" height="3" fill="#2f2e2c"/>
-    ${pg}<g transform="translate(-454 0) rotate(14 0 -40) scale(1.15)"><use href="#ggCaibro"/></g><g transform="translate(454 0) rotate(-14 0 -40) scale(1.15)"><use href="#ggCaibro"/></g>
     <rect x="-470" y="-58" width="940" height="9" fill="#2e2219"/><rect x="-470" y="-58" width="940" height="1.8" fill="#8a5a3a"/></svg>`;
   // as cumeeiras do telhado de quatro águas: as duas espigas e o pedaço da cumeeira do meio (mesmo y do beiral)
   const cumeeira = `<svg class="gg-cumeeira" viewBox="-470 -100 940 42" focusable="false"><path d="M-468 -58.5L-430 -96.5H430L468 -58.5" fill="none" stroke="#6d2a14" stroke-width="5" stroke-linejoin="round"/><path d="M-469 -60.5L-431 -98.3H431L469 -60.5" fill="none" stroke="#c0643f" stroke-width="1.4" stroke-linejoin="round" opacity=".75"/></svg>`;
-  return `<div class="gg-alto" aria-hidden="true"><span class="gg-telhado"></span>${cumeeira}${vidros}${beiral}</div>`;
+  return `<div class="gg-alto" aria-hidden="true"><span class="gg-telhado"></span>${cumeeira}${espelho}${vidros}${beiral}</div>`;
 }
-/* o térreo, fixo: o vão de vidro (quatro vidros inteiros) e o vão da placa (a bandeira de quatro vidros, os vidros fixos
+/* o que o vidro de cima reflete, numa camada 44% mais larga que o vidro e centrada nele, que desliza com a caminhada:
+   nuvens claras (mais com o céu nublado), três brilhos largos e inclinados e as copas dos coqueiros do outro lado da rua,
+   em silhueta (os mesmos coqueiros do horizonte, pretos e translúcidos). Unidades em cm (--rs): x = 0 no meio do vidro e
+   y = 0 na base dele. O coqueiro da direita fica alto, acima da placa azul, que cobre a base do vidro desse vão. */
+function ggReflexo() {
+  const nuv = [[-470, -88, 140, 17], [-190, -58, 110, 12], [120, -96, 160, 19], [440, -66, 120, 14]]
+    .map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><ellipse cx="${x + rx * .3}" cy="${r1(y - ry * .55)}" rx="${r1(rx * .5)}" ry="${r1(ry * .95)}"/>`).join("");
+  const brilho = [[-330, 150], [-128, 30], [300, 120]]
+    .map(([x, w]) => `<rect x="${x}" y="-1000" width="${w}" height="1200" transform="rotate(22 ${x + w / 2} 0)"/>`).join("");
+  const svg = `<svg viewBox="-619 -900 1238 1000" preserveAspectRatio="xMidYMax slice" focusable="false"><defs>
+      <radialGradient id="ggNuvem"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".6" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ggBrilho"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g class="gg-nuvens" fill="url(#ggNuvem)">${nuv}</g><g class="gg-brilho" fill="url(#ggBrilho)">${brilho}</g></svg>`;
+  // [x do meio, largura da copa, altura do meio da copa acima da base do vidro, semente, espelhado, opacidade]
+  const coq = [[-322, 112, 46, 4, 0, 1], [-178, 70, 22, 15, 1, .7], [336, 132, 98, 12, 1, 1]].map(([x, cw, ch, seed, inv, op]) => {
+    const w = cw / .95, h = w * 1.5, base = ch - h * .707;
+    return `<b style="left:calc(50% + ${r1(x - w / 2)} * var(--rs));width:calc(${r1(w)} * var(--rs));height:calc(${r1(h)} * var(--rs));bottom:calc(${r1(base)} * var(--rs));opacity:${op}">${coqueiro({ cor: "#000", seed, inv })}</b>`;
+  }).join("");
+  return svg + `<span class="gg-coqueiros">${coq}</span>`;
+}/* o térreo, fixo: o vão de vidro (quatro vidros inteiros) e o vão da placa (a bandeira de quatro vidros, os vidros fixos
    embaixo das basculantes, os montantes e as travessas grafite). As basculantes (.gg-basc) e a porta (.gg-porta) são
    elementos à parte, para abrir e fechar com transição. */
 function ggFachada() {
@@ -3661,8 +3679,8 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
   if (reduz) return;
   const grama = $("#gramaFrente"); grama.style.transformOrigin = "50% 100%";
   // vitrines: posição de cada uma na varanda, para a paralaxe dos planos
-  // vs: as vitrines da baia (o prédio do Grupo Guaratiba tem duas), com o centro de cada uma dentro da baia (c)
-  const vits = [...document.querySelectorAll(".loja-baia")].map(b => ({ b, vs: [...b.querySelectorAll(".vitrine")].map(el => ({ el, c: 0 })), f: b.querySelector(".fh-bandeira,.lr-bandeira"), l: 0, w: 0, ultimo: 9 }));
+  // vs: as vitrines da baia (o prédio do Grupo Guaratiba tem duas, e o reflexo do vidro de cima), com o centro de cada uma dentro da baia (c)
+  const vits = [...document.querySelectorAll(".loja-baia")].map(b => ({ b, vs: [...b.querySelectorAll(".vitrine,.gg-espelho")].map(el => ({ el, c: 0 })), f: b.querySelector(".fh-bandeira,.lr-bandeira"), l: 0, w: 0, ultimo: 9 }));
   const medeV = () => vits.forEach(o => { const r = o.b.getBoundingClientRect(); o.l = r.left + walk.scrollLeft; o.w = r.width;
     o.vs.forEach(v => { const q = v.el.getBoundingClientRect(); v.c = q.width ? q.left + q.width / 2 - r.left : o.w / 2; });
     if (o.f) { o.cm = o.b.querySelector(".fh-fachada,.lr-fachada").getBoundingClientRect().height / 306; o.fd = o.f.querySelector(".fh-disco,.lr-disco"); o.pr = o.f.offsetLeft; o.raio = +o.f.dataset.r || 31; } });
