@@ -207,9 +207,10 @@ window.LOJAS = [
 /* Busca por necessidade: o que a pessoa precisa → a loja que mais faz sentido, com o porquê.
    k: palavras e expressões (sem acento, minúsculas); s: [slug, motivo] em ordem de preferência. */
 /* ordem real das lojas na varanda (conferida pelas fotos das fachadas, loja 01 → 33).
+   O prédio do Grupo Guaratiba (loja 3) abre a varanda, antes do Sorriso Baiano, como nas fotos e vídeos de 11/dez.
    As que ainda não têm sala confirmada ficam no fim. */
 window.ORDEM_VARANDA = [
-  "sorriso-baiano", "instituto-oral-mais", "grupo-guaratiba", "wahid", "imoveis-estruturar", "acaraje-costa-baiana", "salao-do-shopping",
+  "grupo-guaratiba", "sorriso-baiano", "instituto-oral-mais", "wahid", "imoveis-estruturar", "acaraje-costa-baiana", "salao-do-shopping",
   "leva-e-lava", "pastelao-paulista", "nutri-hort", "la-taverna", "sabor-gelado", "crocanteiros", "caldos-e-cia",
   "peixaria-pedro-do-peixe", "lampiao-burger", "ip-moda-masculina", "utililar", "espaco-play-kids", "sander-emporium",
   "rui-construcoes", "ip-moda", "armazem-do-shopping", "klar-tech", "farmacia-harmonize", "tonys-cortinas", "ancorp", "emporio-raizes-da-terra",
