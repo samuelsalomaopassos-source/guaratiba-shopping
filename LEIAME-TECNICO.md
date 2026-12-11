@@ -63,7 +63,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=120**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=125**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
    Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
@@ -91,6 +91,7 @@ HANDOFF.md               este documento
   - `GRUPOS`: Café & mercado (manha), Moda & presentes (moda), Casa & serviços (servicos), Comer & brindar (noite).
   - `LOJAS`: as 29 lojas, com slug, nome, grupo, número, logo, cor, tinta, categoria, frase, texto, o que tem, Instagram, WhatsApp ou telefone, link, horários (`h`) e `est`.
   - Dicionário de sinônimos da busca.
+  - `SERVICOS` (11/dez, v=125): as plaquinhas de serviços da fachada da entrada (nome, loja e ícone). Cada uma leva até a porta da loja com o Guaratibinha (`guiarAte`). A do estacionamento não tem loja: mostra um aviso ("em frente à varanda, com cancela na entrada", visto no vídeo de 11/dez) e abre o "Como chegar". No celular aparecem as 6 primeiras (4 em tela baixa); no tablet e no computador, todas, em duas fileiras. Os ícones ficam em `ICO_SERV` no app.js. A frase "29 lojas numa varanda só..." ficou só para leitor de tela (classe `.sr`), para abrir espaço.
 - `app.js`, por seções:
   - **desenhos:** `coqueiro()`, `grama()` (touceiras de capim em degradê) e o `sol()` da marca.
   - **horários:** `aberta()`, `status()` ("Aberta · fecha às 18h", "Fechada · abre amanhã às 9h"), `tabelaHorario()`.

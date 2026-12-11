@@ -36,9 +36,9 @@ window.LOJAS = [
   { slug:"sorriso-baiano", nome:"Sorriso Baiano", grupo:"manha", num:null, logo:"sorriso", cor:"#F6EFE6", tinta:"#3A1E12",
     site:"https://samuelsalomaopassos-source.github.io/sorriso-baiano/?de=shopping", siteTexto:"As três casas, o cardápio e o mapa de Guaratiba",
     cat:"Café & bistrô", frase:"Café, afeto & Bahia.",
-    texto:"Restaurante especializado em café da manhã e brunch, da mesma família do Restaurante e do Beach Club Sorriso Baiano.",
-    tem:["Café da manhã completo","Brunch","Comidinhas baianas","Cafés e sucos"],
-    ig:"sorrisobaianocafebistro", h:["0-6 7-19"], est:true },
+    texto:"Restaurante especializado em café da manhã e brunch. À noite, a partir das 19h, entram massas, petiscos e sanduíches. Da mesma família do Restaurante e do Beach Club Sorriso Baiano.",
+    tem:["Café da manhã completo","Brunch","Massas e petiscos à noite","Cafés e sucos"],
+    ig:"sorrisobaianocafebistro", h:["0-6 7-22"], est:true },
   { slug:"sander-emporium", nome:"Sander Empórium", grupo:"manha", num:"22", logo:"sander", cor:"#EBDDCB", tinta:"#3B2A1E",
     cat:"Café & empório", frase:"Café, acolhimento, bons momentos.",
     texto:"Um empório com café passado na hora, para sentar sem pressa e levar alguma coisa boa para casa.",
@@ -262,5 +262,19 @@ window.NECESSIDADES = [
   { k:["encontro","date","romantico","comemorar","comemoracao"], s:[["la-taverna","Luz baixa, vinho e drinks: o lugar pra comemorar"]] },
   { k:["crianca","criancas","familia","filhos"], s:[["espaco-play-kids","Piscina de bolinhas e tobogã pra criançada"],["sabor-gelado","Sorvete e milkshake pra criançada"],["pastelao-paulista","Pastel e caldo de cana pra família toda"]] },
   { k:["trabalhar","notebook","wifi","sentar","ler","reuniao"], s:[["sander-emporium","Café e lugar pra sentar sem pressa"]] },
+];
+/* Serviços na fachada da entrada: cada plaquinha leva até a loja que oferece o serviço.
+   A do estacionamento (sem loja) avisa onde ele fica e abre o "Como chegar" (visto no vídeo de 11/dez: fica em frente à varanda, com cancela).
+   A ordem importa: no celular aparecem os 6 primeiros (os 4 primeiros em tela baixa). */
+window.SERVICOS = [
+  { nome:"Farmácia",    loja:"farmacia-harmonize",  ico:"farmacia" },
+  { nome:"Lavanderia",  loja:"leva-e-lava",         ico:"lavanderia" },
+  { nome:"Mercearia",   loja:"armazem-do-shopping", ico:"mercado" },
+  { nome:"Dentista",    loja:"instituto-oral-mais", ico:"dente" },
+  { nome:"Salão",       loja:"salao-do-shopping",   ico:"tesoura" },
+  { nome:"Estacionamento", tipo:"estacionamento",   ico:"estacionamento" },
+  { nome:"Kids",        loja:"espaco-play-kids",    ico:"kids" },
+  { nome:"Imóveis",     loja:"imoveis-estruturar",  ico:"casa" },
+  { nome:"Assistência", loja:"klar-tech",           ico:"tomada" },
 ];
 window.SUGESTOES_BUSCA = ["Protetor solar","Café da manhã","Biquíni","Presente","Dentista","Cerveja gelada","Lavar roupa","Carregador","Açaí","Jantar","Vinho","Remédio"];

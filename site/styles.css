@@ -592,6 +592,8 @@ body.entrando::after{opacity:1}
 .entrada-texto > :nth-child(2){animation-delay:.08s}
 .entrada-texto > :nth-child(3){animation-delay:.16s}
 .entrada-texto > :nth-child(4){animation-delay:.24s}
+.entrada-texto > :nth-child(5){animation-delay:.32s}
+.servicos li{animation:sobe .7s var(--ease) backwards;animation-delay:calc(.2s + var(--i,0) * .05s)}
 .totem{animation:sobe 1.1s var(--ease) .2s backwards}
 .vista .placa{animation:balanca 1.6s var(--ease)}
 .vista .aviso{animation:avisoBal 1.8s var(--ease) .1s}
@@ -1017,6 +1019,58 @@ body.mapa-mao .walk{cursor:pointer}
   .entrada-texto .btn-marca{margin-top:10px;min-height:48px}.entrada-texto .bm-sol{width:38px;height:38px}.entrada-texto .bm-sol img{width:29px;height:29px}
 }
 @media (max-width:699px) and (max-height:740px){ .entrada-sub{font-size:13.5px}.entrada-texto .agora-num{font-size:38px} }
+
+/* serviços na fachada: plaquinhas esmaltadas presas na parede verde, ícone em amarelo e nome em creme.
+   Tocar leva até a loja (app.js > servicosFachada). */
+.servicos{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;max-width:46ch;text-shadow:none}
+.serv{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px 0 8px;border-radius:9px;cursor:pointer;text-decoration:none;
+  font:600 13.5px/1 "Jost",system-ui,sans-serif;letter-spacing:.02em;color:var(--creme-claro);
+  background:linear-gradient(180deg,rgba(251,245,232,.13),rgba(251,245,232,.05)),rgba(19,38,30,.42);
+  border:1px solid rgba(243,230,204,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 8px rgba(0,0,0,.18);
+  transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease),border-color .25s var(--ease)}
+.serv svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:var(--amarelo);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 calc(var(--noite) * 6px) rgba(255,214,120,calc(var(--noite) * .7)));transition:stroke .25s var(--ease)}
+.serv:hover{background:var(--creme-claro);color:var(--verde-esc);border-color:var(--creme-claro);transform:translateY(-1px)}
+.serv:hover svg{stroke:var(--verde-marca)}
+.serv:active{transform:scale(.96)}
+.serv:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+@media (max-width:699px){
+  .servicos{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+  .servicos li:nth-child(n+7){display:none}
+  .serv{width:100%;min-height:28px;padding:0 6px;gap:6px;font-size:12.5px;border-radius:8px}
+  .serv svg{width:16px;height:16px}
+}
+@media (max-width:699px) and (max-height:700px){ .servicos li:nth-child(n+5){display:none} }
+/* tablet e computador: a frase de destaque cabe numa linha e as plaquinhas usam toda a largura do texto (duas fileiras) */
+@media (min-width:700px){
+  .entrada-texto .entrada-sub{max-width:none}
+  .entrada-texto .servicos{max-width:none}
+}
+/* tablet: o contador de lojas abertas vai para o lado do botão, para tudo caber acima do chão */
+@media (min-width:700px) and (max-width:1099px){
+  .entrada-texto{display:grid;grid-template-columns:auto 1fr;column-gap:24px;align-items:center}
+  .entrada-texto h1,.entrada-texto .entrada-sub,.entrada-texto .servicos{grid-column:1/-1}
+  .entrada-texto .btn-marca{grid-column:1;grid-row:4;justify-self:start}
+  .entrada-texto .agora{grid-column:2;grid-row:4;margin-top:16px}
+}
+/* computador: o contador sobe para o lado do letreiro e as plaquinhas ocupam a largura toda (duas fileiras) */
+@media (min-width:1100px){
+  .entrada-texto h1{grid-column:1;grid-row:1}
+  .entrada-texto .agora{grid-column:2;grid-row:1;align-self:center;margin-top:0}
+  .entrada-texto .entrada-sub,.entrada-texto .servicos,.entrada-texto .btn-primary{grid-column:1/-1}
+  .entrada-texto .servicos{margin-top:clamp(10px,1.6vh,16px)}
+}
+/* notebook (tela baixa): letreiro e botão um pouco menores, para o botão não descer para a calçada */
+@media (min-width:1100px) and (max-height:940px){
+  .letreiro-marca img{width:min(44vw,calc((var(--floorTop) - var(--shopTop)) * 1.12),580px)}
+  .entrada-texto .entrada-sub{margin-top:10px}
+  .entrada-texto .servicos{margin-top:10px}
+  .entrada-texto .serv{min-height:32px}
+  .entrada-texto .btn-primary{margin-top:12px}
+  .entrada-texto .btn-marca{min-height:50px}
+}
+@media (min-width:1100px) and (max-height:760px){ .entrada-texto .btn-marca{min-height:48px} .entrada-texto .serv{min-height:30px} }
+@media (prefers-reduced-motion:reduce){ .servicos li{animation:none}.serv{transition:none} }
 
 /* dica de deslizar (celular) */
 .dica-deslize{position:fixed;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 9svh);z-index:9;display:flex;align-items:center;gap:10px;

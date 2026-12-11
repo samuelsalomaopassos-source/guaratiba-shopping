@@ -3092,6 +3092,36 @@ dirEl.addEventListener("click", e => {
 dirEl.addEventListener("keydown", e => { if (e.key === "Escape") fecharDir(); if (e.key === "Tab") prender(e, dirEl); });
 $("#busca").addEventListener("input", e => listarDiretorio(e.target.value));
 
+/* ---------- serviços na fachada da entrada (data.js > SERVICOS) ----------
+   Cada plaquinha é um serviço do shopping; tocar nela faz o Guaratibinha levar a pessoa até a porta da loja. */
+const ICO_SERV = {
+  farmacia:   '<path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/>',
+  lavanderia: '<rect x="4.5" y="3" width="15" height="18" rx="2.2"/><circle cx="12" cy="13.2" r="4.4"/><path d="M7.5 6.3h2.5M15.5 6.3h1"/><path d="M8.6 13.6c1.1-.9 2.3-.9 3.4 0s2.3.9 3.4 0"/>',
+  mercado:    '<path d="M3 4.5h2.2l2.1 10a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/>',
+  dente:      '<path d="M12 6c-1.6-1.6-4.3-2-5.8-.8C4.4 6.6 4.6 9.4 5.4 11.7c.7 2 .9 4.1 1.2 6.1.3 1.9 1 2.9 1.8 2.9.9 0 1.2-1 1.5-2.6.3-1.6.8-3 2.1-3s1.8 1.4 2.1 3c.3 1.6.6 2.6 1.5 2.6.8 0 1.5-1 1.8-2.9.3-2 .5-4.1 1.2-6.1.8-2.3 1-5.1-.8-6.5C16.3 4 13.6 4.4 12 6z"/>',
+  tesoura:    '<circle cx="6.2" cy="6.4" r="2.7"/><circle cx="6.2" cy="17.6" r="2.7"/><path d="M8.5 7.9 20 17.5M8.5 16.1 20 6.5"/>',
+  kids:       '<path d="M12 3.2a5 5 0 0 1 5 5c0 3.6-2.9 6.6-5 6.6s-5-3-5-6.6a5 5 0 0 1 5-5z"/><path d="m11 16.3 1-1.5 1 1.5z"/><path d="M12 16.3c.2 1.7-1.6 2.4-.6 4.5"/>',
+  casa:       '<path d="M3.5 11.2 12 4.3l8.5 6.9"/><path d="M6 9.6V20h12V9.6"/><path d="M10.2 20v-5.2h3.6V20"/>',
+  tomada:     '<path d="M9 3.5v4.8M15 3.5v4.8"/><path d="M6.3 8.3h11.4v3.2a5.7 5.7 0 0 1-11.4 0z"/><path d="M12 17.2v3.6"/>',
+  estacionamento: '<rect x="4" y="4" width="16" height="16" rx="3.6"/><path d="M10 16.6V7.6h2.9a2.7 2.7 0 0 1 0 5.4H10"/>',
+};
+(function servicosFachada() {
+  const ul = $("#servicos"); if (!ul || !window.SERVICOS) return;
+  ul.innerHTML = SERVICOS.filter(s => s.tipo === "estacionamento" || document.getElementById("b-" + s.loja)).map((s, i) => {
+    const miolo = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO_SERV[s.ico] || ""}</svg><span>${esc(s.nome)}</span>`;
+    if (s.tipo === "estacionamento")
+      return `<li style="--i:${i}"><a class="serv" href="${esc(SHOPPING.maps)}" target="_blank" rel="noopener" data-estac aria-label="Estacionamento em frente à varanda. Abre o Como chegar no mapa">${miolo}</a></li>`;
+    const l = LOJAS.find(x => x.slug === s.loja);
+    return `<li style="--i:${i}"><button type="button" class="serv" data-serv="${s.loja}" aria-label="${esc(s.nome)}: ${esc(l ? l.nome : "")}">${miolo}</button></li>`;
+  }).join("");
+  ul.addEventListener("click", e => {
+    if (e.target.closest("[data-estac]")) { toast("O estacionamento fica em frente à varanda, com cancela na entrada."); return; }
+    const b = e.target.closest("[data-serv]"); if (!b) return;
+    Medir.evento(`servico/${b.dataset.serv}`, `Serviço da fachada · ${b.textContent.trim()}`);
+    guiarAte(b.dataset.serv);
+  });
+})();
+
 /* ---------- medição sem cookies (GoatCounter), para o relatório mensal ao dono ----------
    Só contagens agregadas: visitas, cada loja aberta, QR de cada porta, aberturas pelo ícone da tela de início e cliques em
    WhatsApp, Instagram, telefone, site da loja, "Como chegar" e compartilhar. Sem cookies e sem script de terceiros:
