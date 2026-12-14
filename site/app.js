@@ -3982,7 +3982,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") addEventList
     if (foi || !carregou || !abriu) return; foi = true;
     if (window.__mascoteOk && !window.__mascoteOk()) return;   // economia de dados, 2G ou pouca memória: fica sem o mascote
     setTimeout(() => {
-      const poe = () => { const s = document.createElement("script"); s.type = "module"; s.src = "preguica.js?v=96"; document.body.appendChild(s); };
+      const poe = () => { const s = document.createElement("script"); s.type = "module"; s.src = "preguica.js?v=97"; document.body.appendChild(s); };
       ("requestIdleCallback" in window) ? requestIdleCallback(poe, { timeout: 2500 }) : poe();
     }, 500);
   };

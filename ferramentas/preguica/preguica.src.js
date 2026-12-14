@@ -182,7 +182,6 @@ function iniciar() {
   const FRASES = [
     "Oi! Eu sou o Guaratibinha, a preguiça da varanda. Aqui ninguém tem pressa.",
     "Devagar e sempre: uma loja de cada vez.",
-    "Gostou dos óculos? Comprei na Guaratiba Beach.",
     "Se eu chegar no açaí até amanhã, tá ótimo.",
     "Sexta tem música ao vivo na praça. Eu vou dançar, viu?",
     "Arrasta o sol lá em cima: eu sei a hora certa de cochilar.",

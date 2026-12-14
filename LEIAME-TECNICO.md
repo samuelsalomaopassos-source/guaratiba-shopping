@@ -63,7 +63,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=128**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=129**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
    Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
@@ -89,7 +89,7 @@ HANDOFF.md               este documento
   - `SHOPPING`: endereço, WhatsApp (553189815364), Instagram, link do Maps, slogan e `musica: {dia:5, inicio:20, fim:24}` (horário ainda NÃO confirmado).
   - `AGENDA`: os avisos da temporada, como quando, o quê e detalhe. Hoje tem música toda sexta, Natal e Réveillon, e Carnaval.
   - `GRUPOS`: Café & mercado (manha), Moda & presentes (moda), Casa & serviços (servicos), Comer & brindar (noite).
-  - `LOJAS`: as 28 lojas, com slug, nome, grupo, número, logo, cor, tinta, categoria, frase, texto, o que tem, Instagram, WhatsApp ou telefone, link, horários (`h`) e `est`.
+  - `LOJAS`: as 26 lojas, com slug, nome, grupo, número, logo, cor, tinta, categoria, frase, texto, o que tem, Instagram, WhatsApp ou telefone, link, horários (`h`) e `est`.
   - Dicionário de sinônimos da busca.
   - `SERVICOS` (11/dez, v=125): as plaquinhas de serviços da fachada da entrada (nome, loja e ícone). Cada uma leva até a porta da loja com o Guaratibinha (`guiarAte`). A do estacionamento não tem loja: mostra um aviso ("em frente à varanda, com cancela na entrada", visto no vídeo de 11/dez) e abre o "Como chegar". No celular aparecem as 6 primeiras (4 em tela baixa); no tablet e no computador, todas, em duas fileiras. Os ícones ficam em `ICO_SERV` no app.js. A frase "29 lojas numa varanda só..." ficou só para leitor de tela (classe `.sr`), para abrir espaço.
 - `app.js`, por seções:
@@ -173,7 +173,7 @@ HANDOFF.md               este documento
 
 ---
 
-## 6. As 28 lojas (ordem da varanda)
+## 6. As 26 lojas (ordem da varanda)
 
 | # | Loja | slug | grupo | observação |
 |---|---|---|---|---|
@@ -183,30 +183,28 @@ HANDOFF.md               este documento
 | 4 | Peixaria Pedro do Peixe | `peixaria-pedro-do-peixe` | manha | só telefone (5573999206693) |
 | 5 | Armazém do Shopping | `armazem-do-shopping` | manha |  |
 | 6 | Farmácia Harmonize | `farmacia-harmonize` | manha | vitrine própria desde 8/dez (v=118): fachada e interior fiéis às fotos (seção 5, "Farmácia Harmonize por fora e por dentro"). Salas 29 e 30; máquina de autoatendimento 24h na frente da 30 (v=119) |
-| 7 | Guaratiba Beach | `guaratiba-beach` | moda |  |
-| 8 | IP Moda Acessórios & Variedades | `ip-moda` | moda | vitrine própria desde 8/dez (v=121), loja 24 |
-| 9 | IP Moda & Acessórios | `ip-moda-masculina` | moda | vitrine própria desde 8/dez (v=121), loja 19 |
-| 10 | Tony's Cortinas | `tonys-cortinas` | moda |  |
-| 11 | Leva & Lava | `leva-e-lava` | servicos |  |
-| 12 | UtiliLar | `utililar` | servicos |  |
-| 13 | Espaço Play Kids | `espaco-play-kids` | servicos | vitrine própria desde 8/dez (v=121), loja 21 |
-| 14 | Instituto Oral+ | `instituto-oral-mais` | servicos |  |
-| 15 | Salão do Shopping | `salao-do-shopping` | servicos |  |
-| 16 | Ancorp | `ancorp` | servicos |  |
-| 17 | Empório Raízes da Terra | `emporio-raizes-da-terra` | manha |  |
-| 18 | Klar Tech | `klar-tech` | servicos |  |
-| 19 | Grupo Guaratiba | `grupo-guaratiba` | servicos | vitrine própria desde 11/dez (v=125), loja 3; prédio de dois vãos e primeira da varanda desde a v=126 |
-| 20 | Imóveis Estruturar | `imoveis-estruturar` | servicos |  |
-| 21 | Acarajé Costa Baiana | `acaraje-costa-baiana` | noite |  |
-| 22 | Pastelão Paulista | `pastelao-paulista` | noite |  |
-| 23 | Sabor Gelado | `sabor-gelado` | noite | só telefone (5573998423223) |
-| 24 | Wahid Shawarma | `wahid` | noite |  |
-| 25 | Crocanteiro's | `crocanteiros` | noite |  |
-| 26 | Lampião Burger | `lampiao-burger` | noite |  |
-| 27 | Caldos & Cia | `caldos-e-cia` | noite |  |
-| 28 | La Taverna | `la-taverna` | noite | site próprio: la-taverna/ |
+| 7 | IP Moda Acessórios & Variedades | `ip-moda` | moda | vitrine própria desde 8/dez (v=121), loja 24 |
+| 8 | IP Moda & Acessórios | `ip-moda-masculina` | moda | vitrine própria desde 8/dez (v=121), loja 19 |
+| 9 | Tony's Cortinas | `tonys-cortinas` | moda |  |
+| 10 | Leva & Lava | `leva-e-lava` | servicos |  |
+| 11 | UtiliLar | `utililar` | servicos |  |
+| 12 | Espaço Play Kids | `espaco-play-kids` | servicos | vitrine própria desde 8/dez (v=121), loja 21 |
+| 13 | Instituto Oral+ | `instituto-oral-mais` | servicos |  |
+| 14 | Salão do Shopping | `salao-do-shopping` | servicos |  |
+| 15 | Ancorp | `ancorp` | servicos |  |
+| 16 | Klar Tech | `klar-tech` | servicos |  |
+| 17 | Grupo Guaratiba | `grupo-guaratiba` | servicos | vitrine própria desde 11/dez (v=125), loja 3; prédio de dois vãos e primeira da varanda desde a v=126 |
+| 18 | Imóveis Estruturar | `imoveis-estruturar` | servicos |  |
+| 19 | Acarajé Costa Baiana | `acaraje-costa-baiana` | noite |  |
+| 20 | Pastelão Paulista | `pastelao-paulista` | noite |  |
+| 21 | Sabor Gelado | `sabor-gelado` | noite | só telefone (5573998423223) |
+| 22 | Wahid Shawarma | `wahid` | noite |  |
+| 23 | Crocanteiro's | `crocanteiros` | noite |  |
+| 24 | Lampião Burger | `lampiao-burger` | noite |  |
+| 25 | Caldos & Cia | `caldos-e-cia` | noite |  |
+| 26 | La Taverna | `la-taverna` | noite | site próprio: la-taverna/ |
 
-A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko não entra no site do shopping (tem projeto à parte). A Rui Construções (loja 23) saiu da varanda em 13/dez (v=128): o logo `rui.webp` e a cor `PLACA.rui` ficaram no repositório sem uso, como os das lojas que saíram antes, e o `build.mjs` não os põe no cache.
+A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko não entra no site do shopping (tem projeto à parte). A Rui Construções (loja 23) saiu da varanda em 13/dez (v=128), e o Empório Raízes da Terra (loja 33) e a Guaratiba Beach (sem sala) saíram em 14/dez (v=129); desde então a Ancorp é a última loja da varanda. Os logos (`rui.webp`, `raizes.webp`, `gbeach.webp`) e as cores do `PLACA` ficaram no repositório sem uso, como os das lojas que saíram antes, e o `build.mjs` não põe os logos no cache. Na v=129 também saiu a fala do Guaratibinha que citava a Guaratiba Beach (no `preguica.src.js` e, à mão, no `site/preguica.js` já montado; o `?v=` do mascote no `app.js` foi para 97).
 
 ---
 
