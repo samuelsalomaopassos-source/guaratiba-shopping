@@ -2068,7 +2068,7 @@ function ggCalcada() {
 /* uma vitrine com os três planos; o prédio do Grupo Guaratiba tem uma por vão (o.vitrines) */
 const lrVitrine = (sala, meio, frente, cls = "") => `<div class="vitrine${cls ? " " + cls : ""}"><div class="interior"><div class="pl-fundo">${sala}</div><div class="pl-gente">${meio}</div><div class="pl-frente">${frente}</div></div><span class="vidro"></span><span class="enrolar"></span></div>`;
 function lojaReal(l, o) {
-  return `<a class="bay loja-baia lr ${o.cls}" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"
+  return `<a class="bay loja-baia lr ${o.cls}" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"${o.attrs || ""}
     style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
     <div class="parede"></div><div class="rodape"></div>
     <div class="pilar"><span class="mao e"></span><span class="mao d"></span><i></i></div>
@@ -2076,7 +2076,7 @@ function lojaReal(l, o) {
     ${o.letreiro}
     ${o.vitrines ? o.vitrines.join("") : lrVitrine(o.sala, o.meio, o.frente)}
     ${o.fachada}
-    <span class="lr-viga" aria-hidden="true"></span>${o.postes.map(([x, w]) => `<span class="lr-poste" style="--x:${x};--w:${w}" aria-hidden="true"></span>`).join("")}
+    <span class="lr-viga${o.viga ? " " + o.viga : ""}" aria-hidden="true"></span>${o.postes.map(([x, w, c]) => `<span class="lr-poste${c ? " " + c : ""}" style="--x:${x};--w:${w}" aria-hidden="true"></span>`).join("")}
     ${o.porta || ""}${o.calcada}${o.extra || ""}
     <span class="aviso">Aberto</span>
     ${l.num ? `<span class="numero" aria-hidden="true">${l.num}</span>` : ""}
@@ -2085,6 +2085,305 @@ function lojaReal(l, o) {
     <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span></span>
   </a>`;
 }
+/* ===================== fachadas reais (16/dez, fotos de dia) =====================
+   As 19 lojas que tinham a vitrine padrão ganharam a frente de verdade, pelas fotos de 16/dez (na pasta do cliente, em
+   assets/fotos-fachadas). O letreiro (a faixa de poste a poste, da viga de cima até a viga do meio) e os adesivos opacos dos
+   vidros são recortes das fotos com a perspectiva corrigida (assets/fachadas; a receita está em ferramentas/fachadas). Onde a
+   loja mandou o logo oficial em alta (Oral+, Leva & Lava, Sander e Peixaria), o logo oficial entra por cima do recorte; a faixa
+   do Pastelão no vidro usa o próprio logo do site. Textos brancos dos vidros, portas, postes e calçada são desenhados.
+   Medidas em cm, como nas outras lojas pelas fotos: módulo de 436 cm entre as bordas de fora dos postes, vidro de 268 cm.
+   O interior é um desenho simples por tipo de loja (o detalhado é do Premium) e só é montado quando a loja chega perto da
+   tela (frMonta, logo depois de montar a varanda), para a página não pesar. */
+const FR_IMG = "assets/fachadas/", FR_INT = {};
+const frHaste = h => (h === true || h === "e" ? `<span class="lr-haste e"></span>` : "") + (h === true || h === "d" ? `<span class="lr-haste d"></span>` : "");
+const frLetreiro = ([arq, x0, x1, yb, h], hastes) => `<div class="lr-letreiro fr-letreiro" aria-hidden="true">${frHaste(hastes)}<span class="fr-caixa"><img class="fr-zona" src="${FR_IMG}${arq}.webp" alt="" loading="lazy" decoding="async" style="--x0:${x0};--w:${x1 - x0};--yb:${yb};--h:${h}"></span></div>${hastes ? `<span class="lr-luz-placa" aria-hidden="true"></span>` : ""}`;
+/* adesivo opaco no vidro: [arquivo, x0, x1, base, topo] em cm (src troca o arquivo; cobre = recorta em vez de esticar) */
+const frAd = ([arq, x0, x1, yb, yt, src, cobre]) => `<img class="fr-ad${cobre ? " cobre" : ""}" src="${src || FR_IMG + arq + ".webp"}" alt="" loading="lazy" decoding="async" style="--x0:${x0};--w:${x1 - x0};--yb:${yb};--h:${yt - yb}">`;
+/* porta de vidro temperado fechada: as molas do lado da dobradiça e o puxador de barra do lado que abre */
+function frPorta(a, b, abre = "e") {
+  const xp = abre === "e" ? a + 10 : b - 10, xm = abre === "e" ? b - 7 : a + 2;
+  return `<rect x="${a}" y="-266" width="${b - a}" height="263" fill="#d6e6ec" opacity=".07"/><path d="M${a + 1} -266V-3M${b - 1} -266V-3" stroke="#cfd6da" stroke-width="1" opacity=".5"/>` +
+    `<rect x="${xm}" y="-264" width="5" height="10" fill="#c9cdd0"/><rect x="${xm}" y="-13" width="5" height="10" fill="#c9cdd0"/>` +
+    `<g class="fr-puxador"><path d="M${xp - 3} -88V-160M${xp + 3} -88V-160" stroke="#e2e6e8" stroke-width="2.4" stroke-linecap="round"/><path d="M${xp - 3} -98h6M${xp - 3} -150h6" stroke="#8f979c" stroke-width="2"/></g>`;
+}
+/* tapete na porta (o BEM-VINDO das outras lojas, com as cores trocadas) ou liso */
+const frTapete = (x0, x1, f = "#2b2a27", l = "#c7a55c", liso) => liso ? (() => { const p = (x, z) => fhXY(x, 0, z); return `<path fill="${f}" d="M${p(x0, -14)}L${p(x1, -14)}L${p(x1, -62)}L${p(x0, -62)}Z"/>`; })()
+  : lrTapete(x0, x1).replace("#2b2a27", f).replace(/#c7a55c|#a88a4a/g, l);
+/* placa redonda de bandeira presa num poste (x do poste, topo e diâmetro em cm); o disco gira com o ângulo de quem passa */
+const frBand = (x, topo, d, svg) => `<span class="lr-bandeira fr-band" data-r="${d / 2}" style="--bx:${x};--by:${topo};--bd:${d}" aria-hidden="true"><i class="lr-braco"></i><span class="lr-disco"><svg viewBox="-50 -50 100 100" focusable="false">${svg}</svg></span></span>`;
+
+/* ---------- kit dos interiores e da calçada (cm, origem no chão, y negativo para cima) ---------- */
+const FR_GARRAFA = ["#2e7d32", "#c62828", "#f9a825", "#1565c0", "#6d4c41", "#ef6c00", "#eceff1", "#00897b"];
+const pick = (R, a) => a[Math.floor(R() * a.length)];
+const naParede = (x, y, s, z) => lrG(x, z, `<g transform="translate(0 ${-y})">${s}</g>`);
+const kMesa = (t = "#8a5a33", p = "#3e2a1c", w = 72) => `<rect x="${-w / 2}" y="-77" width="${w}" height="5" rx="1" fill="${t}"/><rect x="${-w / 2 + 3}" y="-72" width="${w - 6}" height="2.4" fill="#000" opacity=".18"/><path d="M${-w / 2 + 5} -72V0M${w / 2 - 5} -72V0" stroke="${p}" stroke-width="3.6"/>`;
+const kCadeira = (c = "#3a2a1e", s = 1) => `<g transform="scale(${s} 1)"><path fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round" d="M-17 0V-46M17 0V-46"/><rect x="-20" y="-49" width="40" height="5" rx="1.5" fill="${c}"/><rect x="-21" y="-96" width="6" height="50" rx="2" fill="${c}"/></g>`;
+const kConj = (t, p, c, w) => `<g transform="translate(-50 0)">${kCadeira(c, 1)}</g><g transform="translate(50 0)">${kCadeira(c, -1)}</g>${kMesa(t, p, w)}`;
+const kBalcao = (w, h, f, t, x = "") => `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="${f}"/><rect x="${-w / 2}" y="${-h + 1}" width="${w}" height="3" fill="#000" opacity=".15"/><rect x="${-w / 2 - 3}" y="${-h - 4}" width="${w + 6}" height="5" rx="1" fill="${t}"/>${x}`;
+function kQuadro(R, w, h, fundo, tinta, n = 6) {
+  let s = `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="2" fill="${fundo}"/>`;
+  const lh = (h - 12) / n;
+  for (let i = 0; i < n; i++) { const y = -h + 8 + i * lh;
+    s += `<rect x="${-w / 2 + 6}" y="${r1(y)}" width="${r1(w * (.32 + R() * .3))}" height="${r1(lh * .36)}" fill="${tinta}" opacity=".85"/><rect x="${w / 2 - 20}" y="${r1(y)}" width="14" height="${r1(lh * .36)}" fill="${tinta}" opacity=".85"/>`; }
+  return s;
+}
+function kGeladeira(R, cor = "#c62828", w = 62, h = 196) {
+  let s = `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="3" fill="${cor}"/><rect x="${-w / 2 + 5}" y="${-h + 24}" width="${w - 10}" height="${h - 42}" rx="2" fill="#1c262b"/><rect x="${-w / 2 + 5}" y="${-h + 6}" width="${w - 10}" height="13" rx="2" fill="#fff" opacity=".88"/>`;
+  for (let y = -h + 24; y < -40; y += 28) { s += `<rect x="${-w / 2 + 6}" y="${y + 26}" width="${w - 12}" height="1.6" fill="#9fb3bd" opacity=".6"/>`;
+    for (let x = -w / 2 + 8; x < w / 2 - 11; x += 6.6) { const bh = 12 + R() * 9; s += `<rect x="${r1(x)}" y="${r1(y + 26 - bh)}" width="4.8" height="${r1(bh)}" rx="1.4" fill="${pick(R, FR_GARRAFA)}"/>`; } }
+  return s + `<rect class="lr-luz" x="${-w / 2 + 5}" y="${-h + 24}" width="${w - 10}" height="${h - 42}" fill="#e8f6ff" opacity=".2"/><rect x="${w / 2 - 9}" y="${-h + 60}" width="2.4" height="40" rx="1" fill="#e6e6e6"/>`;
+}
+function kEstante(R, w, h, n, mad, item) {
+  let s = `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="${mad}"/><rect x="${-w / 2 + 3}" y="${-h + 3}" width="${w - 6}" height="${h - 6}" fill="#000" opacity=".22"/>`;
+  const p = (h - 6) / n;
+  for (let i = 1; i <= n; i++) { const y = -h + 3 + i * p; s += item(R, -w / 2 + 5, y - 2, w - 10, p - 7) + `<rect x="${-w / 2}" y="${r1(y - 2)}" width="${w}" height="3" fill="${mad}"/>`; }
+  return s;
+}
+const itGarrafas = cores => (R, x0, y, w, hl) => { let s = ""; for (let x = x0 + 2; x < x0 + w - 6; x += 6 + R() * 2) { const c = pick(R, cores), h = Math.min(hl, 18 + R() * 8);
+  s += `<rect x="${r1(x)}" y="${r1(y - h * .72)}" width="5" height="${r1(h * .72)}" rx="1.5" fill="${c}"/><rect x="${r1(x + 1.6)}" y="${r1(y - h)}" width="1.8" height="${r1(h * .3)}" fill="${c}"/>`; } return s; };
+const itCaixas = cores => (R, x0, y, w, hl) => { let s = "", x = x0 + 1; for (;;) { const bw = 6 + R() * 12, bh = Math.min(hl, 7 + R() * 17); if (x + bw > x0 + w) break;
+  s += `<rect x="${r1(x)}" y="${r1(y - bh)}" width="${r1(bw)}" height="${r1(bh)}" rx=".8" fill="${pick(R, cores)}"/><rect x="${r1(x + 1)}" y="${r1(y - bh + 2)}" width="${r1(bw - 2)}" height="${r1(bh * .22)}" fill="#fff" opacity=".3"/>`; x += bw + 1 + R() * 3; } return s; };
+const itFrutas = cores => (R, x0, y, w) => { let s = ""; for (let x = x0 + 2; x < x0 + w - 20; x += 23) { const c = pick(R, cores);
+  for (let j = 0; j < 6; j++) s += `<circle cx="${r1(x + 3 + j * 2.9)}" cy="${r1(y - 11 - (j % 2) * 2.4)}" r="3.1" fill="${c}"/>`;
+  s += `<rect x="${r1(x)}" y="${r1(y - 10)}" width="20" height="10" fill="#b98d55"/><path d="M${r1(x)} ${r1(y - 5)}h20" stroke="#8e6a3c" stroke-width=".8"/>`; } return s; };
+/* luminárias do teto (em coordenadas da sala): pendente de cúpula ou painel de LED, com o halo que acende à noite */
+function kPendente(x, z, y, T, cor, halo) { const [a, b] = fhPt(x, T, z), [c, d] = fhPt(x, y, z), k = fhK(z);
+  return `<path d="M${r1(a)} ${r1(b)}V${r1(d)}" stroke="#2a2a2a" stroke-width="${r1(Math.max(.4, .7 * k))}"/><path fill="${cor}" d="M${r1(c - 13 * k)} ${r1(d + 10 * k)}Q${r1(c)} ${r1(d - 7 * k)} ${r1(c + 13 * k)} ${r1(d + 10 * k)}Z"/><ellipse class="lr-luz" cx="${r1(c)}" cy="${r1(d + 15 * k)}" rx="${r1(36 * k)}" ry="${r1(19 * k)}" fill="url(#${halo})"/><circle class="lr-luz" cx="${r1(c)}" cy="${r1(d + 10 * k)}" r="${r1(3.4 * k)}" fill="#fff6d8"/>`; }
+function kPainel(x, z, T, halo) { const k = fhK(z), [a, b] = fhPt(x, T - 2, z);
+  return `<path fill="#fbfbf8" d="${fhQ([[x - 22, T - .5, z - 22], [x + 22, T - .5, z - 22], [x + 22, T - .5, z + 22], [x - 22, T - .5, z + 22]])}"/><ellipse class="lr-luz" cx="${r1(a)}" cy="${r1(b + 6 * k)}" rx="${r1(44 * k)}" ry="${r1(17 * k)}" fill="url(#${halo})"/>`; }
+function kPlanta(R, h = 80, vaso = "#e7e2d8", folha = "#3e7b3a", n = 9) {
+  let s = "";
+  for (let i = 0; i < n; i++) { const ang = (-75 + i * 150 / (n - 1) + (R() - .5) * 12) * Math.PI / 180, L = h * (.55 + R() * .45), ex = Math.sin(ang) * L * .6, ey = -30 - Math.cos(ang) * L;
+    s += `<path fill="${folha}" opacity="${(.78 + R() * .22).toFixed(2)}" d="M0 -30Q${r1(ex * .25 - 7)} ${r1(ey * .62)} ${r1(ex)} ${r1(ey)}Q${r1(ex * .25 + 7)} ${r1(ey * .55)} 0 -30Z"/>`; }
+  return s + `<path fill="${vaso}" d="M-13 0L-16 -30H16L13 0Z"/><rect x="-17" y="-33" width="34" height="5" rx="1.5" fill="${vaso}"/><path d="M-13 0L-16 -30H-9L-7 0Z" fill="#000" opacity=".1"/>`;
+}
+const kPoltrona = (c = "#d8c7a8", s = "#c3b08f") => `<path fill="${c}" d="M-34 -40V-86Q-34 -96 -24 -96H24Q34 -96 34 -86V-40Z"/><rect x="-42" y="-64" width="13" height="42" rx="6" fill="${s}"/><rect x="29" y="-64" width="13" height="42" rx="6" fill="${s}"/><rect x="-31" y="-48" width="62" height="20" rx="5" fill="${s}"/><path d="M-33 -22L-35 0M33 -22L35 0" stroke="#6b5a44" stroke-width="2.4"/>`;
+const kMesaEsc = (t = "#b08a5e", w = 120) => `<rect x="${-w / 2}" y="-76" width="${w}" height="4" fill="${t}"/><rect x="${-w / 2 + 6}" y="-72" width="${w - 12}" height="24" fill="${t}" opacity=".6"/><path d="M${-w / 2 + 4} -72V0M${w / 2 - 4} -72V0" stroke="${t}" stroke-width="3.4"/>`;
+const kMonitor = () => `<rect x="-20" y="-112" width="40" height="26" rx="1.6" fill="#1b1c1e"/><rect class="lr-luz" x="-18" y="-110" width="36" height="22" fill="#3d5a74"/><rect x="-2" y="-86" width="4" height="9" fill="#2a2a2a"/><rect x="-9" y="-78" width="18" height="2.4" fill="#2a2a2a"/>`;
+const kCadEsc = (c = "#1d1e20") => `<rect x="-20" y="-106" width="40" height="48" rx="8" fill="${c}"/><rect x="-22" y="-57" width="44" height="9" rx="4" fill="${c}"/><rect x="-2" y="-48" width="4" height="36" fill="#55585b"/><path d="M-22 -5H22" stroke="#3a3b3d" stroke-width="3" stroke-linecap="round"/>`;
+const kLavadora = (h = 88) => `<rect x="-30" y="${-h}" width="60" height="${h}" rx="3" fill="#f3f4f5"/><rect x="-30" y="${-h}" width="60" height="13" rx="3" fill="#dfe3e6"/><rect class="lr-luz" x="10" y="${-h + 4}" width="14" height="5" rx="1" fill="#7fc3e6"/><circle cy="${-h / 2 + 4}" r="21" fill="#c9d0d5"/><circle cy="${-h / 2 + 4}" r="16" fill="#577a8c" opacity=".6"/><path d="M-9 ${-h / 2 - 2}q9 -6 18 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".6"/>`;
+const kCadSalao = () => `<rect x="-22" y="-118" width="44" height="58" rx="10" fill="#1c1c1e"/><rect x="-26" y="-64" width="52" height="15" rx="6" fill="#28282a"/><rect x="-31" y="-80" width="8" height="24" rx="3" fill="#1c1c1e"/><rect x="23" y="-80" width="8" height="24" rx="3" fill="#1c1c1e"/><rect x="-3" y="-49" width="6" height="40" fill="#a3a9ae"/><ellipse cy="-6" rx="22" ry="5" fill="#a3a9ae"/>`;
+const kEspelho = (w = 70, h = 110) => `<rect x="${-w / 2 - 3}" y="${-h - 3}" width="${w + 6}" height="${h + 6}" rx="2" fill="#1c1c1e"/><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="#cfdde3"/><path d="M${-w / 2 + 8} ${-h + 4}H${-w / 2 + 26}L${-w / 2 + 6} -6H${-w / 2}Z" fill="#fff" opacity=".5"/>`;
+const kFiltro = (c = "#1e63c9") => `<rect x="-10" y="-92" width="20" height="78" rx="4" fill="${c}"/><rect x="-12" y="-99" width="24" height="9" rx="2" fill="#e7ecf1"/><rect x="-6" y="-88" width="3" height="68" fill="#fff" opacity=".28"/><rect x="-11" y="-15" width="22" height="4" fill="#cfd6dc"/>`;
+const kFreezer = (w = 110, c = "#f2f3f4") => `<rect x="${-w / 2}" y="-86" width="${w}" height="86" rx="4" fill="${c}"/><rect x="${-w / 2 + 4}" y="-84" width="${w - 8}" height="13" rx="2" fill="#a9c6d6"/><rect class="lr-luz" x="${-w / 2 + 4}" y="-84" width="${w - 8}" height="13" rx="2" fill="#fff" opacity=".35"/><rect x="${-w / 2}" y="-10" width="${w}" height="10" fill="#4a4d50"/>`;
+const kTV = (w = 90) => `<rect x="${-w / 2}" y="${r1(-w * .58)}" width="${w}" height="${r1(w * .58)}" rx="2" fill="#141516"/><rect class="lr-luz" x="${-w / 2 + 3}" y="${r1(-w * .58 + 3)}" width="${w - 6}" height="${r1(w * .58 - 6)}" fill="#3b6c8f"/>`;
+const kBanqueta = (c = "#2a1d14") => `<ellipse cy="-74" rx="17" ry="4.5" fill="${c}"/><path d="M-12 -72L-15 0M12 -72L15 0M-13 -30H13" stroke="${c}" stroke-width="3"/>`;
+const kCadPlastico = () => `<path fill="#f4f4f2" d="M-20 -90Q-20 -100 0 -100Q20 -100 20 -90L18 -50H-18Z"/><rect x="-22" y="-52" width="44" height="7" rx="2" fill="#e9e9e6"/><path d="M-19 -46L-22 0M19 -46L22 0" stroke="#e6e6e3" stroke-width="4"/>`;
+function kGarrafeiro(R, w, h, cols, rows) {
+  let s = `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="#9a6538"/>`;
+  const cw = w / cols, rh = h / rows;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = -w / 2 + c * cw, y = -h + r * rh;
+    s += `<rect x="${r1(x + 2.6)}" y="${r1(y + 2.6)}" width="${r1(cw - 5.2)}" height="${r1(rh - 5.2)}" fill="#2a1a10"/>`;
+    for (let bx = x + 6; bx < x + cw - 8; bx += 7.6) { const cor = pick(R, ["#1f3b26", "#3a0f18", "#5b1a24", "#203324", "#173022", "#c9b98a"]), bh = rh - 10 - R() * 4, by = y + rh - 2.6;
+      s += `<rect x="${r1(bx)}" y="${r1(by - bh * .7)}" width="5.6" height="${r1(bh * .7)}" rx="1.6" fill="${cor}"/><rect x="${r1(bx + 1.9)}" y="${r1(by - bh)}" width="1.8" height="${r1(bh * .32)}" fill="${cor}"/><rect x="${r1(bx + .6)}" y="${r1(by - bh * .46)}" width="4.4" height="${r1(bh * .18)}" fill="#efe6d2" opacity=".85"/>`; } }
+  return s + `<rect class="lr-luz" x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="#ffd9a0" opacity=".12"/>`;
+}
+function kCubos(R, w, h, cols, rows, cores, mad = "#efe6d6") {
+  let s = `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="${mad}"/>`;
+  const cw = w / cols, rh = h / rows;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = -w / 2 + c * cw, y = -h + r * rh;
+    s += `<rect x="${r1(x + 2.4)}" y="${r1(y + 2.4)}" width="${r1(cw - 4.8)}" height="${r1(rh - 4.8)}" fill="#faf7f1"/>` + itCaixas(cores)(R, x + 4, y + rh - 2.4, cw - 8, rh - 9); }
+  return s;
+}
+/* calçada */
+const kLixeira = (c = "#1f1f1f") => `<path fill="${c}" d="M-17 0L-19 -78H19L17 0Z"/><rect x="-21" y="-84" width="42" height="8" rx="2" fill="${c}"/><rect x="-21" y="-84" width="42" height="2" fill="#fff" opacity=".15"/><path d="M-14 -70L-13 -6" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>`;
+const kBanco = (w = 120, m = "#8a5a33", encosto) => `${encosto ? `<rect x="${-w / 2}" y="-92" width="${w}" height="9" rx="2" fill="${m}"/><rect x="${-w / 2}" y="-78" width="${w}" height="7" rx="2" fill="${m}"/><path d="M${-w / 2 + 8} -92V-46M${w / 2 - 8} -92V-46" stroke="${m}" stroke-width="4"/>` : ""}<rect x="${-w / 2}" y="-47" width="${w}" height="7" rx="1.5" fill="${m}"/><rect x="${-w / 2 + 4}" y="-40" width="${w - 8}" height="2" fill="#000" opacity=".25"/><path d="M${-w / 2 + 9} -40V0M${w / 2 - 9} -40V0" stroke="${m}" stroke-width="5"/>`;
+function kFolhagem(R, cores, n, h, abre = 150) { let s = "";
+  for (let i = 0; i < n; i++) { const ang = (-abre / 2 + i * abre / (n - 1) + (R() - .5) * 14) * Math.PI / 180, L = h * (.6 + R() * .4), ex = Math.sin(ang) * L * .6, ey = -Math.cos(ang) * L;
+    s += `<path fill="${pick(R, cores)}" d="M0 0Q${r1(ex * .2 - 9)} ${r1(ey * .6)} ${r1(ex)} ${r1(ey)}Q${r1(ex * .2 + 9)} ${r1(ey * .5)} 0 0Z"/>`; }
+  return s; }
+const kVasoAzul = R => `<g transform="translate(0 -74)">${kFolhagem(R, ["#c9b52a", "#7a9a2a", "#b8442a", "#e0c040", "#55772a", "#d0782a"], 13, 52)}</g><path fill="#1f4fb4" d="M-16 0L-19 -72Q-19 -77 -14 -77H14Q19 -77 19 -72L16 0Z"/><rect x="-11" y="-70" width="3" height="62" fill="#fff" opacity=".22"/>`;
+const kVasoBarro = R => `<g transform="translate(0 -40)">${kFolhagem(R, ["#3f6b2a", "#4d7d32", "#2f5622", "#5b8a3a"], 16, 58, 190)}</g><path fill="#a5522c" d="M-22 -42Q-26 -20 -14 0H14Q26 -20 22 -42Z"/><rect x="-24" y="-46" width="48" height="6" rx="2" fill="#b8643a"/>`;
+const kCacto = () => `<path fill="#4f7d3a" d="M-6 -40V-104Q-6 -112 0 -112Q6 -112 6 -104V-40Z"/><path fill="#5a8b41" d="M6 -70H12Q16 -70 16 -76V-92Q16 -96 19 -96Q22 -96 22 -92V-72Q22 -62 12 -62H6Z"/><path fill="#4a7536" d="M-6 -60H-11Q-15 -60 -15 -66V-80Q-15 -84 -18 -84Q-21 -84 -21 -80V-62Q-21 -52 -11 -52H-6Z"/><path fill="#8a6a4a" d="M-16 0L-18 -40H18L16 0Z"/><rect x="-19" y="-43" width="38" height="5" rx="1.5" fill="#9a7a58"/>`;
+const kFloreira = R => `<g transform="translate(0 -46)">${kFolhagem(R, ["#1f4a22", "#2b5e2c", "#18401c"], 11, 62, 130)}</g><rect x="-30" y="-46" width="60" height="46" fill="#7a5232"/><path d="M-30 -34H30M-30 -22H30M-30 -10H30" stroke="#5e3d24" stroke-width="2"/>`;
+const kBarril = () => `<path fill="#c8191e" d="M-26 0Q-30 -45 -26 -90H26Q30 -45 26 0Z"/><path d="M-27 -20H27M-27 -72H27" stroke="#8e1014" stroke-width="2.4"/><rect x="-29" y="-58" width="58" height="24" fill="#121212"/><text x="0" y="-48.5" text-anchor="middle" font-size="7" font-weight="700" fill="#fff" letter-spacing=".4">PASTELÃO</text><text x="0" y="-39.5" text-anchor="middle" font-size="7" font-weight="700" fill="#fff" letter-spacing=".4">PAULISTA</text><rect x="-22" y="-88" width="5" height="84" fill="#fff" opacity=".14"/>`;
+const kBandeiraVento = () => `<path d="M0 0V-290" stroke="#6b6f73" stroke-width="2.4"/><path fill="#1d2b63" d="M1 -34V-268Q1 -292 24 -287Q44 -281 46 -248L42 -34Z"/><g fill="#fff" font-weight="700" font-size="14.5" transform="translate(21 -46) rotate(-90)"><text x="0" y="0">EMERGÊNCIAS</text><text x="0" y="16">ODONTOLÓGICA</text></g><rect x="-6" y="-4" width="12" height="4" fill="#3a3d40"/>`;
+const kCavalete = () => `<path d="M-30 0L-24 -112H24L30 0" fill="none" stroke="#2b2d30" stroke-width="3"/><rect x="-25" y="-110" width="50" height="104" fill="#f7f8fa"/><rect x="-25" y="-110" width="50" height="16" fill="#16407f"/><circle cy="-102" r="5" fill="#fff"/><path fill="#c9a25a" opacity=".9" d="M-12 -20L-15 -74H15L12 -20Z"/><path fill="#e9d6a6" d="M-15 -74H15L14 -66H-14Z"/><g fill="#16407f" font-weight="800" font-size="6.4" text-anchor="middle"><text y="-86">SUA ÁGUA</text><text y="-9">ESTÁ ASSIM?</text></g>`;
+
+/* interior: a sala em perspectiva com as luminárias, e as funções de cada loja para o fundo, o meio e a frente */
+function frInt(o, id) {
+  const R = rnd(o.seed), D = { XL: o.XL ?? -205, XR: o.XR ?? 205, T: o.T ?? 280, ZF: o.ZF ?? 330 }, halo = "frH" + id;
+  let s = lrSala(R, { ...D, teto: o.teto || "#eceae4", parE: o.parE || o.par || "#e9e5dc", parD: o.parD || o.par || "#e2ddd2", fundo: o.fundo || "#efebe3", piso: o.piso || "#cfcac0", junta: o.junta ?? 60, cJunta: o.cJunta || "#b8b3a8" });
+  if (o.sala) s += o.sala(R, D);
+  s += o.luz === "pendente" ? [[-95, 150], [45, 150], [-95, 262], [45, 262]].map(([x, z]) => kPendente(x, z, 208, D.T, o.cLuz || "#222", halo)).join("")
+    : [[-70, 140], [80, 140], [-70, 260], [80, 260]].map(([x, z]) => kPainel(x, z, D.T, halo)).join("");
+  s += `<path class="lr-luz" fill="#fff5dc" opacity=".18" d="${fhQ([[-130, 0, 110], [170, 0, 110], [170, 0, 300], [-130, 0, 300]])}"/>`;
+  return [fhSvg(s, csHalo(halo, o.cHalo || "#fff3d8", .85) + (o.defs || "")), fhSvg(o.meio ? o.meio(R, D) : ""), fhSvg(o.frente ? o.frente(R, D) : "")];
+}
+
+/* ---------- as 19 lojas ----------
+   placa: [recorte, x0, x1, base, altura] do letreiro; hastes: os refletores pretos (só onde existem); postes: [centro, largura, classe];
+   vidro e porta: de onde a onde (cm); ads: adesivos recortados; vinil: o que é desenhado nos vidros; calcada, band: calçada e placa redonda. */
+const FR = {
+  "wahid": { id: "wh", placa: ["wahid-placa", -218, 218, 289, 106], hastes: true,
+    postes: [[-196, 43], [57, 20], [197, 43]], vidro: [-175, 47], porta: [67, 175],
+    ads: [["wahid-cardapio", -176, -108, 6, 265], ["wahid-faixa", 65, 175, 116, 141]],
+    // SHAWARMA em letra cursiva branca, 160g em contorno laranja, e o shawarma no cone de papel
+    vinil: `<text x="-92" y="-202" font-size="23" font-weight="800" font-style="italic" fill="#fff" transform="rotate(-5 -92 -202)">SHAWARMA</text><text x="-84" y="-172" font-size="27" font-weight="800" fill="none" stroke="#f0702a" stroke-width="1.4">160g</text><text x="-22" y="-167" font-size="8" font-weight="700" fill="#fff" letter-spacing=".6">DE CARNE</text>` +
+      `<g transform="translate(-78 -8) rotate(-12)"><path fill="#f1ece4" d="M0 0L-26 -104Q0 -116 26 -104Z"/><path d="M-8 -30L-14 -86M8 -30L14 -86" stroke="#e9a3a3" stroke-width="2.2"/><path fill="#7a3418" d="M-26 -104Q-20 -130 0 -128Q20 -130 26 -104Q0 -114 -26 -104Z"/><path fill="#5fa83a" d="M-28 -106q8 -12 14 -4q6 -12 14 -2q8 -10 14 0q8 -8 12 6Z"/><circle cx="-8" cy="-118" r="4" fill="#d6331f"/><circle cx="9" cy="-121" r="4" fill="#d6331f"/></g>`,
+    tapete: [70, 170], calcada: () => lrG(200, -30, kLixeira()),
+    int: { seed: 401, par: "#3a3633", parD: "#33302d", fundo: "#2f2b28", piso: "#8d8a85", teto: "#3a3734", cJunta: "#77736d", luz: "pendente", cLuz: "#e8641e", cHalo: "#ffd9b0",
+      sala: (R, D) => naParede(-70, 150, kQuadro(R, 120, 58, "#e8641e", "#1d1d1d", 5), D.ZF - 1) + lrG(70, D.ZF - 60, kBalcao(170, 100, "#1f1f1f", "#e8641e")),
+      meio: R => lrG(-100, 150, kConj("#7a4e2c", "#2a1d14", "#222")) + lrG(105, 175, kConj("#7a4e2c", "#2a1d14", "#222")) } },
+  "imoveis-estruturar": { id: "es", placa: ["estruturar-placa", -218, 218, 290, 102], hastes: true,
+    postes: [[-197, 42], [57, 22], [197, 42]], vidro: [-176, 46], porta: [68, 176],
+    // Compra / Venda / Aluguel / Investimento, os dois telefones e as ondas do logo, em vinil branco
+    vinil: `<g fill="#fff" font-weight="500" font-size="8.6"><text x="-158" y="-234">Compra</text><text x="-158" y="-224">Venda</text><text x="-158" y="-214">Aluguel</text><text x="-158" y="-204">Investimento</text></g>` +
+      `<g fill="#fff" font-weight="600" font-size="7.6"><text x="-152" y="-104">(73) 99832-3357</text><text x="-152" y="-94">(73) 99914-7925</text></g><g fill="none" stroke="#fff" stroke-width="1.2"><circle cx="-157" cy="-106.6" r="2.6"/><circle cx="-157" cy="-96.6" r="2.6"/></g>` +
+      `<g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".95">${[-58, -44, -30].map(y => `<path d="M-172 ${y}q27 -11 54 0t54 0t54 0t54 0"/>`).join("")}</g>`,
+    tapete: [76, 168], calcada: () => "",
+    int: { seed: 402, par: "#f1efea", fundo: "#f4f2ed", piso: "#d9d5cc",
+      sala: (R, D) => naParede(-30, 120, kTV(84), D.ZF - 1) + lrG(150, D.ZF - 30, kPlanta(R, 90)),
+      meio: R => lrG(-70, 165, kCadEsc()) + lrG(-70, 140, kMesaEsc("#b58c5c", 130) + `<g transform="translate(-30 0)">${kMonitor()}</g><g transform="translate(40 -76) scale(.45)">${kPlanta(R, 60)}</g>`) + lrG(-110, 100, kCadEsc("#2a2b2e")) + lrG(-30, 100, kCadEsc("#2a2b2e")) } },
+  "acaraje-costa-baiana": { id: "ac", placa: ["acaraje-placa", -218, 218, 286, 118], viga: "fr-grama",
+    postes: [[-193, 50], [64, 28, "fr-grama"], [193, 51]], vidro: [-162, 50], porta: [78, 167],
+    ads: [["acaraje-adesivo", -170, 53, -1, 138], ["acaraje-faixa", 78, 172, 119, 138]],
+    tapete: [84, 160], calcada: () => "",
+    int: { seed: 403, par: "#f1e6d2", fundo: "#f6ead6", piso: "#cbbfae", teto: "#ece4d6", luz: "pendente", cLuz: "#8b3a1a",
+      sala: (R, D) => naParede(-80, 160, kQuadro(R, 110, 56, "#9b0004", "#ffe082", 5), D.ZF - 1) +
+        lrG(50, D.ZF - 50, kBalcao(200, 98, "#7b2f19", "#d8d2c8", [-70, -35, 0, 35, 70].map(x => `<rect x="${x - 15}" y="-106" width="30" height="6" rx="1" fill="#c4c9cc"/><rect x="${x - 13}" y="-108" width="26" height="3" fill="${x % 70 ? "#e0a030" : "#c0461e"}"/>`).join(""))),
+      meio: R => lrG(-105, 150, kConj("#8a5a33", "#3e2a1c", "#ef7d22")) + lrG(95, 160, kConj("#8a5a33", "#3e2a1c", "#ef7d22")) } },
+  "instituto-oral-mais": { id: "or", placa: ["oral-placa", -218, 196, 284, 126], viga: "fr-azul",
+    postes: [[-198, 40, "fr-azul"], [35, 26, "fr-azul"], [198, 40, "fr-azul"]], vidro: [-178, 22], porta: [48, 178], abre: "d",
+    ads: [["oral-logo-vidro", -107, -12, 183, 239]],
+    // película fosca com a lista de serviços em duas colunas (o logo é o recorte da foto, por cima)
+    vinil: `<rect x="-178" y="-240" width="200" height="146" fill="#f4f7fa" opacity=".5"/><g fill="#7d8a99" opacity=".7">${[0, 1].map(c => [0, 1, 2, 3, 4, 5].map(i => `<rect x="${-160 + c * 92}" y="${-168 + i * 8}" width="${54 + ((i * 7 + c * 5) % 4) * 7}" height="2.6"/>`).join("")).join("")}</g>` +
+      `<rect x="56" y="-226" width="114" height="18" fill="#f4f7fa" opacity=".45"/><text x="113" y="-213" text-anchor="middle" font-size="8" font-weight="600" fill="#1d4193">Instituto Oral+</text>`,
+    tapete: [56, 150, "#1d2b63", "#9fb4dc"], calcada: () => lrG(-200, -40, kBandeiraVento()),
+    int: { seed: 404, par: "#f3f5f7", fundo: "#eef1f4", piso: "#dfe3e6", cJunta: "#cdd2d6",
+      sala: (R, D) => lrG(70, D.ZF - 60, kBalcao(150, 105, "#f7f7f7", "#c9d3dc", `<rect x="-60" y="-80" width="120" height="6" fill="#1d4193"/>`)) + naParede(-60, 110, `<rect x="-40" y="-60" width="80" height="60" fill="#1d4193"/><rect x="-36" y="-56" width="72" height="52" fill="#2b55b0"/><path d="M-24 -20q12 -10 24 0t24 0" stroke="#fff" stroke-width="2" fill="none"/>`, D.ZF - 1),
+      frente: R => lrG(-128, 70, kPoltrona()) + lrG(-48, 70, kPoltrona()) + lrG(-88, 86, `<g transform="scale(.55)">${kPlanta(R, 70, "#efe9df")}</g>`) } },
+  "leva-e-lava": { id: "ll", placa: ["levalava-placa", -218, 218, 287, 122],
+    postes: [[-192, 52], [57, 22], [188, 60]], vidro: [-166, 46], porta: [68, 158],
+    ads: [["levalava-faixa", 68, 165, 157, 174]],
+    // os adesivos pequenos do vidro (programas de lavagem e as marcas de sabão)
+    vinil: `<g>${[[-40, 196, 34, 12, "#1d6fd0"], [-34, 178, 30, 10, "#2a8ad8"], [-46, 156, 24, 9, "#f4f6f8"], [-42, 128, 36, 12, "#cfeaf7"], [-6, 186, 22, 9, "#1d6fd0"]].map(([x, y, w, h, c]) => `<rect x="${x}" y="${-y}" width="${w}" height="${h}" rx="2" fill="${c}"/>`).join("")}<text x="-24" y="-119.5" text-anchor="middle" font-size="6" font-style="italic" font-weight="700" fill="#2a6fb8">Comfort</text></g>`,
+    tapete: [74, 154, "#26323a", "#8fb8d8", 1], calcada: R => lrG(-118, -15, kVasoAzul(R)) + lrG(8, -15, kVasoAzul(R)),
+    int: { seed: 405, par: "#f4f6f6", fundo: "#eef3f4", piso: "#d5dadb",
+      sala: (R, D) => `<path fill="#2a7fd4" d="${fhQ([[D.XL, 150, D.ZF - .5], [D.XR, 150, D.ZF - .5], [D.XR, 162, D.ZF - .5], [D.XL, 162, D.ZF - .5]])}"/>` + [-150, -86, -22, 42].map(x => lrG(x, D.ZF - 36, kLavadora() + `<g transform="translate(0 -90)">${kLavadora(80)}</g>`)).join(""),
+      meio: () => lrG(110, 160, kMesa("#f3f3f3", "#bfc5c8", 96) + `<rect x="-30" y="-92" width="36" height="15" rx="2" fill="#7fb6e0"/><rect x="10" y="-88" width="22" height="11" rx="2" fill="#f2c94c"/>`) } },
+  "pastelao-paulista": { id: "pa", placa: ["pastelao-placa", -218, 196, 289, 116], hastes: true,
+    postes: [[-195, 45], [63, 20], [196, 45]], vidro: [-173, 53], porta: [73, 173],
+    ads: [["", -178, 53, 130, 187, "assets/logos/pastelao.webp", 1], ["pastelao-porta", 88, 174, 125, 145]],
+    tapete: [80, 166], calcada: () => lrG(9, -60, kBarril()),
+    int: { seed: 406, par: "#efe7d6", fundo: "#f3ead8", piso: "#bfb6a6", luz: "pendente", cLuz: "#1b1b1b",
+      sala: (R, D) => naParede(-70, 158, kQuadro(R, 120, 56, "#f2c81e", "#1c1c1c", 5), D.ZF - 1) + lrG(70, D.ZF - 55, kBalcao(180, 100, "#2a2a2a", "#e8c22a")),
+      meio: R => lrG(-100, 110, kConj("#8a5a33", "#3e2a1c", "#7a5232")) + lrG(100, 165, kConj("#8a5a33", "#3e2a1c", "#7a5232")) } },
+  "salao-do-shopping": { id: "sa", placa: ["salao-placa", -218, 218, 289, 118], hastes: true,
+    postes: [[-192, 52], [60, 25], [192, 52]], vidro: [-166, 47], porta: [72, 166],
+    ads: [["salao-porta", 70, 161, 14, 268]],
+    tapete: [78, 160], calcada: () => "",
+    int: { seed: 407, par: "#f5f4f1", fundo: "#f2f1ee", piso: "#e4e2de", cJunta: "#cfccc6",
+      sala: (R, D) => [-120, -30, 60].map(x => naParede(x, 70, kEspelho(68, 112), D.ZF - 1)).join("") + lrG(-185, D.ZF - 80, `<rect x="-22" y="-180" width="44" height="180" fill="#f7f7f5"/><path d="M-22 -96H22" stroke="#d9d9d6" stroke-width="1.2"/>`),
+      meio: () => [-120, -30, 60].map(x => lrG(x, 250, kCadSalao())).join("") } },
+  "nutri-hort": { id: "nu", placa: ["nutri-placa", -218, 218, 287, 118], hastes: true,
+    postes: [[-193, 49], [73, 23], [194, 49]], vidro: [-169, 61], porta: [84, 169],
+    ads: [["nutri-adesivo", -175, 60, 3, 158]],
+    tapete: [92, 162], calcada: () => "",
+    int: { seed: 408, par: "#f2f4ee", fundo: "#eef2ea", piso: "#cfd3c8",
+      sala: (R, D) => [-120, 0].map(x => lrG(x, D.ZF - 30, kEstante(R, 110, 170, 4, "#b98d55", itFrutas(["#d62f2f", "#f2b632", "#7cb342", "#ff8f2a", "#8e3a6e", "#f4e04d"])))).join("") + lrG(130, D.ZF - 40, kGeladeira(R, "#e9ecee")),
+      meio: R => lrG(-40, 150, kMesa("#b98d55", "#8e6a3c", 110) + itFrutas(["#d62f2f", "#7cb342", "#ff8f2a", "#f4e04d"])(R, -50, -77, 100)) } },
+  "sabor-gelado": { id: "sg", placa: ["sabor-placa", -218, 218, 287, 107], hastes: true,
+    postes: [[-196, 44], [58, 20], [192, 52]], vidro: [-174, 48], porta: [68, 166],
+    ads: [["sabor-adesivo", -173, 47, 2, 267], ["sabor-faixa", 68, 172, 124, 141]],
+    tapete: [74, 160, "#e58fb0", "#fff3f7"], calcada: () => "",
+    int: { seed: 409, par: "#fbe9ee", fundo: "#f8e3ea", piso: "#e7d9dd", cJunta: "#d6c3ca",
+      sala: (R, D) => naParede(90, 160, kQuadro(R, 130, 60, "#e86a9a", "#fff", 5), D.ZF - 1) + lrG(-60, D.ZF - 40, kGeladeira(R, "#f4f4f4")),
+      meio: R => lrG(110, 170, kBalcao(130, 100, "#f7f7f7", "#d9d9d9", [-48, -24, 0, 24, 48].map(x => `<rect x="${x - 10}" y="-112" width="20" height="9" rx="2" fill="${pick(R, ["#f6c7d8", "#7a3b8f", "#fff2c4", "#8b5a3c", "#c9e6b4"])}"/>`).join("") + `<rect x="-62" y="-122" width="124" height="18" fill="#dff1f7" opacity=".45"/>`)) } },
+  "la-taverna": { id: "tv", placa: ["taverna-placa", -184, 218, 282, 116], hastes: true,
+    postes: [[-191, 53], [73, 19], [194, 49]], vidro: [-165, 63], porta: [82, 169],
+    tapete: [88, 162], calcada: () => "",
+    int: { seed: 410, par: "#3a281d", parD: "#33231a", fundo: "#2f2018", piso: "#5a4536", teto: "#2a1d15", cJunta: "#4a372b", junta: 40, luz: "pendente", cLuz: "#c9a86a", cHalo: "#ffd8a0",
+      sala: (R, D) => lrG(110, D.ZF - 1, `<g transform="translate(0 -110)">${kEstante(R, 150, 90, 2, "#4a2f1e", itGarrafas(["#1f3b26", "#3a0f18", "#c9b98a", "#5b1a24"]))}</g>`) + lrG(110, D.ZF - 60, kBalcao(190, 105, "#4a2f1e", "#9c7a4a", [-50, -30, -10].map(x => `<rect x="${x}" y="-126" width="4" height="20" fill="#c9cdd0"/><circle cx="${x + 2}" cy="-128" r="3" fill="#1d1d1d"/>`).join(""))),
+      meio: () => [70, 115, 160].map(x => lrG(x, 200, kBanqueta())).join(""),
+      // a estante de vinhos que ocupa o vidro inteiro
+      frente: R => lrG(-51, 14, kGarrafeiro(R, 226, 256, 6, 7)) } },
+  "caldos-e-cia": { id: "cd", placa: ["caldos-placa", -218, 218, 289, 106],
+    postes: [[-195, 45], [56, 21], [199, 39]], vidro: [-173, 45], porta: [66, 179],
+    ads: [["caldos-fotos", -180, 45, 209, 252], ["caldos-tilapia", -181, -133, 164, 208], ["caldos-pedido", 5, 38, 188, 207]],
+    tapete: [74, 170], calcada: () => lrG(-79, -30, kBanco(130, "#8a5a33")),
+    int: { seed: 411, par: "#efe2cf", fundo: "#f3e6d1", piso: "#b9a48a", luz: "pendente", cLuz: "#5a3a22",
+      sala: (R, D) => naParede(-60, 150, kQuadro(R, 120, 56, "#2a2420", "#f3e6d1", 5), D.ZF - 1),
+      meio: R => lrG(60, 210, kBalcao(220, 105, "url(#frAzul)", "#8a5a33")) + lrG(-110, 130, kConj("#8a5a33", "#3e2a1c", "#7a5232")),
+      defs: "" } },
+  "peixaria-pedro-do-peixe": { id: "px", placa: ["peixaria-placa", -218, 200, 292, 111],
+    postes: [[-195, 45], [47, 23], [194, 48]], vidro: [-173, 35], porta: [58, 170],
+    ads: [["peixaria-adesivo", -172, 35, 2, 265], ["peixaria-faixa", 59, 176, 112, 137]],
+    tapete: [66, 160], calcada: R => lrG(21, -22, kVasoBarro(R)),
+    int: { seed: 412, par: "#f4f6f7", fundo: "#eef2f4", piso: "#dfe3e5", cJunta: "#c9ced1",
+      sala: (R, D) => lrG(100, D.ZF - 40, kFreezer(150)) + naParede(100, 130, `<rect x="-50" y="-36" width="100" height="36" fill="#1d5fa8"/><path d="M-36 -18q14 -12 28 0t28 0t28 0" stroke="#fff" stroke-width="2" fill="none"/>`, D.ZF - 1),
+      meio: () => lrG(120, 120, kCadPlastico()) } },
+  "crocanteiros": { id: "cr", placa: ["croc-placa", -218, 218, 292, 113],
+    postes: [[-197, 41], [46, 21], [196, 45]], vidro: [-177, 35], porta: [56, 173],
+    tapete: [64, 164], calcada: () => "",
+    int: { seed: 413, par: "#efe6d6", fundo: "#e9dfcd", piso: "#b7a993", luz: "pendente", cLuz: "#3a2a1e",
+      sala: (R, D) => lrG(-60, D.ZF - 50, kBalcao(200, 92, "#b9bfc3", "#dfe3e6", `<rect x="-80" y="-120" width="60" height="26" rx="3" fill="#c9ced2"/><rect x="-76" y="-116" width="52" height="16" fill="#e0a840"/>`)) + naParede(-60, 190, `<path fill="#c9ced2" d="M-70 0L-50 -40H50L70 0Z"/>`, D.ZF - 2) + lrG(130, D.ZF - 40, kGeladeira(R, "#d32f2f")),
+      meio: R => lrG(120, 120, kGeladeira(R, "#e9ecee", 66, 190)),
+      // o balcão de atendimento com painel de palha na metade de baixo do vidro
+      frente: () => lrG(-71, 10, `<rect x="-106" y="-120" width="212" height="120" fill="#cfae74"/>${Array.from({ length: 53 }, (_, i) => `<path d="M${-104 + i * 4} -118V-2" stroke="${i % 3 ? "#b8925a" : "#a37e48"}" stroke-width="1.4"/>`).join("")}<rect x="-110" y="-126" width="220" height="8" rx="1.5" fill="#6b4529"/>`) } },
+  "lampiao-burger": { id: "lp", placa: ["lampiao-placa", -218, 218, 290, 112], hastes: true,
+    postes: [[-201, 34], [50, 20], [200, 37]], vidro: [-184, 40], porta: [60, 181],
+    ads: [["lampiao-vidro", -183, 40, 75, 264], ["lampiao-porta", 61, 177, 62, 261]],
+    vinil: `<rect x="-183" y="-76" width="223" height="71" fill="#3a2416"/><rect x="61" y="-63" width="116" height="60" fill="#3a2416"/>`,
+    tapete: [70, 170], calcada: () => lrG(-200, -30, kCacto()) + lrG(200, -30, kCacto()) + lrG(11, -40, kLixeira("#2f8f3a")) + lrG(-90, -95, kConj("#1d1d1d", "#1d1d1d", "#1d1d1d", 64)),
+    int: { seed: 414, par: "#2b2420", fundo: "#241e1a", piso: "#4a423c", teto: "#2a2420", cJunta: "#3a332e", luz: "pendente", cLuz: "#e8641e", cHalo: "#ffd2a0" } },
+  "sander-emporium": { id: "sd", placa: ["sander-placa", -218, 218, 285, 109], hastes: true,
+    postes: [[-192, 51], [58, 22], [195, 46]], vidro: [-167, 47], porta: [69, 172],
+    ads: [["sander-cardapio-a", -169, -128, 92, 262], ["sander-cardapio-b", -128, -87, 210, 262], ["sander-cardapio-c", -26, 10, 210, 260], ["sander-cardapio-d", 10, 47, 92, 260]],
+    tapete: [76, 164], calcada: R => lrG(-163, -25, kFloreira(R)) + lrG(0, -42, kBanco(140, "#7a5232", 1)),
+    int: { seed: 415, par: "#f4e9dc", fundo: "#efe2d2", piso: "#c9b9a3", luz: "pendente", cLuz: "#c9a26a",
+      sala: (R, D) => lrG(60, D.ZF - 60, kBalcao(170, 100, "#6b4a33", "#e9dccb", `<rect x="20" y="-134" width="44" height="30" rx="3" fill="#b9bec2"/><rect x="26" y="-128" width="32" height="10" fill="#2a2a2a"/>`)) + naParede(-60, 120, kEstante(R, 120, 60, 2, "#7a5232", itCaixas(["#f3f0ea", "#c9a26a", "#e8dcc8", "#8a5a3a"])), D.ZF - 1),
+      meio: () => lrG(-90, 150, kConj("#7a5232", "#3e2a1c", "#3a2a1e")) } },
+  "utililar": { id: "ul", placa: ["utililar-placa", -218, 218, 289, 113],
+    postes: [[-194, 47], [49, 21], [192, 52]], vidro: [-171, 38], porta: [59, 166],
+    tapete: [66, 158], calcada: () => "",
+    int: { seed: 416, par: "#f3efe7", fundo: "#efe9de", piso: "#d6cfc2",
+      sala: (R, D) => [-120, 0, 120].map(x => lrG(x, D.ZF - 25, kEstante(R, 110, 190, 5, "#d8c7a8", itCaixas(["#e9ecef", "#c0392b", "#2c7be5", "#f2c94c", "#7a7a7a", "#ffffff", "#2e7d32"])))).join(""),
+      meio: R => lrG(110, 140, kEstante(R, 90, 150, 4, "#e6dccb", itCaixas(["#f5f5f5", "#e67e22", "#3498db", "#95a5a6", "#c0392b"]))),
+      // os nichos de prateleira com os utensílios, na metade de baixo do vidro
+      frente: R => lrG(-66, 14, kCubos(R, 204, 150, 5, 4, ["#f4f4f4", "#c0392b", "#2c7be5", "#f2c94c", "#8e8e8e", "#2e7d32", "#e67e22"])) } },
+  "klar-tech": { id: "kt", placa: ["klar-placa", -218, 218, 291, 112], hastes: true,
+    postes: [[-189, 57], [68, 21], [191, 54]], vidro: [-161, 57], porta: [78, 164],
+    tapete: [84, 158], calcada: () => "",
+    band: frBand(68, 296, 50, `<circle r="49" fill="#c9cfd4"/><circle r="46" fill="#1b4fae"/><clipPath id="frKlarC"><circle r="43"/></clipPath><image href="assets/logos/klar.webp" x="-43" y="-48" width="86" height="96" clip-path="url(#frKlarC)" preserveAspectRatio="xMidYMid slice"/>`),
+    int: { seed: 417, par: "#f5f6f7", fundo: "#f0f2f4", piso: "#dcdfe2",
+      sala: (R, D) => [-120, 0, 120].map(x => lrG(x, D.ZF - 25, kEstante(R, 110, 190, 5, "#f2f2f2", itCaixas(["#1d1d1f", "#f5f5f5", "#2c7be5", "#c0392b", "#7a7a7a"])))).join(""),
+      // a estante de madeira dos eletrônicos, o frigobar vermelho e as bolas, junto do vidro
+      frente: R => lrG(-52, 16, kEstante(R, 206, 172, 4, "#9a6a3e", itCaixas(["#1d1d1f", "#f5f5f5", "#2c7be5", "#c0392b", "#7a7a7a", "#e67e22"]))) +
+        lrG(-132, 8, kGeladeira(R, "#d71920", 46, 84)) + lrG(-40, 6, `<circle cx="-20" cy="-13" r="12" fill="#e8742a"/><path d="M-32 -13H-8M-20 -25V-1" stroke="#7a3a12" stroke-width="1"/><circle cx="8" cy="-12" r="11" fill="#f4f4f4"/><circle cx="8" cy="-12" r="4" fill="#1d1d1f"/>`) } },
+  "armazem-do-shopping": { id: "am", placa: ["armazem-placa", -218, 218, 291, 110], hastes: true,
+    postes: [[-195, 46], [50, 23], [195, 46]], vidro: [-172, 38], porta: [61, 172],
+    ads: [["armazem-faixa", 65, 172, 123, 140]],
+    // a lista do vidro em letra amarela com contorno azul
+    vinil: `<g font-weight="800" font-size="15" fill="#ffd21f" stroke="#1747a6" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${["Almoço", "Porções", "Espetinhos", "Caldos", "Bebidas Geladas", "Carvão/Gelo", "Água Galão", "Congelados"].map((t, i) => `<text x="${i < 3 ? -150 : -160}" y="${-236 + i * 20.5}">${t}</text>`).join("")}</g>`,
+    tapete: [68, 164], calcada: R => lrG(-101, -45, kBanco(258, "#7a5232")) + lrG(50, -30, kVasoBarro(R)),
+    band: frBand(195, 312, 52, `<circle r="49" fill="#b99400"/><circle r="46" fill="#ffd703"/><g text-anchor="middle" font-weight="800" fill="#1d3f8f"><text y="-6" font-size="14">COMIDA</text><text y="9" font-size="14">CASEIRA</text><text y="25" font-size="9.5" fill="#c62828">BEBIDA GELADA</text></g>`),
+    int: { seed: 418, par: "#f2efe8", fundo: "#eeeae1", piso: "#cdc6b8",
+      sala: (R, D) => [-130, -10].map(x => lrG(x, D.ZF - 25, kEstante(R, 110, 180, 5, "#c9b79a", itCaixas(["#e53935", "#fdd835", "#43a047", "#1e88e5", "#f5f5f5", "#8d6e63"])))).join("") + lrG(110, D.ZF - 60, kFreezer(130)),
+      meio: R => lrG(90, 140, kBalcao(120, 100, "#e9e4da", "#8a5a33")) } },
+  "ancorp": { id: "an", placa: ["ancorp-placa", -218, 218, 290, 114], hastes: "e",
+    postes: [[-198, 39], [51, 21], [196, 44]], vidro: [-179, 40], porta: [61, 174],
+    // o logo (S) e o nome no vidro e na porta, com a lista de serviços
+    vinil: `<g fill="none" stroke="#fff" stroke-width="2.2" opacity=".9"><circle cx="16" cy="-201" r="13"/><circle cx="118" cy="-198" r="11"/></g><g fill="#fff"><path d="M10 -205q6 -6 12 0q-4 6 -8 4q-6 4 -2 8q6 2 10 -2" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M113 -202q5 -5 10 0q-3 5 -7 3q-5 3 -2 7q5 2 9 -2" stroke="#fff" stroke-width="2" fill="none"/>` +
+      `<text x="118" y="-170" text-anchor="middle" font-size="11" font-weight="800" letter-spacing=".5">ANCORP</text><g font-size="4.6" font-weight="500"><text x="96" y="-128">• Análise de água</text><text x="96" y="-116">• Filtros automáticos</text><text x="96" y="-104">• Produtos e manutenções</text><text x="99" y="-98">de sistemas</text></g></g>`,
+    tapete: [68, 164], calcada: R => lrG(-205, -20, kPlanta(R, 120, "#2a2a2a", "#2f6b34", 11)) + lrG(169, -60, kCavalete()),
+    band: frBand(196, 315, 61, `<circle r="49" fill="#c9cfd4"/><circle r="46" fill="#fff"/><image href="assets/logos/ancorp.webp" x="-42" y="-14" width="84" height="26" preserveAspectRatio="xMidYMid meet"/>`),
+    int: { seed: 419, par: "#f4f6f8", fundo: "#eef2f6", piso: "#dde2e6",
+      sala: (R, D) => lrG(-20, D.ZF - 30, kEstante(R, 160, 170, 4, "#e9edf1", itCaixas(["#1e63c9", "#f5f5f5", "#9cc3ea", "#2a2a2a"]))) + lrG(130, D.ZF - 70, kMesaEsc("#e9edf1", 110) + `<g transform="translate(-20 0)">${kMonitor()}</g>`),
+      // a instalação de filtros junto do vidro: o tanque alto, os três filtros azuis e os canos de cobre
+      frente: () => lrG(-70, 18, `<rect x="-62" y="-150" width="28" height="146" rx="12" fill="#a9c4b4"/><rect x="-58" y="-140" width="6" height="128" fill="#fff" opacity=".25"/><rect x="-48" y="-112" width="18" height="10" fill="#f4f6f8"/>` +
+        `<path d="M-34 -110H70M-34 -20H70M-20 -110V-96M10 -110V-96M40 -110V-96" stroke="#c97a3a" stroke-width="3" fill="none"/><rect x="-40" y="-8" width="110" height="8" fill="#9aa3ab"/>` + [-20, 10, 40].map(x => `<g transform="translate(${x} -6)">${kFiltro()}</g>`).join("")) } },
+};
+FR["caldos-e-cia"].int.defs = `<pattern id="frAzul" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2f6aa8"/><path d="M0 0H10M0 0V10" stroke="#e8eef5" stroke-width=".8"/><circle cx="5" cy="5" r="2" fill="#9cc3ea" opacity=".7"/></pattern>`;
+function frLoja(l, o) {
+  FR_INT[l.slug] = () => frInt(o.int, o.id);
+  return lojaReal(l, { cls: "fr fr-" + o.id, attrs: ` data-fr="${l.slug}"`,
+    letreiro: frLetreiro(o.placa, o.hastes), sala: "", meio: "", frente: "",
+    fachada: (o.ads || []).map(frAd).join("") + lrFachada({ id: "fr" + o.id, vidros: [o.vidro], portas: [o.porta], extra: frPorta(o.porta[0], o.porta[1], o.abre) + (o.vinil || "") }),
+    postes: o.postes, viga: o.viga,
+    calcada: lrCalcadaSvg((o.tapete ? frTapete(...o.tapete) : "") + o.calcada(rnd(o.int.seed + 7))), extra: o.band || "" });
+}
+/* <<< fachadas reais */
 const LOJAS_REAIS = {
   "ip-moda-masculina": l => lojaReal(l, { cls: "ipm",
     letreiro: lrIPLetreiro(0, "ipmL"), sala: ipmSala(), meio: ipmMeio(), frente: ipmFrente(),
@@ -2111,6 +2410,7 @@ const LOJAS_REAIS = {
     fachada: ggFachada(), postes: [[-412, 36], [0, 30], [412, 36]],
     porta: `<span class="lr-porta gg-porta" aria-hidden="true"><i></i></span>`, calcada: ggCalcada(), extra: ggBasculantes() }),
 };
+for (const s in FR) LOJAS_REAIS[s] = l => frLoja(l, FR[s]);
 /* <<< lojas desenhadas pelas fotos */
 NA_ORDEM.forEach((l, i) => {
   if (l.slug === "sorriso-baiano") { html += (FACHADA_SORRISO === "empena" ? casaSorriso : casaSorrisoPergolado)(l); return; }
@@ -2131,6 +2431,18 @@ NA_ORDEM.forEach((l, i) => {
   </a>`;
 });
 baysEl.innerHTML = html;
+/* fachadas reais: o interior desenhado entra quando a loja chega a uma tela de distância (ou quando se entra nela), e fica */
+function frMonta(b) {
+  const f = b && FR_INT[b.dataset.slug]; if (!f) return; delete FR_INT[b.dataset.slug];
+  b.querySelectorAll("img[loading=lazy]").forEach(i => { i.loading = "eager"; });   // o letreiro e os adesivos chegam junto com o interior, uma tela antes
+  const v = f(), i = b.querySelector(".interior"); ["pl-fundo", "pl-gente", "pl-frente"].forEach((c, n) => { i.querySelector("." + c).innerHTML = v[n]; });
+}
+(() => {
+  const bs = [...baysEl.querySelectorAll(".loja-baia[data-fr]")];
+  if (!("IntersectionObserver" in window)) { bs.forEach(frMonta); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); frMonta(e.target); } }), { root: $("#walk"), rootMargin: "0px 100% 0px 100%" });
+  bs.forEach(b => io.observe(b));
+})();
 $("#totemSun").innerHTML = sol("#F4F1EA");
 $("#sun").innerHTML = sol("#FFF4D6", "sol");
 /* lua em SVG (nítida em qualquer tela): fase real do dia, com terminador suave, mares, crateras suaves,
@@ -3190,6 +3502,7 @@ function abrirLoja(slug, { empurrar = true } = {}) {
     else history.pushState({ loja: slug }, "", `#/${slug}`);
   }
   if (!trocando) soltaCamera();
+  frMonta(document.getElementById("b-" + slug));   // a câmera entra numa vitrine já montada
   irPara(document.getElementById("b-" + slug), false);
   lojaEl.classList.remove("saindo");
   lojaEl.classList.toggle("trocando", trocando);

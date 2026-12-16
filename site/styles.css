@@ -1426,7 +1426,25 @@ html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after
 .lr .derrame{background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(255,226,170,.62),rgba(255,226,170,0) 70%)}
 .lr.pk .derrame{background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(214,224,255,.6),rgba(214,224,255,0) 70%)}
 .lr:hover .vitrine,.lr:focus-visible .vitrine,.lr:active .vitrine{transform:none;box-shadow:none}
-.lr:hover :is(.ip-placa,.pk-placa){outline:2px solid var(--amarelo);outline-offset:-2px}
+.lr:hover :is(.ip-placa,.pk-placa,.fr-caixa){outline:2px solid var(--amarelo);outline-offset:-2px}
+/* ---------- fachadas reais (16/dez): o letreiro e os adesivos são recortes das fotos, em cm (--rs) ----------
+   O recorte do letreiro vai de poste a poste (436 cm) e fica no centro da caixa, alinhado pela base; o que sobra da caixa em
+   telas largas é a madeira da estrutura. Os adesivos ficam no vidro, entre o interior e os reflexos. */
+/* cada loja com a largura do módulo de verdade (de poste a poste), como a IP Moda e o Play Kids, que também são módulos */
+.lr:is(.fr,.ipm,.ipf,.pk){width:calc(436 * var(--rs) + 22px)}
+.lr .fr-letreiro{filter:brightness(calc(.6 + var(--dia) * .4 + var(--noite) * .3)) drop-shadow(calc(var(--sx) * -8px) 8px 8px rgba(20,10,0,calc(var(--so) * .8)))}
+.lr .fr-caixa{position:absolute;inset:0;overflow:hidden;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.12)),var(--tex-madeira) 0 0/380px auto,#2f1d12}
+.lr .fr-zona{position:absolute;display:block;max-width:none;left:calc(50% + var(--x0) * var(--rs));width:calc(var(--w) * var(--rs));bottom:calc((var(--yb) - 292) * var(--rs));height:calc(var(--h) * var(--rs))}
+.lr .fr-ad{position:absolute;z-index:5;display:block;max-width:none;pointer-events:none;left:calc(50% + var(--x0) * var(--rs));width:calc(var(--w) * var(--rs));
+  bottom:calc(100% - var(--floorTop) + var(--yb) * var(--rs));height:calc(var(--h) * var(--rs));filter:brightness(calc(.58 + var(--dia) * .42 + var(--noite) * .14))}
+.lr .fr-ad.cobre{object-fit:cover}
+.lr .fr-puxador{filter:brightness(calc(.7 + var(--dia) * .3 + var(--noite) * .3))}
+/* Oral+: postes e viga revestidos de azul; Acarajé: moldura de grama sintética na viga e no poste do meio */
+.lr .lr-poste.fr-azul{background:linear-gradient(to right,rgba(255,255,255,.16),rgba(0,0,0,0) 35%,rgba(0,0,0,.34)),#1d4193}
+.lr .lr-viga.fr-azul{background:linear-gradient(rgba(255,255,255,.14),rgba(0,0,0,0) 40%,rgba(0,0,0,.34)),#1d4193}
+.lr :is(.lr-poste,.lr-viga).fr-grama{background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.14) 0 1px,transparent 2px) 0 0/5px 6px,repeating-linear-gradient(100deg,#3f7d27 0 1.5px,#5c9b35 1.5px 3px,#4a8a2e 3px 4.5px),#4a8a2e}
+/* placa redonda de bandeira em qualquer poste (Klar, Armazém, Ancorp) */
+.lr .fr-band{left:calc(50% + var(--bx) * var(--rs));top:calc(var(--floorTop) - var(--by) * var(--rs));width:calc((var(--bd) + 18) * var(--rs));height:calc(var(--bd) * var(--rs))}
 .lr:focus-visible .lr-letreiro{outline:4px solid var(--amarelo);outline-offset:4px}
 @media (prefers-reduced-motion:reduce){.lr .lr-porta{transition:none}}
 /* ---------- Grupo Guaratiba (loja 3), 11/dez: o prédio do grupo, que abre a varanda ----------
