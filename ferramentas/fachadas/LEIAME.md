@@ -1,5 +1,9 @@
 # Recortes das fachadas reais (v=132, 16/dez)
 
+> Sem uso desde a v=133 (16/dez): a pedido do Samuel, nada na varanda é foto. A placa de cima voltou a ser a de madeira com o
+> logo e os adesivos dos vidros são desenhados no app.js (`FR_VIDRO`). A tabela abaixo continua valendo para achar a foto de
+> cada loja na hora de conferir um desenho.
+
 `recortes.mjs` tira das fotos de frente das lojas o letreiro (a faixa de poste a poste, 436 cm) e os adesivos opacos dos vidros,
 corrige a perspectiva e grava em WebP em `site/assets/fachadas/`. Onde a loja mandou o logo oficial em alta (Oral+, Leva & Lava,
 Sander e Peixaria), o logo de `site/assets/logos/` entra por cima do recorte. Precisa do ffmpeg no PATH.

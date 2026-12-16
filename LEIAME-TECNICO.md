@@ -63,7 +63,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=132**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=133**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
    Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Se trocar o modelo (`site/guaratibinha.glb`), passe o arquivo novo pelo `ferramentas/preguica/comprime.mjs` (instruções no topo dele) e suba o `?v=` do `.glb` no `intro.js` e no `preguica.src.js`. O build apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
@@ -127,7 +127,7 @@ HANDOFF.md               este documento
     - **Composição:** o GG do balcão, o notebook e a recepcionista ficam no vão da porta aberta, para aparecerem em qualquer tela; a placa Aberto/Fechado fica à direita deles.
     - **Fechada:** basculantes e porta fecham, o interior escurece, a recepcionista sai e as luzes apagam.
     - **Peso:** cerca de 400 elementos na baia.
-  - **Fachadas reais das outras 19 lojas (16/dez, v=132):** bloco entre `/* ===== fachadas reais` e `/* <<< fachadas reais */` no app.js (antes de `LOJAS_REAIS`) e regras `.fr-*` no styles.css, no fim da seção `.lr`. Feitas pelas 25 fotos de dia de 16/dez (originais em `assets/fotos-fachadas/` da pasta do cliente, fora do repositório). O letreiro (de poste a poste, 436 cm) e os adesivos opacos dos vidros são recortes das fotos com a perspectiva corrigida, em `site/assets/fachadas/` (42 WebP, 659 KB), gerados por `ferramentas/fachadas/recortes.mjs` (precisa do ffmpeg; as medidas de cada foto estão no começo do script e o `LEIAME.md` da pasta liga cada fNN à foto original). Onde a loja mandou o logo oficial em alta (Oral+, Leva & Lava, Sander e Peixaria), o script põe esse logo por cima do recorte; a faixa preta do Pastelão no vidro usa o próprio `assets/logos/pastelao.webp`. Os logos de `assets/logos` não foram mexidos. O resto (textos brancos dos vidros, portas de vidro, postes, calçada e interiores) é desenhado. Só a Tony's Cortinas continua com a vitrine padrão, por falta de foto.
+  - **Fachadas reais das outras 19 lojas (16/dez, v=132; tudo desenhado desde 16/dez, v=133):** bloco entre `/* ===== fachadas reais` e `/* <<< fachadas reais */` no app.js (antes de `LOJAS_REAIS`) e regras `.fr-*` e `.lr.fr .placa` no styles.css, no fim da seção `.lr`. Desenhadas pelas 25 fotos de dia de 16/dez (originais em `assets/fotos-fachadas/` da pasta do cliente, fora do repositório; o `LEIAME.md` de `ferramentas/fachadas` liga cada fNN à foto). Nada é foto, a pedido do Samuel: a placa de cima é a de sempre (`frPlaca`: madeira, a cor de `PLACA` e o logo de `assets/logos`), pendurada na frente da viga e esticada até ela pelo CSS (`z-index:7`). Os adesivos, cartazes e faixas dos vidros de 13 lojas são desenhos em vetor (`FR_VIDRO`, uma função por loja; medidas em cm, `vP` põe a origem no canto de cima do adesivo, `vT` escreve na Jost comprimida na largura medida na foto). O desenho entra numa camada `svg.lr-fachada.fr-desenho` logo atrás da fachada (z 5; o puxador e os perfis ficam na frente), montada junto com o interior por `frMonta` (a vaga é o `<i class="fr-vaga">`). O logo da Oral+ vai no `vinil`, por cima da película fosca. Os ids dos gradientes começam com `v` + sigla da loja (cada loja aparece uma vez só). Os recortes da v=132 (`site/assets/fachadas/`, 42 WebP) e `ferramentas/fachadas/recortes.mjs` ficaram sem uso; apagar só com o ok do Samuel. Só a Tony's Cortinas continua com a vitrine padrão, por falta de foto.
     - **Configuração:** objeto `FR`, uma entrada por slug: `placa` [recorte, x0, x1, base, altura] em cm (a base foi acertada para o pé da placa assentar na viga, a 292 cm; antes a viga cortava o "BURGER" da Lampião e o "FRANGO E FRITAS" do Crocanteiro's), `hastes` (refletores: `true`, `"e"` ou nada), `postes` [centro, largura, classe], `vidro`, `porta`, `abre` (lado do puxador), `ads` (adesivos [arquivo, x0, x1, base, topo]), `vinil` (SVG desenhado no vidro, em cm), `tapete`, `calcada(R)`, `band` (placa redonda de bandeira com `frBand()`, girada pela mesma `bandeira()`) e `int` (cores da sala e as funções `sala`/`meio`/`frente`, montadas com o kit `k*`/`it*`). As classes `fr-azul` (Oral+) e `fr-grama` (Acarajé) revestem postes e viga. `lojaReal` passou a aceitar `attrs`, `viga` (classe) e a classe de cada poste.
     - **Largura:** essas lojas, as IP e o Play Kids têm a largura do módulo real: `.lr:is(.fr,.ipm,.ipf,.pk){width:calc(436 * var(--rs) + 22px)}`. Antes a baia tinha a largura padrão e a fachada ficava solta no meio da parede.
     - **Peso:** o interior só é montado quando a loja chega a uma tela de distância (`frMonta`, IntersectionObserver no `#walk`; `abrirLoja` também chama antes de a câmera entrar), e o letreiro e os adesivos (`loading="lazy"`) passam a carregar nessa hora. Na abertura a página tem cerca de 9,7 mil elementos (v=131: 9,2 mil); depois de percorrer a varanda inteira, cerca de 13 mil.
@@ -188,31 +188,31 @@ HANDOFF.md               este documento
 | # | Loja | slug | grupo | observação |
 |---|---|---|---|---|
 | 1 | Sorriso Baiano | `sorriso-baiano` | manha | site próprio: https://samuelsalomaopassos-source.github.io/sorriso-baiano/?de=shopping |
-| 2 | Sander Empórium | `sander-emporium` | manha | fachada real desde 16/dez (v=132) |
-| 3 | Nutri Hort Boutique | `nutri-hort` | manha | fachada real desde 16/dez (v=132) |
-| 4 | Peixaria Pedro do Peixe | `peixaria-pedro-do-peixe` | manha | só telefone (5573999206693); fachada real desde 16/dez (v=132) |
-| 5 | Armazém do Shopping | `armazem-do-shopping` | manha | fachada real desde 16/dez (v=132) |
+| 2 | Sander Empórium | `sander-emporium` | manha | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 3 | Nutri Hort Boutique | `nutri-hort` | manha | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 4 | Peixaria Pedro do Peixe | `peixaria-pedro-do-peixe` | manha | só telefone (5573999206693); fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 5 | Armazém do Shopping | `armazem-do-shopping` | manha | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
 | 6 | Farmácia Harmonize | `farmacia-harmonize` | manha | vitrine própria desde 8/dez (v=118): fachada e interior fiéis às fotos (seção 5, "Farmácia Harmonize por fora e por dentro"). Salas 29 e 30; máquina de autoatendimento 24h na frente da 30 (v=119) |
 | 7 | IP Moda Acessórios & Variedades | `ip-moda` | moda | vitrine própria desde 8/dez (v=121), loja 24 |
 | 8 | IP Moda & Acessórios | `ip-moda-masculina` | moda | vitrine própria desde 8/dez (v=121), loja 19 |
 | 9 | Tony's Cortinas | `tonys-cortinas` | moda |  |
-| 10 | Leva & Lava | `leva-e-lava` | servicos | fachada real desde 16/dez (v=132) |
-| 11 | UtiliLar | `utililar` | servicos | fachada real desde 16/dez (v=132) |
+| 10 | Leva & Lava | `leva-e-lava` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 11 | UtiliLar | `utililar` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
 | 12 | Espaço Play Kids | `espaco-play-kids` | servicos | vitrine própria desde 8/dez (v=121), loja 21 |
-| 13 | Instituto Oral+ | `instituto-oral-mais` | servicos | fachada real desde 16/dez (v=132) |
-| 14 | Salão do Shopping | `salao-do-shopping` | servicos | fachada real desde 16/dez (v=132) |
-| 15 | Ancorp | `ancorp` | servicos | fachada real desde 16/dez (v=132) |
-| 16 | Klar Tech | `klar-tech` | servicos | fachada real desde 16/dez (v=132) |
+| 13 | Instituto Oral+ | `instituto-oral-mais` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 14 | Salão do Shopping | `salao-do-shopping` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 15 | Ancorp | `ancorp` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 16 | Klar Tech | `klar-tech` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
 | 17 | Grupo Guaratiba | `grupo-guaratiba` | servicos | vitrine própria desde 11/dez (v=125), loja 3; prédio de dois vãos e primeira da varanda desde a v=126 |
-| 18 | Imóveis Estruturar | `imoveis-estruturar` | servicos | fachada real desde 16/dez (v=132) |
-| 19 | Acarajé Costa Baiana | `acaraje-costa-baiana` | noite | fachada real desde 16/dez (v=132) |
-| 20 | Pastelão Paulista | `pastelao-paulista` | noite | fachada real desde 16/dez (v=132) |
-| 21 | Sabor Gelado | `sabor-gelado` | noite | só telefone (5573998423223); fachada real desde 16/dez (v=132) |
-| 22 | Wahid Shawarma | `wahid` | noite | fachada real desde 16/dez (v=132) |
-| 23 | Crocanteiro's | `crocanteiros` | noite | fachada real desde 16/dez (v=132) |
-| 24 | Lampião Burger | `lampiao-burger` | noite | fachada real desde 16/dez (v=132) |
-| 25 | Caldos & Cia | `caldos-e-cia` | noite | fachada real desde 16/dez (v=132) |
-| 26 | La Taverna | `la-taverna` | noite | site próprio: la-taverna/; fachada real desde 16/dez (v=132) |
+| 18 | Imóveis Estruturar | `imoveis-estruturar` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 19 | Acarajé Costa Baiana | `acaraje-costa-baiana` | noite | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 20 | Pastelão Paulista | `pastelao-paulista` | noite | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 21 | Sabor Gelado | `sabor-gelado` | noite | só telefone (5573998423223); fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 22 | Wahid Shawarma | `wahid` | noite | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 23 | Crocanteiro's | `crocanteiros` | noite | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 24 | Lampião Burger | `lampiao-burger` | noite | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 25 | Caldos & Cia | `caldos-e-cia` | noite | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 26 | La Taverna | `la-taverna` | noite | site próprio: la-taverna/; fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
 
 A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko não entra no site do shopping (tem projeto à parte). A Rui Construções (loja 23) saiu da varanda em 13/dez (v=128), e o Empório Raízes da Terra (loja 33) e a Guaratiba Beach (sem sala) saíram em 14/dez (v=129); desde então a Ancorp é a última loja da varanda. A Imóveis Estruturar é a loja 6 e o Pastelão Paulista a 11, como nas plaquinhas dos postes (o `data.js` dizia 5 e 10 até a v=132). Os logos (`rui.webp`, `raizes.webp`, `gbeach.webp`) e as cores do `PLACA` ficaram no repositório sem uso, como os das lojas que saíram antes, e o `build.mjs` não põe os logos no cache. Na v=129 também saiu a fala do Guaratibinha que citava a Guaratiba Beach (no `preguica.src.js` e, à mão, no `site/preguica.js` já montado; o `?v=` do mascote no `app.js` foi para 97).
 
@@ -314,7 +314,7 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
 6. **Domínio:** confirmar se vai ter domínio próprio, de preferência antes de imprimir os QR codes (QR impresso com o endereço do GitHub Pages quebra se a hospedagem mudar). Isso muda `canonical`, `og:url` e `og:image` (index e La Taverna), o `robots.txt`, o `sitemap.xml` e os QR codes.
 7. **Depois do lançamento:**
    - casa "Em breve" para o Mercadinho do Ricardo;
-   - fachadas reais (v=132, seção 5): faltam a foto da Tony's Cortinas (a única ainda com a vitrine padrão) e fotos novas da Lampião (mesas, cadeiras e lixeira na frente dos adesivos) e, se der, da Oral+ (a bandeira de vento cobre o poste da esquerda e a foto corta o da direita). Com a foto nova: medir no começo de `ferramentas/fachadas/recortes.mjs`, rodar só aquela loja e acertar a entrada dela no `FR`.
+   - fachadas reais (v=133, seção 5): falta a foto da Tony's Cortinas (a única ainda com a vitrine padrão); fotos novas da Lampião (mesas, cadeiras e lixeira na frente dos adesivos) e da Oral+ ajudariam a conferir o desenho. No Salão, o começo de duas linhas do cartaz fica atrás do puxador na foto e foi completado como "Mirra Cosméticos" e "ou L'Oréal" [A CONFIRMAR]. Com a foto nova: medir o adesivo em cm e acertar a função da loja em `FR_VIDRO`.
 8. **Precache:** o `build.sh` põe no service worker todos os arquivos de `logos/` e `marca/`, inclusive alguns que nenhuma página usa. O `build.mjs` (Windows) já filtra; se usar o `build.sh`, filtrar nele também.
 9. **Medição:** criar a conta no GoatCounter, pôr o código em `GC_CODIGO` (app.js) e publicar.
 10. **Hospedagem e termos de uso [decisão do Samuel]:** o GitHub Pages tem limite brando de 100 GB por mês (cerca de 33 mil primeiras visitas desde a v=131) e as regras dele não permitem usá-lo como hospedagem de negócio on-line ou loja virtual; um site em que as lojas pagam para aparecer fica numa zona cinzenta, e Netlify ou Cloudflare Pages servem melhor. O `site/netlify.toml` já tem os cabeçalhos de segurança (CSP igual à do `index.html` desde 15/dez, mais `frame-ancestors`, `X-Frame-Options` e `nosniff`, que o GitHub Pages não deixa pôr), mas o build não copia esse arquivo para a `main`: ao mudar para o Netlify, tirar `netlify.toml` da lista `ignorar` do `build.mjs`. Mexeu na CSP do `index.html`, mexa também no `netlify.toml`. O Open-Meteo de graça é só para uso não comercial (com as lojas pagando para aparecer, o site fica do lado comercial); as opções são o plano pago dele ou outra fonte de previsão. O crédito "Previsão e maré: Open-Meteo" (CC BY 4.0) fica no painel do tempo, com link.

@@ -1427,7 +1427,7 @@ html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after
 .lr.pk .derrame{background:radial-gradient(ellipse 50% 60% at 50% 0,rgba(214,224,255,.6),rgba(214,224,255,0) 70%)}
 .lr:hover .vitrine,.lr:focus-visible .vitrine,.lr:active .vitrine{transform:none;box-shadow:none}
 .lr:hover :is(.ip-placa,.pk-placa){outline:2px solid var(--amarelo);outline-offset:-2px}
-/* ---------- fachadas reais (16/dez; tudo desenhado desde 17/dez), em cm (--rs) ----------
+/* ---------- fachadas reais (16/dez; tudo desenhado desde 16/dez), em cm (--rs) ----------
    A placa de cima é a de sempre (madeira, a cor da loja e o logo), pendurada na frente da viga, do tamanho de antes.
    Os adesivos e cartazes dos vidros são desenhados numa camada logo atrás da fachada: o puxador e os perfis ficam na frente. */
 /* cada loja com a largura do módulo de verdade (de poste a poste), como a IP Moda e o Play Kids, que também são módulos */

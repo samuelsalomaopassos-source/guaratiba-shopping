@@ -2085,11 +2085,11 @@ function lojaReal(l, o) {
     <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span></span>
   </a>`;
 }
-/* ===================== fachadas reais (16/dez, fotos de dia; tudo desenhado desde 17/dez) =====================
+/* ===================== fachadas reais (16/dez, fotos de dia; tudo desenhado desde 16/dez) =====================
    As 19 lojas que tinham a vitrine padrão ganharam a frente de verdade, desenhada pelas fotos de 16/dez (na pasta do cliente,
    em assets/fotos-fachadas): postes, vidros, porta, adesivos, cartazes e calçada. Nada é foto, para não quebrar o desenho da
    varanda nem deixar o reflexo do dia preso no vidro à noite. A placa de cima é a de sempre (madeira, a cor da loja e o logo
-   oficial), como pediu o Samuel em 17/dez; os recortes das fotos da v=132 saíram.
+   oficial), como pediu o Samuel em 16/dez; os recortes das fotos da v=132 saíram.
    Medidas em cm, como nas outras lojas pelas fotos: módulo de 436 cm entre as bordas de fora dos postes, vidro de 268 cm.
    O interior é um desenho simples por tipo de loja (o detalhado é do Premium) e só é montado quando a loja chega perto da
    tela (frMonta, logo depois de montar a varanda), para a página não pesar. */
@@ -2208,7 +2208,7 @@ function frInt(o, id) {
   return [fhSvg(s, csHalo(halo, o.cHalo || "#fff3d8", .85) + (o.defs || "")), fhSvg(o.meio ? o.meio(R, D) : ""), fhSvg(o.frente ? o.frente(R, D) : "")];
 }
 
-/* ---------- os vidros desenhados (17/dez): adesivos, cartazes e faixas das portas no traço da varanda ----------
+/* ---------- os vidros desenhados (16/dez): adesivos, cartazes e faixas das portas no traço da varanda ----------
    Substituem os recortes das fotos, que traziam o reflexo do dia preso no vidro. Cada desenho copia o adesivo de verdade (cores,
    textos e composição). Medidas em cm; vP põe a origem no canto de cima, à esquerda, do adesivo (x na fachada e altura do topo
    acima do chão) e o y cresce para baixo, como num cartaz. Os textos usam a Jost da página, comprimidos na largura medida na
