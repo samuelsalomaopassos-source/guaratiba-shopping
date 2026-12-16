@@ -68,7 +68,7 @@ function iniciar() {
     if (pre && pre.then) pre.then(buf => loader.parse(buf, "", ok, () => loader.load(url, ok)), () => loader.load(url, ok));
     else loader.load(url, ok);
   };
-  abre("guaratibinha.glb?v=7", g => {
+  abre("guaratibinha.glb?v=8", g => {
     const boneco = g.scene;
     boneco.traverse(o => {
       if (!o.isMesh) return;

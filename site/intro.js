@@ -85,7 +85,7 @@
     pronto.then(function () {
       // o preguica.js usa este mesmo download (window.__glb), então o modelo não é baixado duas vezes
       if (!window.fetch || !window.__mascoteOk() || window.__glb) return;
-      var p = fetch("guaratibinha.glb?v=7").then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); });
+      var p = fetch("guaratibinha.glb?v=8").then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); });
       p.catch(function () {});
       window.__glb = p;
     });
