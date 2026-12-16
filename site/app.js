@@ -2085,20 +2085,17 @@ function lojaReal(l, o) {
     <span class="legenda"><strong>${l.nome}${l.site ? ` <em class="selo-site">✦ site exclusivo</em>` : ""}</strong><span class="st">…</span></span>
   </a>`;
 }
-/* ===================== fachadas reais (16/dez, fotos de dia) =====================
-   As 19 lojas que tinham a vitrine padrão ganharam a frente de verdade, pelas fotos de 16/dez (na pasta do cliente, em
-   assets/fotos-fachadas). O letreiro (a faixa de poste a poste, da viga de cima até a viga do meio) e os adesivos opacos dos
-   vidros são recortes das fotos com a perspectiva corrigida (assets/fachadas; a receita está em ferramentas/fachadas). Onde a
-   loja mandou o logo oficial em alta (Oral+, Leva & Lava, Sander e Peixaria), o logo oficial entra por cima do recorte; a faixa
-   do Pastelão no vidro usa o próprio logo do site. Textos brancos dos vidros, portas, postes e calçada são desenhados.
+/* ===================== fachadas reais (16/dez, fotos de dia; tudo desenhado desde 17/dez) =====================
+   As 19 lojas que tinham a vitrine padrão ganharam a frente de verdade, desenhada pelas fotos de 16/dez (na pasta do cliente,
+   em assets/fotos-fachadas): postes, vidros, porta, adesivos, cartazes e calçada. Nada é foto, para não quebrar o desenho da
+   varanda nem deixar o reflexo do dia preso no vidro à noite. A placa de cima é a de sempre (madeira, a cor da loja e o logo
+   oficial), como pediu o Samuel em 17/dez; os recortes das fotos da v=132 saíram.
    Medidas em cm, como nas outras lojas pelas fotos: módulo de 436 cm entre as bordas de fora dos postes, vidro de 268 cm.
    O interior é um desenho simples por tipo de loja (o detalhado é do Premium) e só é montado quando a loja chega perto da
    tela (frMonta, logo depois de montar a varanda), para a página não pesar. */
-const FR_IMG = "assets/fachadas/", FR_INT = {};
-const frHaste = h => (h === true || h === "e" ? `<span class="lr-haste e"></span>` : "") + (h === true || h === "d" ? `<span class="lr-haste d"></span>` : "");
-const frLetreiro = ([arq, x0, x1, yb, h], hastes) => `<div class="lr-letreiro fr-letreiro" aria-hidden="true">${frHaste(hastes)}<span class="fr-caixa"><img class="fr-zona" src="${FR_IMG}${arq}.webp" alt="" loading="lazy" decoding="async" style="--x0:${x0};--w:${x1 - x0};--yb:${yb};--h:${h}"></span></div>${hastes ? `<span class="lr-luz-placa" aria-hidden="true"></span>` : ""}`;
-/* adesivo opaco no vidro: [arquivo, x0, x1, base, topo] em cm (src troca o arquivo; cobre = recorta em vez de esticar) */
-const frAd = ([arq, x0, x1, yb, yt, src, cobre]) => `<img class="fr-ad${cobre ? " cobre" : ""}" src="${src || FR_IMG + arq + ".webp"}" alt="" loading="lazy" decoding="async" style="--x0:${x0};--w:${x1 - x0};--yb:${yb};--h:${yt - yb}">`;
+const FR_INT = {};
+/* a placa de cima, igual à das outras lojas, pendurada na frente da viga (o CSS a estica até a viga) */
+const frPlaca = l => `<div class="placa${REDONDA.has(l.logo) ? " redonda" : ""}"><div class="placa-in"><img src="assets/logos/${l.logo}.webp" alt="" loading="lazy" decoding="async"></div></div>`;
 /* porta de vidro temperado fechada: as molas do lado da dobradiça e o puxador de barra do lado que abre */
 function frPorta(a, b, abre = "e") {
   const xp = abre === "e" ? a + 10 : b - 10, xm = abre === "e" ? b - 7 : a + 2;
@@ -2211,13 +2208,301 @@ function frInt(o, id) {
   return [fhSvg(s, csHalo(halo, o.cHalo || "#fff3d8", .85) + (o.defs || "")), fhSvg(o.meio ? o.meio(R, D) : ""), fhSvg(o.frente ? o.frente(R, D) : "")];
 }
 
+/* ---------- os vidros desenhados (17/dez): adesivos, cartazes e faixas das portas no traço da varanda ----------
+   Substituem os recortes das fotos, que traziam o reflexo do dia preso no vidro. Cada desenho copia o adesivo de verdade (cores,
+   textos e composição). Medidas em cm; vP põe a origem no canto de cima, à esquerda, do adesivo (x na fachada e altura do topo
+   acima do chão) e o y cresce para baixo, como num cartaz. Os textos usam a Jost da página, comprimidos na largura medida na
+   foto (vT); a serifa do sistema só aparece onde o próprio logo é serifado (Salão do Shopping e Oral+). */
+const V_SERIF = "Georgia,'Times New Roman',serif";
+const vS = v => +v.toFixed(3);
+const vP = (x0, yt, s) => `<g transform="translate(${x0} ${-yt})">${s}</g>`;
+/* texto: tamanho em cm; o = { p: peso, f: família, i: itálico, ls: espaço entre letras, a: âncora, c: cor, op: opacidade,
+   k: [cor, largura] do contorno, w: largura final (so: só espaça as letras, sem esticar) } */
+function vT(x, y, fs, t, o = {}) {
+  return `<text x="${x}" y="${y}" font-size="${fs}"${o.p ? ` font-weight="${o.p}"` : ""}${o.f ? ` font-family="${o.f}"` : ""}${o.i ? ` font-style="italic"` : ""}` +
+    `${o.ls ? ` letter-spacing="${o.ls}"` : ""}${o.a ? ` text-anchor="${o.a}"` : ""} fill="${o.c || "#fff"}"${o.op ? ` opacity="${o.op}"` : ""}` +
+    `${o.k ? ` stroke="${o.k[0]}" stroke-width="${o.k[1]}" paint-order="stroke" stroke-linejoin="round"` : ""}${o.w ? ` textLength="${o.w}" lengthAdjust="${o.so ? "spacing" : "spacingAndGlyphs"}"` : ""}>${t}</text>`;
+}
+const vLG = (id, st, h) => `<linearGradient id="${id}"${h ? "" : ` x2="0" y2="1"`}>${st.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ""}/>`).join("")}</linearGradient>`;
+/* contorno suave passando perto dos pontos (0 a 1), dentro da caixa x, y, w, h */
+function vContorno(pts, x, y, w, h) {
+  const P = pts.map(([a, b]) => [x + a * w, y + b * h]), n = P.length, m = i => { const a = P[i % n], b = P[(i + 1) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  let d = `M${r1(m(0)[0])} ${r1(m(0)[1])}`;
+  for (let i = 1; i <= n; i++) { const c = P[i % n], e = m(i); d += `Q${r1(c[0])} ${r1(c[1])} ${r1(e[0])} ${r1(e[1])}`; }
+  return d + "Z";
+}
+
+/* ---------- peças ---------- */
+const vEstrela = (cx, cy, r, c) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .42 : r; d += (i ? "L" : "M") + r1(cx + Math.cos(a) * q) + " " + r1(cy + Math.sin(a) * q); } return `<path fill="${c}" d="${d}Z"/>`; };
+/* ícone do WhatsApp (raio em cm) */
+const vZap = (x, y, r, c) => `<g transform="translate(${x} ${y}) scale(${vS(r / 9)})"><path fill="none" stroke="${c}" stroke-width="1.7" d="M-7.6 7.8L-6.5 4.6A8 8 0 1 1 -3.8 7.1Z"/><path fill="${c}" d="M-3.4 -4.6C-4.8 -3.2 -3.6 0 -1.4 2.2S3.2 4.8 4.6 3.4L4.8 2.2 2.6 1 1.6 2C.2 1.4 -1.4 -.2 -2 -1.6L-1 -2.6 -2.2 -4.8Z"/></g>`;
+/* morango inteiro (r = meio comprimento) e fatia de morango em coração */
+const vMorango = (x, y, r, g = 0) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${g}) scale(${vS(r / 10)})"><path fill="#d61f2c" d="M0 10C-7 6 -10 -2 -8 -6C-6 -9.4 -2 -9 0 -8C2 -9 6 -9.4 8 -6C10 -2 7 6 0 10Z"/><path fill="#ff8a8a" opacity=".4" d="M-5.6 -4.6C-6.6 -1.4 -5.4 2.6 -3 4.6C-4.2 1.4 -4.2 -1.8 -2.4 -5.4Z"/><g fill="#ffe7a0">${[[-4, -3], [0, -4.4], [4, -3], [-5, 1], [-1.6, -.2], [2.6, .4], [5, 1.2], [-2.6, 4], [1.6, 4.4], [0, 7.2]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx=".55" ry=".85"/>`).join("")}</g><path fill="#3c9a2e" d="M0 -7L-7.4 -10L-3 -8L-6 -12.4L-1 -9.2L0 -13.4L1 -9.2L6 -12.4L3 -8L7.4 -10Z"/></g>`;
+const vFatia = (x, y, r, g = 0) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${g}) scale(${vS(r / 6)})"><path fill="#e2323c" d="M0 6C-6 2 -6.4 -4 -2.6 -4.2C-1.2 -4.2 -.3 -3.4 0 -2.4C.3 -3.4 1.2 -4.2 2.6 -4.2C6.4 -4 6 2 0 6Z"/><path fill="#ffb4b4" opacity=".8" d="M0 3.4C-3 1 -3.4 -2 -1.6 -2.2C-.8 -2.2 -.2 -1.6 0 -1C.2 -1.6 .8 -2.2 1.6 -2.2C3.4 -2 3 1 0 3.4Z"/></g>`;
+/* hambúrguer: centro em x = 0, topo do pão em y = 0, largura w (altura de uns 0,8 w) */
+const vHamb = w => `<g transform="scale(${vS(w / 100)})"><path fill="#c27426" d="M-48 64Q-48 78 -38 80H38Q48 78 48 64Z"/>` +
+  `<path fill="#4a2616" d="M-50 48Q-52 60 -42 63H42Q52 60 50 48Q48 44 40 44H-40Q-48 44 -50 48Z"/><path d="M-44 55H44" stroke="#2e170c" stroke-width="1.4" opacity=".6"/>` +
+  `<path fill="#f6c22c" d="M-50 43L-46 54L-41 46L-31 57L-23 46H23L31 57L38 46L46 54L50 43Q50 39 46 39H-46Q-50 39 -50 43Z"/>` +
+  `<path fill="#5fae3a" d="M-54 40Q-48 32 -40 38Q-32 30 -24 37Q-16 30 -8 37Q0 30 8 37Q16 30 24 37Q32 30 40 38Q48 32 54 40Q46 44 40 42Q32 46 24 42Q16 46 8 42Q0 46 -8 42Q-16 46 -24 42Q-32 46 -40 42Q-46 44 -54 40Z"/>` +
+  `<path fill="#d98d36" d="M-48 36Q-50 4 0 0Q50 4 48 36Q48 40 44 40H-44Q-48 40 -48 36Z"/><path fill="#f2b45e" opacity=".6" d="M-34 14Q-20 4 6 4Q-14 8 -30 22Z"/>` +
+  `<g fill="#fbe9c4">${[[-30, 16], [-18, 9], [-6, 6], [8, 7], [20, 10], [31, 15], [-24, 24], [-10, 17], [4, 16], [17, 19], [28, 25], [-2, 26]].map(([a, b], i) => `<ellipse cx="${a}" cy="${b}" rx="2.2" ry="1.2" transform="rotate(${(i * 37) % 60 - 30} ${a} ${b})"/>`).join("")}</g></g>`;
+/* chapéu de couro de cangaceiro, de frente (meia-lua com a aba virada e as estrelas) */
+const vChapeu = (w, c = "#6e4322", c2 = "#8d5a2e", ce = "#f1c84b") => `<g transform="scale(${vS(w / 100)})"><path fill="${c}" d="M-50 6C-44 -30 44 -30 50 6C36 -6 -36 -6 -50 6Z"/><path fill="${c2}" d="M-42 0C-34 -22 34 -22 42 0C30 -8 -30 -8 -42 0Z"/><path fill="none" stroke="${ce}" stroke-width="1.6" opacity=".8" d="M-40 -2C-28 -10 28 -10 40 -2"/>${[-26, -13, 0, 13, 26].map((x, i) => vEstrela(x, r1(-13 + Math.abs(x) * .2), i === 2 ? 6.4 : 4.6, ce)).join("")}</g>`;
+/* o cacto com cara do Lampião (caixa de 0 a 32 por 3 a 60) */
+const vCacto = (c = "#4e9a3a") => `<path fill="${c}" d="M9 60V12C9 3 23 3 23 12V60Z"/><path fill="${c}" d="M9 36H5C1.6 36 0 34 0 30.6V22C0 18 6 18 6 22V30H9Z"/><path fill="${c}" d="M23 28H27V18C27 14 32 14 32 18V27C32 31 30 34 26 34H23Z"/><path fill="#000" opacity=".14" d="M18 6C21 7 23 9 23 12V60H18Z"/>` +
+  `<ellipse cx="13.2" cy="17" rx="2.6" ry="3.4" fill="#fff"/><ellipse cx="19" cy="17" rx="2.6" ry="3.4" fill="#fff"/><circle cx="13.8" cy="17.8" r="1.3" fill="#1b1b1b"/><circle cx="18.4" cy="17.8" r="1.3" fill="#1b1b1b"/><path d="M12 24Q16 28.4 20 24Z" fill="#7a1f12" stroke="#1d2a14" stroke-width=".8"/>` +
+  `<path stroke="#d8efc0" stroke-width=".5" opacity=".7" d="M10 30h-1.6M10 44h-1.6M22 38h1.6M22 50h1.6M3 25h-1.4M29 22h1.4"/>`;
+/* QR code de enfeite (lado s em cm) */
+function vQR(R, s) {
+  const c = s / 11, q = v => r1(v * c);
+  let o = `<rect width="${s}" height="${s}" rx="${q(.8)}" fill="#fff"/><g fill="#141414">`;
+  [[1, 1], [7, 1], [1, 7]].forEach(([i, j]) => o += `<path d="M${q(i)} ${q(j)}h${q(3)}v${q(3)}h${q(-3)}Z" fill="none" stroke="#141414" stroke-width="${q(.6)}"/><rect x="${q(i + 1)}" y="${q(j + 1)}" width="${q(1)}" height="${q(1)}"/>`);
+  for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) if (!((i < 5 && j < 5) || (i > 6 && j < 5) || (i < 5 && j > 6)) && R() < .5) o += `<rect x="${q(i)}" y="${q(j)}" width="${q(1)}" height="${q(1)}"/>`;
+  return o + "</g>";
+}
+/* pimenta, palmeirinha e volutas (enfeites do Acarajé e do Salão) */
+const vPimenta = (x, y, L, g) => `<g transform="translate(${x} ${y}) rotate(${g}) scale(${vS(L / 16)})"><path fill="#c81e1e" d="M0 -1.8C5 -2.6 10 -1.2 14 2.2C15.8 3.8 15 4.8 13.2 3.8C9.4 1.8 5 1.6 0 1.8Z"/><path fill="#ff6a5a" opacity=".5" d="M1 -1C5 -1.6 9 -.6 12 1.4C8 .2 4 -.2 1 -.2Z"/><path d="M0 0C-1.6 -.4 -2.8 -1.6 -3 -3.2" stroke="#3f7a2a" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>`;
+const vVoluta = (x, y, w, c, sw = .8) => `<g transform="translate(${x} ${y}) scale(${vS(w / 40)})" fill="none" stroke="${c}" stroke-width="${vS(sw * 40 / w)}" stroke-linecap="round"><path d="M0 10C6 2 14 2 16 8C17 12 12 13 11 10M40 10C34 2 26 2 24 8C23 12 28 13 29 10M16 8C18 14 22 14 24 8M20 12V18M14 18H26"/></g>`;
+const vOrnato = (x, y, w, c, baixo) => `<g transform="translate(${x} ${y}) scale(${vS(w / 30)} ${vS(baixo ? -w / 30 : w / 30)})" fill="none" stroke="${c}" stroke-width=".7" stroke-linecap="round"><path d="M-15 1C-11 -3 -6 -3 -4 0C-3 2 -5.4 2.6 -6 1M15 1C11 -3 6 -3 4 0C3 2 5.4 2.6 6 1M-4 0Q0 3 4 0M0 -1.6V-4M-1.6 -3.4L0 -5L1.6 -3.4M-19 1.4H-15.6M15.6 1.4H19"/></g>`;
+/* peixe dourado (de 0 a 100 por -6 a 44, virado para a direita) e lagosta (de -26 a 70 por -10 a 34, virada para a esquerda) */
+const vDourado = g => `<path fill="#17796a" d="M30 12C45 -2 72 -6 92 6C74 3 50 5 30 12Z"/><path fill="url(#${g})" d="M8 25L-8 8L-2 25L-8 42Z"/>` +
+  `<path fill="url(#${g})" d="M6 24C20 13 45 4 72 6C86 7 97 12 98 22C97 30 88 36 72 37C50 39 24 35 6 26Z"/><path fill="#17796a" d="M40 36C50 40 60 40 66 37C56 38 48 38 40 36Z"/><path fill="#cfd63a" d="M70 27L58 37L72 31Z"/>` +
+  `<circle cx="89" cy="18" r="2.6" fill="#fff"/><circle cx="89.6" cy="18.2" r="1.4" fill="#111"/><path d="M93 26Q95.6 27.6 98 26" stroke="#2a4a3a" stroke-width=".7" fill="none"/>` +
+  `<g fill="#2a6fd0" opacity=".7">${[[30, 20], [42, 15], [54, 12], [48, 22], [62, 17], [36, 27], [58, 26], [70, 14]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="1.2"/>`).join("")}</g>`;
+const vLagosta = () => `<g fill="none" stroke="#b83a22" stroke-width=".7" stroke-linecap="round"><path d="M12 13C2 4 -10 -4 -24 -8M12 15C-2 12 -14 13 -26 18"/><path d="M16 22L10 30M20 23L16 32M24 23L22 32M28 23L28 31"/></g>` +
+  `<path fill="#d94a28" d="M12 21C6 24 -1 25 -7 24L-10 22L-7 20.6C-2 21.4 4 20 10 18.4Z"/><path fill="#d94a28" d="M12 13C7 10 1 8 -5 8.6L-8 10.6L-5 12C0 11.4 5 12.6 10 15Z"/>` +
+  `<path fill="#e2552c" d="M10 17C10 11 16 8 24 8C30 8 34 11 34 16C34 22 29 25 22 25C15 25 10 22 10 17Z"/>` +
+  [0, 1, 2, 3, 4].map(i => `<rect x="${r1(33 + i * 5.2)}" y="${r1(10 + i * .8)}" width="6" height="${r1(14 - i * 1.6)}" rx="2.4" fill="${i % 2 ? "#d94a28" : "#e65f30"}"/>`).join("") +
+  `<path fill="#d94a28" d="M58 17L70 9L67 17L70 25Z"/><path fill="#ff9a6a" opacity=".5" d="M14 13C18 10 24 9.6 29 11C24 11 19 12 14 13Z"/><circle cx="13.4" cy="14.6" r="1" fill="#1b1b1b"/>`;
+
+/* ---------- loja por loja ---------- */
+/* Wahid: o cardápio preto de alto a baixo no vidro e a faixa laranja com o W na porta */
+function vdWahid() {
+  const L = "#f0702a", t = (x, y, fs, s, w, c) => vT(x, y, fs, s, { p: 700, w, c });
+  const ic = (x, y, s) => `<g transform="translate(${x} ${y})" fill="none" stroke="${L}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${s}</g>`;
+  const ln = y => `<path d="M15 ${y}H63" stroke="${L}" stroke-width=".9"/>`;
+  let s = `<rect width="68" height="259" fill="url(#vWh1)"/>`;
+  s += ic(15, 11, `<path d="M0 13H15"/><path d="M1.6 11.4Q1.6 3.4 7.5 3.4Q13.4 3.4 13.4 11.4Z"/><circle cx="7.5" cy="1.6" r="1.1"/>`);
+  s += t(15, 37, 7.6, "FAÇA", 19) + t(15, 44.2, 7.6, "SEU PEDIDO", 40) + t(15, 51.4, 7.6, "NO BALCÃO", 38) + ln(58);
+  s += ic(15, 66, `<path d="M0 0H22V4.4Q20 6.4 22 8.4V12.8H0V8.4Q2 6.4 0 4.4Z"/><path d="M7.4 4.8H14.6M7.4 8H14.6"/><path d="M4.6 1.6V11.2" stroke-dasharray="1.4 1.4"/>`);
+  s += t(15, 88, 7.2, "SISTEMA", 30) + t(15, 95.2, 7.2, "DE SENHAS", 35) + ln(101.5);
+  s += `<circle cx="25" cy="114" r="9.4" fill="none" stroke="${L}" stroke-width="1.3"/>` + vT(25, 118.6, 12.5, "%", { a: "middle", c: L, p: 500 });
+  s += t(15, 132, 7, "NÃO", 15) + t(15, 139, 7, "COBRAMOS", 35) + t(15, 148.4, 10.4, "10%", 18) + t(15, 154.4, 4.4, "TAXA DE SERVIÇO", 37) + ln(161);
+  s += ic(7, 168, `<path d="M1 9H17Q17 17 9 17Q1 17 1 9Z" fill="${L}"/><path d="M5.6 6.6Q4.4 4.6 5.6 2.6M9 6.6Q7.8 4.2 9 1.6M12.4 6.6Q11.2 4.6 12.4 2.6"/>`);
+  s += t(28, 179, 6.8, "MACARRÃO", 34) + t(28, 187, 6.8, "NA CHAPA", 28, L) + ln(195);
+  s += ic(6, 203, `<ellipse cx="9" cy="8" rx="8.6" ry="6.4"/><ellipse cx="9" cy="8" rx="5" ry="3.4"/><path d="M6 7h.1M9 6h.1M11.6 8.4h.1M8 9.6h.1" stroke-width="1.8"/>`);
+  s += t(27, 207.6, 6.6, "PORÇÕES", 30) + t(27, 213.6, 4.8, "CARNE", 16) + t(27, 220, 4.2, "COM PÃO DE ALHO", 35) + t(27, 226.4, 4.2, "ARTESANAL", 23) + ln(233);
+  s += ic(7, 241, `<path d="M1 16Q1 3 16 1Q16 14 1 16Z"/><path d="M1 16L10.6 6.4"/>`);
+  s += t(27, 245, 6.6, "SALADAS", 28) + t(27, 251.8, 6.6, "E OPÇÃO", 25) + t(27, 258.4, 6.6, "VEGANA", 25, L);
+  const W = `<g transform="translate(55 12.5)" fill="none" stroke="#3b2a20" stroke-linejoin="round"><path stroke-width="2.6" d="M-11 -5.6L-6 6L0 -2.6L6 6L11 -5.6"/><path stroke-width="2" d="M-21 .8H-13M13 -.8H21"/></g>`;
+  return `<defs>${vLG("vWh1", [[0, "#2e231e"], [.5, "#1c1613"], [1, "#130f0d"]])}${vLG("vWh2", [[0, "#f6823a"], [1, "#e0621c"]])}</defs>` +
+    vP(-176, 265, s) + vP(65, 141, `<rect x="2" width="108" height="25" fill="url(#vWh2)"/><rect x="2" width="108" height="1.2" fill="#fff" opacity=".22"/>${W}`);
+}
+/* Acarajé Costa Baiana: o prato de acarajé à esquerda e o dourado com o mapa da Bahia; a faixa dourada da porta */
+const V_BAHIA = [[0, .3], [.02, .5], [.08, .62], [.2, .64], [.32, .7], [.45, .76], [.55, .86], [.66, .92], [.74, 1], [.8, .96], [.84, .84], [.83, .72], [.86, .6], [.88, .5], [.93, .44], [.98, .36], [.92, .26], [.86, .18], [.8, .08], [.7, .1], [.62, .02], [.52, .06], [.42, .04], [.34, .14], [.24, .16], [.16, .1], [.08, .2]];
+function vBolinho(R, x, y, r) {
+  let s = `<circle cx="${x}" cy="${y}" r="${r}" fill="#94541e"/><circle cx="${r1(x - r * .1)}" cy="${r1(y - r * .12)}" r="${r1(r * .84)}" fill="#c4843a"/><circle cx="${r1(x - r * .26)}" cy="${r1(y - r * .3)}" r="${r1(r * .42)}" fill="#e0aa5a" opacity=".7"/>`;
+  for (let i = 0; i < 10; i++) { const a = R() * 6.283, d = R() * r * .82; s += `<circle cx="${r1(x + Math.cos(a) * d)}" cy="${r1(y + Math.sin(a) * d)}" r="${r1(.5 + R() * .8)}" fill="${R() < .5 ? "#7a4416" : "#f0c070"}" opacity=".8"/>`; }
+  return s;
+}
+function vdAcaraje(R) {
+  let s = `<rect width="223" height="139" fill="url(#vAc1)"/>`;
+  s += `<g stroke="#f6d77e" stroke-width=".6" opacity=".7" fill="none"><path d="M188 30V78H223M200 30V64M188 52H223M211 40V78M188 66H223"/></g>`;
+  s += vVoluta(119, 4, 26, "#fff4d8") + vVoluta(160, 116, 50, "#fff4d8", 1);
+  s += `<path fill="#fffaf0" d="${vContorno(V_BAHIA, 139, 33, 64, 74)}"/>`;
+  s += vT(174, 19, 12, "acarajé", { p: 800, c: "#7d3415", w: 34 }) + vT(176, 25.4, 5.6, "Baiana", { p: 700, i: 1, c: "#c0471c", w: 15 });
+  s += vT(151, 52, 9, "O Autêntico", { p: 500, i: 1, c: "#6b2a12", w: 45 }) + vT(147, 63, 10, "SABOR DA", { p: 500, c: "#b0402a", w: 56 }) + vT(147, 79, 17.5, "BAHIA", { p: 800, c: "#8a1a12", w: 44 });
+  s += vPimenta(127, 36, 13, 80) + vPimenta(206, 92, 12, 72) + vPimenta(110, 126, 12, -28);
+  s += `<g stroke="#fff4d8" stroke-width="1" fill="none" stroke-linecap="round"><path d="M126 112Q127 103 125 95"/><path d="M125 95Q120 92 116 95M125 95Q121 89 118 88M125 95Q127 89 131 89M125 95Q130 92 134 95M125 95Q124 90 125 87"/></g>`;
+  // o prato, recortado em curva com a borda clara
+  let p = `<rect width="110" height="139" fill="url(#vAc2)"/><ellipse cx="44" cy="74" rx="62" ry="64" fill="#4a3a2e"/><ellipse cx="44" cy="74" rx="56" ry="58" fill="#5e4c3e"/>`;
+  for (let i = 0; i < 9; i++) p += `<path fill="${R() < .5 ? "#c9542c" : "#b4431f"}" transform="translate(${r1(2 + R() * 20)} ${r1(40 + R() * 38)}) rotate(${Math.round(R() * 360)})" d="M-4 0C-4 -4 3 -5 4 -1C3 -3 -1 -3 -1.6 .4C-1.8 2 -3 2.4 -4 0Z"/>`;
+  p += `<path fill="#e9b52e" d="M-2 76C10 70 30 72 44 82C54 92 50 106 40 114C30 124 12 128 -2 126Z"/><path fill="#f6d55e" d="M2 84C14 80 28 82 36 90C26 88 14 88 2 92Z"/><path fill="#cf9a1e" opacity=".5" d="M8 104C18 108 30 106 40 112C30 118 16 118 6 114Z"/>`;
+  [[22, 10, 12], [53, 20, 15], [80, 16, 11], [29, 39, 15], [79, 40, 14], [53, 50, 17], [84, 66, 14]].forEach(([x, y, r]) => p += vBolinho(R, x, y, r));
+  for (let i = 0; i < 46; i++) { const x = r1(46 + R() * 50), y = r1(86 + R() * 46), w = 2.6 + R() * 3;
+    p += `<rect x="${x}" y="${y}" width="${r1(w)}" height="${r1(w * (.7 + R() * .4))}" rx=".6" fill="${pick(R, ["#d8362a", "#e85a40", "#f3efe3", "#eadfc8", "#5a9a3a", "#d8362a"])}" transform="rotate(${Math.round(R() * 90)} ${x} ${y})"/>`; }
+  p += `<g fill="#3e7a2a">${[[60, 96], [72, 108], [88, 100], [66, 122], [84, 120]].map(([a, b]) => `<path d="M${a} ${b}l3 -4l1.4 4.6z"/>`).join("")}</g>`;
+  s += `<g clip-path="url(#vAcC)">${p}</g><path d="M95 0Q110 70 100 139" fill="none" stroke="#fbeed0" stroke-width="2.2"/>`;
+  const f = `<rect width="94" height="19" fill="url(#vAc3)"/><rect width="94" height="1.2" fill="#fff" opacity=".35"/>` + vT(30, 11.4, 11, "Acarajé", { p: 800, c: "#7d3415", w: 32 }) + vT(31.5, 17, 5, "Baiana", { p: 700, i: 1, c: "#8e3a17", w: 14 }) + vVoluta(66, 4, 18, "#fff3cf", .6);
+  return `<defs>${vLG("vAc1", [[0, "#eec45a"], [.5, "#e2b03c"], [1, "#d8a232"]])}${vLG("vAc2", [[0, "#3c2819"], [1, "#22160e"]])}${vLG("vAc3", [[0, "#e2c56a"], [.5, "#cfae4e"], [1, "#b8933a"]])}<clipPath id="vAcC"><path d="M0 0H95Q110 70 100 139H0Z"/></clipPath></defs>` +
+    vP(-170, 138, s) + vP(78, 138, f);
+}
+/* Instituto Oral+: o logo dourado na película fosca (entra no vinil, por cima da película) */
+const vOral = () => vP(-107, 239, `<defs>${vLG("vOr1", [[0, "#e6c56e"], [.5, "#c39a3c"], [1, "#8f6a22"]])}</defs>` +
+  vT(43, 9.6, 8.6, "Instituto", { p: 700, c: "#1e2c66", a: "middle", w: 34 }) + vT(2, 35, 32, "ORAL", { f: V_SERIF, c: "url(#vOr1)", w: 72 }) +
+  `<path d="M82 15V33M73 24H91" stroke="#c39a3c" stroke-width="3.4"/>` +
+  `<g fill="#1e2c66"><path d="M24 41C34 35 46 35 56 39C62 41 66 41 70 39C64 45 56 45 48 42C40 39 32 39 24 41Z"/><path d="M28 46C37 41 47 41 55 44C60 46 64 46 67 44C62 49 55 49 48 47C41 45 35 45 28 46Z"/><path d="M33 51C40 47 48 47 54 49C58 51 61 51 64 49C60 53 54 54 48 52C43 51 38 50 33 51Z"/>` +
+  `<circle cx="70" cy="40" r="1.7"/><path d="M68.2 42.4H71.8L71.4 50H68.6Z"/><circle cx="75.4" cy="40.6" r="1.6"/><path d="M73.8 42.8H77L76.6 50H74.2Z"/><circle cx="72.7" cy="44" r="1.2"/><path d="M71.6 45.6H73.8L73.6 50H71.8Z"/></g>`);
+/* Leva & Lava: a faixa verde e azul da porta com o horário */
+const vdLevaLava = () => vP(68, 174, `<path d="M0 0H44L54 17H0Z" fill="#b8da96"/><path d="M44 0H97V17H54Z" fill="#78a5e2"/>` +
+  `<circle cx="6.6" cy="8.5" r="4.2" fill="none" stroke="#fff" stroke-width="1.1"/><path d="M4 9.4Q6.6 6 9.2 9.4" fill="none" stroke="#fff" stroke-width="1"/>` + vT(12.6, 11.4, 7.4, "leva&amp;lava", { p: 500, w: 27 }) +
+  vT(74, 5.6, 2.6, "HORÁRIO DE FUNCIONAMENTO:", { p: 700, a: "middle", w: 34 }) + vT(74, 11.8, 6.8, "06h às 23h", { p: 700, a: "middle", w: 30 }) + vT(74, 15.4, 2, "SEGUNDA A DOMINGO", { p: 600, a: "middle", w: 19, op: .85 }));
+/* Pastelão Paulista: a faixa preta com o nome no vidro e a amarela da porta com o pastel */
+const vPastel = (x, y, w) => `<g transform="translate(${x} ${y}) scale(${vS(w / 16)})"><path fill="#f2c230" stroke="#3b3b3b" stroke-width=".7" d="M-7 -6Q0 -9 7 -6Q9 0 7 6Q0 9 -7 6Q-9 0 -7 -6Z"/><path d="M-6 -5.4L-5 -7M-3 -6.4L-2.6 -8M0 -6.8V-8.6M3 -6.4L2.6 -8M6 -5.4L5 -7" stroke="#c89a1e" stroke-width=".8"/>` +
+  `<circle cx="-2.4" cy="-1.4" r="1.8" fill="#fff" stroke="#3b3b3b" stroke-width=".4"/><circle cx="2.4" cy="-1.4" r="1.8" fill="#fff" stroke="#3b3b3b" stroke-width=".4"/><circle cx="-2" cy="-1.2" r=".8" fill="#111"/><circle cx="2.8" cy="-1.2" r=".8" fill="#111"/><path d="M-3.4 2Q0 5.4 3.4 2Z" fill="#7a1a12"/><path d="M7 1L9.4 -1.6L10.4 -.6L9.6 .2L10.8 .8L9.4 2.4L7.4 2.6Z" fill="#fff" stroke="#3b3b3b" stroke-width=".4"/></g>`;
+const vdPastelao = () => `<defs>${vLG("vPa1", [[0, "#f8d84a"], [1, "#e8bd24"]])}</defs>` +
+  vP(-178, 187, `<rect width="231" height="57" fill="#232323" opacity=".94"/><rect x="71.5" y="6" width="88" height="1.6" fill="#d3222a"/><rect x="71.5" y="49.4" width="88" height="1.6" fill="#d3222a"/>` + vT(115.5, 41, 33, "PASTELÃO PAULISTA", { p: 500, a: "middle", w: 204 })) +
+  vP(88, 145, `<rect width="86" height="20" fill="url(#vPa1)"/>` + vT(4, 10, 8.4, "PASTELÃO PAULISTA", { p: 800, k: ["#3b3b3b", 1.4], w: 58 }) + vT(9, 16.2, 3.9, "Do tamanho da sua fome!", { p: 600, i: 1, c: "#4b4a1e", w: 42 }) + vPastel(73, 10.5, 15));
+/* Salão do Shopping: o cartaz preto e dourado da porta com a lista de serviços (a primeira letra de duas linhas fica atrás do puxador, como na foto) */
+function vdSalao() {
+  const G = "#d6b05a", t = (y, s, w, x = 14.5) => vT(x, y, 5.4, s, { f: V_SERIF, p: 700, c: G, w }), b = y => `<circle cx="11.4" cy="${r1(y - 1.6)}" r=".75" fill="${G}"/>`;
+  let s = `<rect width="91" height="254" fill="url(#vSa1)"/><rect x="2.4" y="2.4" width="86.2" height="249.2" fill="none" stroke="${G}" stroke-width=".7"/>`;
+  s += [[2.4, 2.4, 1, 1], [88.6, 2.4, -1, 1], [2.4, 251.6, 1, -1], [88.6, 251.6, -1, -1]].map(([x, y, a, c]) => `<path transform="translate(${x} ${y}) scale(${a} ${c})" fill="none" stroke="${G}" stroke-width=".7" d="M2 9V2H9M4 7Q4 4 7 4M6 2.6Q8.4 .8 10 2.6"/>`).join("");
+  [["Design de sobrancelha", 25.1, 61], ["Extensão de cílios", 33.2, 51], ["Lash lifting", 41.3, 34], ["Brow lamination", 49.6, 46], ["Manicure", 58, 26], ["Pedicure", 66.2, 25], ["Unhas de Gel", 74.6, 36], ["Buço a linha", 83, 35],
+    ["Progressiva", 91.6, 33], ["Selagem", 100.2, 24], ["Botox", 108.6, 16], ["Coloração", 117.2, 28], ["Cortes", 125.8, 19], ["Tratamentos:", 134.6, 36]].forEach(([n, y, w]) => s += b(y) + t(y, n, w));
+  s += t(143.2, "Mirra Cosméticos, Wella", 68, 12.6) + t(151.8, "ou L’Oréal Detox;", 49, 12.6) + b(160.4) + t(160.4, "Químicas:", 28) + t(169.2, "Progressiva, Selagem,", 62, 14) + t(178, "Botox", 16, 14) +
+    vT(32, 177.6, 3.8, "(orgânicos e com formol)", { f: V_SERIF, p: 700, c: G, w: 45 });
+  s += vOrnato(45.5, 189.6, 30, G) + vT(45.5, 210, 18.5, "SALÃO", { f: V_SERIF, c: "url(#vSa2)", a: "middle", w: 64 }) + vT(45.5, 220.6, 7.2, "DO SHOPPING", { f: V_SERIF, c: G, a: "middle", w: 72 }) + vOrnato(45.5, 227.4, 30, G, 1);
+  return `<defs>${vLG("vSa1", [[0, "#2f2926"], [1, "#1c1817"]])}${vLG("vSa2", [[0, "#f0d48a"], [.55, "#cfa64e"], [1, "#a57d2c"]])}</defs>` + vP(70, 268, s);
+}
+/* Nutri Hort: o painel verde de verduras com o oval do morango */
+function vdNutri(R) {
+  let s = `<rect width="235" height="155" fill="url(#vNu1)"/>`;
+  for (let i = 0; i < 30; i++) { const x = R() * 235, y = R() * 155, c = pick(R, ["#0f6a28", "#1d8a36", "#4cc25c", "#0c5a22"]), r = 6 + R() * 9, op = (.3 + R() * .3).toFixed(2);
+    if (Math.hypot((x - 127) / 70, (y - 76) / 50) < 1) continue;
+    s += `<g fill="${c}" opacity="${op}">${[[0, 0], [.7, -.3], [-.6, -.4], [.1, -.8], [.4, .5]].map(([a, b]) => `<circle cx="${r1(x + a * r)}" cy="${r1(y + b * r)}" r="${r1(r * (.45 + R() * .25))}"/>`).join("")}</g>`; }
+  s += `<ellipse cx="127" cy="76" rx="62" ry="44" fill="#f39a2a"/><ellipse cx="127" cy="76" rx="59.6" ry="41.8" fill="#fbfbf6"/>` + vMorango(127, 75, 22);
+  s += `<rect x="77" y="70" width="100" height="19" rx="9.5" fill="#2f8f3c" stroke="#fff" stroke-width="1.4"/>` + vT(127, 84.6, 13.4, "NUTRI HORT", { p: 800, a: "middle", w: 84 }) + vT(146, 96.4, 6.4, "Boutique", { p: 500, i: 1, c: "#3d8f3a", a: "middle", w: 23 });
+  s += vT(9, 40, 7.8, "Seu Hortifruti", { p: 700, w: 63 }) + vT(9, 49.4, 7.8, "em Guaratiba", { p: 700, w: 56 });
+  s += vZap(172, 36, 3.6, "#fff") + vT(177.6, 38.6, 7, "73.99871-6041", { p: 700, w: 50 }) + vT(182, 45.6, 4.8, "Fazemos Delivery", { p: 700, c: "#f4e24a", w: 38 });
+  s += `<g fill="none" stroke="#fff" stroke-width=".9"><circle cx="38" cy="110" r="18.4"/><path d="M32 117Q32 105 45 104Q45 116 32 117Z"/><path d="M32 117L40 109M36 113h3M38.4 110.6v-3"/></g>`;
+  s += `<path id="vNu2" fill="none" d="M27.4 120.6A15 15 0 1 1 48.6 120.6"/><text font-size="3.6" font-weight="700" fill="#fff" letter-spacing="1"><textPath href="#vNu2">PRODUTOS SELECIONADOS</textPath></text>`;
+  return `<defs><radialGradient id="vNu1" cx=".54" cy=".5" r=".72"><stop offset="0" stop-color="#5fd06a"/><stop offset=".45" stop-color="#2ea845"/><stop offset="1" stop-color="#0f6a2a"/></radialGradient><clipPath id="vNuP"><rect width="235" height="155"/></clipPath></defs>` + vP(-175, 158, `<g clip-path="url(#vNuP)">${s}</g>`);
+}
+/* Sabor Gelado: o cartaz amarelo do AMO AÇAÍ com a tigela de coração e o copo, e a faixa branca da porta */
+function vdSabor(R) {
+  const roxo = "#682b82", cor = "M0 30C-30 10 -40 -6 -34 -18C-28 -30 -10 -32 0 -18C10 -32 28 -30 34 -18C40 -6 30 10 0 30Z";
+  let s = `<rect width="220" height="265" fill="url(#vSg1)"/><ellipse cx="100" cy="100" rx="120" ry="90" fill="#fff8d2" opacity=".42"/><ellipse cx="222" cy="170" rx="44" ry="96" fill="#f2862a" opacity=".38"/>`;
+  [[47, 18, 4.6, -12], [42, 37, 4.2, 8], [47, 57, 4, -6], [100, 26, 4.4, 10], [158, 16, 4.6, -8], [174, 34, 4.4, 12], [187, 53, 4.2, -10]].forEach(([x, y, r, g]) => s += vFatia(x, y, r, g));
+  s += vT(61, 74, 42, "AMO", { p: 800, c: roxo, w: 97 }) + vT(108, 106, 40, "AÇAÍ", { p: 800, c: roxo, w: 89 });
+  // a tigela de coração: açaí, granola, banana, kiwi e morango
+  let t = `<path fill="#3a1840" d="M-40 -40H0V40H-40Z"/><path d="M-32 -8q6 -4 12 0t12 0M-30 6q6 -4 12 0t12 0" stroke="#5a2a62" stroke-width="1.6" fill="none"/>`;
+  for (let i = 0; i < 40; i++) t += `<rect x="${r1(-4 + R() * 18)}" y="${r1(-26 + R() * 30)}" width="2.4" height="2" rx=".6" fill="${R() < .5 ? "#c8954a" : "#a8742e"}"/>`;
+  t += [[6, -22], [15, -16], [3, -12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#e8d070"/><circle cx="${x}" cy="${y}" r="3.8" fill="#f8eab0"/>`).join("");
+  t += `<circle cx="24" cy="-6" r="9" fill="#6aa632"/><circle cx="24" cy="-6" r="6" fill="#a8d468"/><circle cx="24" cy="-6" r="2.4" fill="#eaf4c8"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<circle cx="${r1(24 + Math.cos(i * .785) * 4.2)}" cy="${r1(-6 + Math.sin(i * .785) * 4.2)}" r=".6" fill="#1d1d1d"/>`).join("")}`;
+  t += vFatia(0, 14, 6, 180) + vFatia(10, 6, 5.4, 160) + vFatia(-8, 6, 5, 200);
+  s += `<g transform="translate(68 104) scale(.95)"><path fill="#7a4a2a" d="${cor}"/><path fill="#5a2f1a" transform="scale(.92)" d="${cor}"/><g clip-path="url(#vSgC)">${t}</g></g>`;
+  const fr = { p: 800, c: "#5c2a7c", k: ["#fff", 2.4] };
+  s += vT(15, 158, 11.6, "Fui atrás de felicidade,", { ...fr, w: 132 }) + vT(40, 172.4, 11.6, "voltei com um", { ...fr, w: 84 }) + vT(55, 186.8, 11.6, "copo de açaí", { ...fr, w: 64 });
+  // a mesa de madeira, as bananas, os morangos e o copo
+  s += `<path fill="#8c5e3a" d="M0 236L220 230V265H0Z"/><path fill="#a8774a" d="M0 236L220 230V233L0 239Z"/><path stroke="#6a4226" stroke-width=".8" d="M0 248L220 244M0 258L220 255M40 239L36 265M96 237.6L94 265M152 236L154 265M200 234.6L204 265"/>`;
+  s += `<g fill="#f3d23c"><path d="M112 222C118 232 132 234 142 228C134 238 116 236 112 222Z"/><path d="M118 214C124 224 138 226 146 220C138 230 122 228 118 214Z"/></g><path d="M112 222l-1.6 -1.4M118 214l-1.6 -1.4" stroke="#5a4a1a" stroke-width="1.4"/>`;
+  s += vMorango(12, 244, 11, -20) + vMorango(28, 252, 10, 15) + vMorango(208, 234, 9, 10) + vMorango(200, 247, 8, -15);
+  let c = `<path fill="url(#vSg2)" d="M143 172H201L194 253H150Z"/><path fill="#fff" opacity=".12" d="M148 176H155L154 250H151Z"/>`;
+  for (let i = 0; i < 16; i++) { const a = R() * Math.PI, d = R(); c += `<path fill="${R() < .7 ? "#d8262e" : "#f04848"}" transform="translate(${r1(172 + Math.cos(a) * 27 * d)} ${r1(172 - Math.sin(a) * 24 * Math.sqrt(d))}) rotate(${Math.round(R() * 90)})" d="M-4 -3H4L3 3H-3Z"/>`; }
+  c += `<ellipse cx="172" cy="172.6" rx="29.4" ry="3.2" fill="#4a2550"/>`;
+  c += `<g transform="translate(172 196)"><circle cx="-1.6" cy="-6" r="2.8" fill="#fff"/><circle cx="1.6" cy="-6" r="2.8" fill="#fff"/><path d="M-3.6 -4.4H3.6L0 5Z" fill="#fff"/></g>` + vT(172, 210, 4.8, "SABOR GELADO", { p: 700, a: "middle", w: 34 }) + vT(172, 214, 2.4, "Sorvete e Açaí", { i: 1, a: "middle", w: 14, op: .85 });
+  for (let i = 0; i < 12; i++) c += `<rect x="${r1(153 + R() * 36)}" y="${r1(236 + R() * 12)}" width="3.6" height="3.6" rx=".6" fill="${R() < .7 ? "#f6c23a" : "#8cc24a"}"/>`;
+  s += c;
+  const f = `<rect width="102" height="17" fill="#f7f6f2"/><g transform="translate(50 0)"><circle cx="-1.6" cy="3.6" r="2.8" fill="#f4a6c0"/><circle cx="1.8" cy="4" r="2.6" fill="#f7d56a"/><path d="M-3.4 5.6H3.4L0 12.6Z" fill="#e5ad48"/><path d="M-2 7.4L1.4 9.8M2 7.4L-1.4 9.8" stroke="#c48a2e" stroke-width=".5"/></g>` +
+    vT(46.4, 12, 4.6, "SABOR", { p: 600, a: "end", c: "#5d4a3c", w: 19 }) + vT(53.6, 12, 4.6, "GELADO", { p: 600, c: "#5d4a3c", w: 23 }) + vT(50, 15.6, 2.4, "Sorvete e Açaí", { i: 1, a: "middle", c: "#8a6a4a", w: 14 }) +
+    vZap(79, 10.8, 1.9, "#5d4a3c") + vT(82, 12, 3.6, "73.99842-3223", { p: 600, c: "#5d4a3c", w: 18 }) + `<circle cx="102" cy="2" r="4" fill="#f4a6c0"/><circle cx="100" cy="6" r="3" fill="#f7d56a"/>`;
+  return `<defs>${vLG("vSg1", [[0, "#f8e488"], [.4, "#f5cf55"], [.75, "#eda040"], [1, "#d97a2a"]])}${vLG("vSg2", [[0, "#3a1d40"], [1, "#1c0c20"]])}<clipPath id="vSgC"><path transform="scale(.84)" d="${cor}"/></clipPath><clipPath id="vSgP"><rect width="220" height="265"/></clipPath><clipPath id="vSgF"><rect width="102" height="17"/></clipPath></defs>` +
+    vP(-173, 267, `<g clip-path="url(#vSgP)">${s}</g>`) + vP(68, 141, `<g clip-path="url(#vSgF)">${f}</g>`);
+}
+/* Caldos & Cia: as cinco porções no alto do vidro, o filé de tilápia e o aviso do caixa */
+const V_CALDOS = [["Batata Frita", "c/ Cheddar e Bacon"], ["Porção de", "Canela Suína"], ["Polpettes de", "Camarão"], ["PORÇÃO DE", "Barriguinha de Porco"], ["Porção de", "Coxinha de frango"]];
+const vTabua = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${r1(cy + 1.4)}" rx="${rx}" ry="${ry}" fill="#1a0f08" opacity=".6"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#6e4630"/><ellipse cx="${cx}" cy="${r1(cy - .6)}" rx="${r1(rx * .9)}" ry="${r1(ry * .84)}" fill="#8e6040"/>`;
+function vPorcao(R, k, cx, cy) {
+  let s = vTabua(cx, cy + 4, 19, 9);
+  const at = (n, f) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, d = Math.sqrt(R()); s += f(r1(cx + Math.cos(a) * d * 13), r1(cy + Math.sin(a) * d * 5.4)); } };
+  if (k === 0) { at(28, (x, y) => `<rect x="${r1(x - .9)}" y="${r1(y - 5)}" width="1.8" height="${r1(8 + R() * 4)}" rx=".5" fill="${R() < .6 ? "#f4c64c" : "#e6aa32"}" transform="rotate(${Math.round((R() - .5) * 120)} ${x} ${y})"/>`);
+    s += `<path fill="none" stroke="#f28a18" stroke-width="1.8" stroke-linecap="round" d="M${cx - 13} ${cy}q3.2 -3 6.4 0t6.4 0t6.4 0t6.4 0"/>`; at(14, (x, y) => `<rect x="${x}" y="${r1(y - 1)}" width="1.6" height="1.6" fill="#8e2a18"/>`); }
+  else if (k === 1) [[-9, 1, -20], [2, -2, 15], [10, 2, -8], [-2, 4, 30]].forEach(([dx, dy, g]) => s += `<g transform="translate(${cx + dx} ${cy + dy}) rotate(${g})"><ellipse rx="7" ry="4.6" fill="#7a3e1a"/><ellipse cx="-1.4" cy="-1.2" rx="4.6" ry="2.6" fill="#a8602e"/><circle cx="7" r="1.6" fill="#efe3c6"/></g>`);
+  else if (k === 2) at(9, (x, y) => `<circle cx="${x}" cy="${y}" r="3.8" fill="#b8742a"/><circle cx="${r1(x - 1)}" cy="${r1(y - 1.2)}" r="2.2" fill="#e0a852"/>`);
+  else if (k === 3) at(11, (x, y) => `<g transform="rotate(${Math.round((R() - .5) * 60)} ${x} ${y})"><rect x="${r1(x - 3)}" y="${r1(y - 2.6)}" width="6" height="5.2" rx="1" fill="#b06a2a"/><rect x="${r1(x - 3)}" y="${r1(y - 2.6)}" width="6" height="1.8" rx=".8" fill="#e8b66a"/></g>`);
+  else at(5, (x, y) => `<path transform="translate(${x} ${y}) rotate(${Math.round((R() - .5) * 70)})" fill="#d08a2c" d="M0 -6C2 -3 5 0 5 2.4C5 5 2.6 6 0 6C-2.6 6 -5 5 -5 2.4C-5 0 -2 -3 0 -6Z"/>`);
+  return s;
+}
+function vdCaldos(R) {
+  const Y = "#f6c445", k = ["#6a1a0e", .7];
+  let f = "";
+  V_CALDOS.forEach(([a, b], i) => {
+    let p = `<rect width="45" height="43" fill="url(#vCd1)"/><path d="M0 0V43" stroke="#e9d6b0" stroke-width=".5" opacity=".6"/>`;
+    p += i === 0 ? vT(22.5, 7.6, 6.2, a, { p: 800, i: 1, a: "middle", c: Y, k, w: 36 }) + `<rect x="7" y="9.4" width="31" height="4" rx="2" fill="#c6281e"/>` + vT(22.5, 12.4, 2.8, b, { p: 700, a: "middle", w: 28 })
+      : vT(22.5, 5.4, 3.2, a, { p: 600, i: 1, a: "middle", w: r1(a.length * 1.7) }) + vT(22.5, 11.6, b.length > 12 ? 4.4 : 5.8, b, { p: 800, i: 1, a: "middle", c: Y, k, w: Math.min(r1(b.length * 2.9), 41) });
+    f += `<g transform="translate(${i * 45} 0)">${p + vPorcao(R, i, 22.5, 28)}</g>`;
+  });
+  let t = `<rect width="48" height="44" fill="url(#vCd2)"/>` + vT(9, 8, 5.6, "Filé de Tilápia", { p: 800, i: 1, k: ["#3a120a", .6], w: 36 }) + vT(30, 12.4, 2.8, "em tiras", { p: 600, i: 1, w: 10 }) + vTabua(22, 32, 20, 9.4);
+  for (let i = 0; i < 8; i++) { const x = r1(10 + i * 3.4 + R() * 2), y = r1(30 + (R() - .5) * 6); t += `<rect x="${r1(x - 7)}" y="${r1(y - 2)}" width="14" height="4" rx="2" fill="${R() < .5 ? "#d9a04a" : "#c88a36"}" transform="rotate(${Math.round(-30 + R() * 60)} ${x} ${y})"/>`; }
+  t += `<circle cx="40" cy="25" r="4" fill="#f4f1e8"/><circle cx="40" cy="25" r="2.8" fill="#9cc25a"/><path d="M36 33A5 5 0 0 1 44 33Z" fill="#e9e15a"/>`;
+  const c = "#59606b", pd = `<rect width="33" height="19" rx=".6" fill="#eceef0"/>` + vT(16.5, 6, 4.6, "FAÇA SEU", { p: 800, a: "middle", c, w: 24 }) + vT(16.5, 11.6, 4.6, "PEDIDO NO", { p: 800, a: "middle", c, w: 27 }) + vT(16.5, 17.4, 5.4, "CAIXA", { p: 800, a: "middle", c, w: 18 });
+  return `<defs>${vLG("vCd1", [[0, "#3a2619"], [1, "#24160e"]])}${vLG("vCd2", [[0, "#4a2016"], [1, "#2a120c"]])}</defs>` + vP(-180, 252, f) + vP(-181, 208, t) + vP(5, 207, pd);
+}
+/* Peixaria Pedro do Peixe: o cartaz do mar com os dourados e as lagostas, e a faixa azul da porta (o logo é o oficial da loja) */
+const V_PX_LOGO = "assets/logos/peixaria.webp";
+function vdPeixaria(R) {
+  let s = `<rect width="207" height="263" fill="url(#vPx1)"/><g fill="#fff" opacity=".1">${[[50, 26], [96, 20], [140, 24], [176, 18]].map(([x, w]) => `<path d="M${x} 110L${x - 20} 263H${x - 20 + w}Z"/>`).join("")}</g>`;
+  for (let i = 0; i < 80; i++) { const r = .4 + R() * R() * 2.6; s += `<circle cx="${r1(R() * 207)}" cy="${r1(108 + Math.pow(R(), .8) * 150)}" r="${r1(r)}" fill="${r > 1.4 ? "none" : "#fff"}" stroke="#fff" stroke-width=".35" opacity="${(.35 + R() * .5).toFixed(2)}"/>`; }
+  s += `<image href="${V_PX_LOGO}" x="57" y="2" width="92" height="79.5"/>`;
+  s += vT(103.5, 96, 9.4, "DEUS É FIEL", { p: 600, a: "middle", c: "#263849", ls: .5, w: 66 }) + vT(103.5, 113, 9.2, "PEIXES E MARISCOS", { p: 600, a: "middle", c: "#f3f8fb", k: ["#5f7788", 1.1], w: 108 });
+  s += `<g transform="translate(37.6 149) scale(.6)">${vLagosta()}</g><g transform="translate(102.7 133.8) scale(.96)">${vDourado("vPx4")}</g><g transform="translate(49.8 204) scale(.8)">${vLagosta()}</g><g transform="translate(115.8 190.4) scale(.73)">${vDourado("vPx4")}</g>`;
+  s += vT(100, 243, 6.8, "DISK ENTREGA", { p: 700, w: 54 }) + vT(100, 259, 13.4, "73 99920-6693", { p: 700, w: 100 });
+  const f = `<rect width="117" height="25" fill="url(#vPx2)"/><g fill="none" stroke="#fff" stroke-width=".6" opacity=".35"><path d="M0 22q6 -2 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0"/><path d="M6 3q6 -2 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0"/></g>` +
+    `<circle cx="18" cy="12.5" r="10.4" fill="#fff"/><svg x="8" y="2.1" width="20.8" height="20.8" viewBox="96 12 292 292"><image href="${V_PX_LOGO}" width="480" height="415" clip-path="url(#vPx3)"/></svg>` +
+    vT(72, 7.4, 5.2, "DISK ENTREGA", { p: 800, a: "middle", c: "#1c2f57", w: 34 }) + vT(72, 19.6, 11.6, "73 99920-6693", { p: 800, a: "middle", c: "#1c2f57", w: 74 });
+  return `<defs>${vLG("vPx1", [[0, "#ffffff"], [.3, "#f4fafd"], [.42, "#c9ebf6"], [.55, "#66c4e8"], [.72, "#2393cd"], [1, "#0c4f8c"]])}${vLG("vPx2", [[0, "#a9def2"], [1, "#4aaedc"]])}` +
+    `${vLG("vPx4", [[0, "#1c8a8a"], [.45, "#59c24a"], [.8, "#d8d62e"], [1, "#f2e24a"]])}<clipPath id="vPx3"><circle cx="242" cy="158" r="146"/></clipPath></defs>` + vP(-172, 265, s) + vP(59, 137, f);
+}
+/* Lampião Burger: o cartaz laranja com o hambúrguer de chapéu de couro entre os cactos, e o da porta (sem o reflexo das fotos) */
+function vBorrao(R, cx, cy, rx, ry, n) { let d = ""; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, k = .9 + R() * .14 + (R() < .18 ? .12 + R() * .14 : 0); d += (i ? "L" : "M") + r1(cx + Math.cos(a) * rx * k) + " " + r1(cy + Math.sin(a) * ry * k); } return d + "Z"; }
+function vPincel(R, x0, y0, x1, y1) { let t = "", b = ""; for (let i = 0; i <= 22; i++) { const x = r1(x0 + (x1 - x0) * i / 22); t += `L${x} ${r1(y0 + (R() - .5) * 6)}`; b = `L${x} ${r1(y1 + (R() - .5) * 6)}` + b; } return `M${x0 - 10} ${r1((y0 + y1) / 2)}${t}L${x1 + 12} ${r1((y0 + y1) / 2 + 4)}${b}Z`; }
+function vdLampiao(R) {
+  let v = `<rect width="223" height="189" fill="url(#vLp1)"/><path d="M0 0H86L30 189H0Z" fill="#ffd9a8" opacity=".16"/>` + vT(111.5, 27, 8.8, "SABOR ARRETADO DE BOM!", { p: 800, a: "middle", c: "#fde9cf", k: ["#9a3e14", 1], w: 139 });
+  v += `<path fill="#2b201b" d="${vBorrao(R, 112, 106, 84, 60, 56)}"/><path fill="#2b201b" d="${vPincel(R, 18, 128, 204, 182)}"/>`;
+  v += `<g transform="translate(36 62) scale(1.06)">${vCacto()}</g><g transform="translate(190 60) scale(-1.12 1.12)">${vCacto("#57a442")}</g>`;
+  v += `<g transform="translate(111.5 76)">${vHamb(60)}</g><g transform="translate(111.5 76)">${vChapeu(76)}</g>`;
+  v += vT(111.5, 151, 27, "LAMPIÃO", { p: 800, a: "middle", c: "#f7f2e8", w: 100 }) + vT(111.5, 176, 26, "BURGER", { p: 800, a: "middle", c: "#f7f2e8", w: 100 });
+  v += `<g transform="translate(8 167)">${vQR(R, 20)}</g>`;
+  let p = `<rect width="116" height="72" fill="#211813"/><g transform="translate(58 9)">${vHamb(78)}</g><rect y="118" width="116" height="81" fill="#28201b"/>`;
+  p += `<g fill="none" stroke="#f3efe6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 199V142C15 134 29 134 29 142V199"/><path d="M15 172H8C5 172 3.6 170 3.6 167V152C3.6 148 9 148 9 152V166H15"/><path d="M29 162H36V148C36 144 41.4 144 41.4 148V163C41.4 167 39.4 169 36 169H29"/><path d="M19.6 141V199M24.4 141V199" stroke-width=".8"/></g>`;
+  p += `<g clip-path="url(#vLpC)"><circle cx="79" cy="186" r="19" fill="#ea782c"/><g transform="translate(79 181)">${vChapeu(30, "#2a1d18", "#3a2a22", "#fff")}</g><path d="M70 186H88M71 190H87" stroke="#2a1d18" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  return `<defs>${vLG("vLp1", [[0, "#f39a4c"], [1, "#de6c24"]])}<clipPath id="vLpC"><rect y="118" width="116" height="81"/></clipPath></defs>` + vP(-183, 264, v) + vP(61, 261, p);
+}
+/* Sander Empórium: os quatro cardápios pretos colados no vidro */
+const V_PRATOS = {
+  soda: `<path fill="#e8eef2" opacity=".4" d="M-5 -9H5L4 8H-4Z"/><path fill="#2e8ce0" d="M-4.6 -4H4.6L4 8H-4Z"/><path fill="#e2483a" d="M-4.2 2H4.2L4 8H-4Z"/><path d="M1 -12L2.6 -4" stroke="#f2f2f2" stroke-width=".8"/><rect x="-3" y="-3" width="2.4" height="2.4" fill="#fff" opacity=".6"/>`,
+  shake: `<path fill="#c98a5a" d="M-5 -6H5L4 8H-4Z"/><path fill="#fff4e4" d="M-6 -6Q-6 -11 -2 -10Q0 -13 2 -10Q6 -11 6 -6Z"/><circle cy="-12" r="1.6" fill="#d61f2c"/><path d="M2 -14L4 -9" stroke="#e8e8e8" stroke-width=".7"/>`,
+  drink: `<path fill="#f05a3a" d="M-6 -6H6L0 3Z"/><path d="M0 3V9M-3.6 9H3.6" stroke="#e8eef2" stroke-width=".8"/><circle cx="5" cy="-6" r="2.6" fill="#e8e05a"/><circle cx="5" cy="-6" r="1.6" fill="#f6f0a0"/>`,
+  cuzcuz: `<ellipse cy="5" rx="9" ry="2.6" fill="#e9e4da"/><path fill="#f2c03a" d="M-7 4Q-7 -6 0 -6Q7 -6 7 4Z"/><circle cx="-2" cy="-2" r="2" fill="#fff"/><circle cx="-2" cy="-2" r=".9" fill="#f6a91e"/>`,
+  batata: `<ellipse cy="5" rx="10" ry="3" fill="#5a4a3a"/><path fill="#b0743a" d="M-9 3Q-9 -6 0 -6Q9 -6 9 3Z"/><path fill="#f4d24a" d="M-7 -2Q0 -9 7 -2Q4 2 2 0Q0 4 -2 0Q-4 2 -7 -2Z"/><path d="M-3 -4l1 1M1 -5l1 1M4 -3l1 1" stroke="#c0392b" stroke-width=".8"/>`,
+  paoqueijo: `<ellipse cy="6" rx="10" ry="2.8" fill="#e9e4da"/><path fill="#d9a050" d="M-8 0Q-8 -7 0 -7Q8 -7 8 0Z"/><rect x="-8.4" width="16.8" height="2.4" fill="#8a4a2a"/><rect x="-8.4" y="1.6" width="16.8" height="1.4" fill="#f4d24a"/><path fill="#c98a3c" d="M-8 3H8Q8 6 0 6Q-8 6 -8 3Z"/>`,
+  baguete: `<path fill="#d9a050" d="M-11 2Q-12 -3 -6 -4H6Q12 -3 11 2Z"/><path d="M-10 1H10" stroke="#5fae3a" stroke-width="1.4"/><path d="M-9 2.6H9" stroke="#d63a2a" stroke-width="1.2"/><path fill="#c98a3c" d="M-11 3H11Q10 6 0 6Q-10 6 -11 3Z"/>`,
+  tapioca: `<path fill="#f4f1e8" d="M-10 4Q-10 -8 0 -8Q10 -8 10 4Z"/><path fill="#e8c94a" opacity=".8" d="M-8 4Q-6 -2 0 -2Q6 -2 8 4Z"/><path d="M-10 4H10" stroke="#d9d2c4" stroke-width=".8"/>`,
+  taco: `<path fill="#f0c040" d="M-10 4Q-10 -8 0 -8Q10 -8 10 4Z"/><path fill="#5fae3a" d="M-8 -2Q0 -8 8 -2Q4 -4 0 -4Q-4 -4 -8 -2Z"/><path fill="#a0522d" d="M-7 0Q0 -5 7 0Z"/>`
+};
+function vMenu(w, secs) {
+  let s = `<rect width="${w}" height="${secs.reduce((a, x) => a + x[0], 0)}" fill="#1e1a16"/>`, y = 0;
+  secs.forEach(([h, t1, t2, pr], i) => {
+    if (i) s += `<rect y="${y}" width="${w}" height=".7" fill="#4a3f33"/>`;
+    s += `<rect x="2" y="${y + 2}" width="11" height="4" rx=".6" fill="#ece5d6"/>` + vT(7.5, y + 5.1, 2.4, "SANDER", { p: 800, c: "#2a2420", a: "middle", w: 9 });
+    s += vT(w - 2, y + 7, 4.4, t1, { p: 800, a: "end", c: t2 ? "#fff" : "#f5c445", w: Math.min(t1.length * 2.6, w - 16) }) + (t2 ? vT(w - 2, y + 12, 4.4, t2, { p: 800, a: "end", c: "#f5c445", w: Math.min(t2.length * 2.6, w - 6) }) : "");
+    s += `<g transform="translate(${r1(w * .27)} ${r1(y + h * .6)})">${V_PRATOS[pr]}</g>`;
+    for (let k = 0; k < 4; k++) s += `<rect x="${r1(w * .56)}" y="${r1(y + 16 + k * 4.2)}" width="${r1(w * .38 - (k % 2) * 3)}" height=".8" fill="#d9cfbd" opacity=".55"/>`;
+    s += `<rect x="${r1(w * .56)}" y="${r1(y + h - 6)}" width="${r1(w * .38)}" height="2.6" rx=".6" fill="#f5c445" opacity=".9"/>`;
+    y += h;
+  });
+  return s;
+}
+const vdSander = () => vP(-169, 262, vMenu(41, [[42.5, "SODA", "ITALIANA", "soda"], [42.5, "MILK-SHAKE", "", "shake"], [42.5, "DRINK", "ESPECIAL", "drink"], [42.5, "CUZCUZ", "", "cuzcuz"]])) +
+  vP(-128, 262, vMenu(41, [[52, "BATATA", "RECHEADA", "batata"]])) + vP(-26, 260, vMenu(36, [[50, "PÃO DE", "QUEIJO", "paoqueijo"]])) +
+  vP(10, 260, vMenu(37, [[42, "PÃO DE", "QUEIJO", "paoqueijo"], [42, "BAGUETE", "ESPECIAL", "baguete"], [42, "TAPIOCA", "RECHEADA", "tapioca"], [42, "TACO", "ARTESANAL", "taco"]]));
+/* Armazém do Shopping: a faixa rosa de boas-vindas da porta */
+const vdArmazem = () => `<defs>${vLG("vAm1", [[0, "#f2358f"], [1, "#d4146f"]])}</defs>` +
+  vP(65, 140, `<rect x="3" width="104" height="17" fill="url(#vAm1)"/><rect x="3" width="104" height="1.4" fill="#fff" opacity=".25"/>` + vT(55, 12.4, 10.4, "Seja Bem Vindo!", { p: 700, i: 1, a: "middle", w: 66 }));
+/* por loja (o que não tem desenho aqui continua só com o vinil branco do vidro) */
+const FR_VIDRO = { "wahid": vdWahid, "acaraje-costa-baiana": vdAcaraje, "leva-e-lava": vdLevaLava, "pastelao-paulista": vdPastelao, "salao-do-shopping": vdSalao, "nutri-hort": vdNutri,
+  "sabor-gelado": vdSabor, "caldos-e-cia": vdCaldos, "peixaria-pedro-do-peixe": vdPeixaria, "lampiao-burger": vdLampiao, "sander-emporium": vdSander, "armazem-do-shopping": vdArmazem };
+/* o desenho dos vidros vai numa camada própria, com o enquadramento da fachada e logo atrás dela (o puxador e os perfis
+   ficam na frente, como na loja de verdade) */
+const frDesenho = s => `<svg class="lr-fachada fr-desenho" viewBox="-420 -292 840 306" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${s}</svg>`;
+
 /* ---------- as 19 lojas ----------
-   placa: [recorte, x0, x1, base, altura] do letreiro; hastes: os refletores pretos (só onde existem); postes: [centro, largura, classe];
-   vidro e porta: de onde a onde (cm); ads: adesivos recortados; vinil: o que é desenhado nos vidros; calcada, band: calçada e placa redonda. */
+   postes: [centro, largura, classe]; vidro e porta: de onde a onde (cm); vinil: textos brancos e películas dos vidros (os adesivos
+   coloridos estão em FR_VIDRO); calcada, band: calçada e placa redonda. */
 const FR = {
-  "wahid": { id: "wh", placa: ["wahid-placa", -218, 218, 289, 106], hastes: true,
+  "wahid": { id: "wh",
     postes: [[-196, 43], [57, 20], [197, 43]], vidro: [-175, 47], porta: [67, 175],
-    ads: [["wahid-cardapio", -176, -108, 6, 265], ["wahid-faixa", 65, 175, 116, 141]],
     // SHAWARMA em letra cursiva branca, 160g em contorno laranja, e o shawarma no cone de papel
     vinil: `<text x="-92" y="-202" font-size="23" font-weight="800" font-style="italic" fill="#fff" transform="rotate(-5 -92 -202)">SHAWARMA</text><text x="-84" y="-172" font-size="27" font-weight="800" fill="none" stroke="#f0702a" stroke-width="1.4">160g</text><text x="-22" y="-167" font-size="8" font-weight="700" fill="#fff" letter-spacing=".6">DE CARNE</text>` +
       `<g transform="translate(-78 -8) rotate(-12)"><path fill="#f1ece4" d="M0 0L-26 -104Q0 -116 26 -104Z"/><path d="M-8 -30L-14 -86M8 -30L14 -86" stroke="#e9a3a3" stroke-width="2.2"/><path fill="#7a3418" d="M-26 -104Q-20 -130 0 -128Q20 -130 26 -104Q0 -114 -26 -104Z"/><path fill="#5fa83a" d="M-28 -106q8 -12 14 -4q6 -12 14 -2q8 -10 14 0q8 -8 12 6Z"/><circle cx="-8" cy="-118" r="4" fill="#d6331f"/><circle cx="9" cy="-121" r="4" fill="#d6331f"/></g>`,
@@ -2225,7 +2510,7 @@ const FR = {
     int: { seed: 401, par: "#3a3633", parD: "#33302d", fundo: "#2f2b28", piso: "#8d8a85", teto: "#3a3734", cJunta: "#77736d", luz: "pendente", cLuz: "#e8641e", cHalo: "#ffd9b0",
       sala: (R, D) => naParede(-70, 150, kQuadro(R, 120, 58, "#e8641e", "#1d1d1d", 5), D.ZF - 1) + lrG(70, D.ZF - 60, kBalcao(170, 100, "#1f1f1f", "#e8641e")),
       meio: R => lrG(-100, 150, kConj("#7a4e2c", "#2a1d14", "#222")) + lrG(105, 175, kConj("#7a4e2c", "#2a1d14", "#222")) } },
-  "imoveis-estruturar": { id: "es", placa: ["estruturar-placa", -218, 218, 290, 102], hastes: true,
+  "imoveis-estruturar": { id: "es",
     postes: [[-197, 42], [57, 22], [197, 42]], vidro: [-176, 46], porta: [68, 176],
     // Compra / Venda / Aluguel / Investimento, os dois telefones e as ondas do logo, em vinil branco
     vinil: `<g fill="#fff" font-weight="500" font-size="8.6"><text x="-158" y="-234">Compra</text><text x="-158" y="-224">Venda</text><text x="-158" y="-214">Aluguel</text><text x="-158" y="-204">Investimento</text></g>` +
@@ -2235,62 +2520,55 @@ const FR = {
     int: { seed: 402, par: "#f1efea", fundo: "#f4f2ed", piso: "#d9d5cc",
       sala: (R, D) => naParede(-30, 120, kTV(84), D.ZF - 1) + lrG(150, D.ZF - 30, kPlanta(R, 90)),
       meio: R => lrG(-70, 165, kCadEsc()) + lrG(-70, 140, kMesaEsc("#b58c5c", 130) + `<g transform="translate(-30 0)">${kMonitor()}</g><g transform="translate(40 -76) scale(.45)">${kPlanta(R, 60)}</g>`) + lrG(-110, 100, kCadEsc("#2a2b2e")) + lrG(-30, 100, kCadEsc("#2a2b2e")) } },
-  "acaraje-costa-baiana": { id: "ac", placa: ["acaraje-placa", -218, 218, 286, 118], viga: "fr-grama",
+  "acaraje-costa-baiana": { id: "ac", viga: "fr-grama",
     postes: [[-193, 50], [64, 28, "fr-grama"], [193, 51]], vidro: [-162, 50], porta: [78, 167],
-    ads: [["acaraje-adesivo", -170, 53, -1, 138], ["acaraje-faixa", 78, 172, 119, 138]],
     tapete: [84, 160], calcada: () => "",
     int: { seed: 403, par: "#f1e6d2", fundo: "#f6ead6", piso: "#cbbfae", teto: "#ece4d6", luz: "pendente", cLuz: "#8b3a1a",
       sala: (R, D) => naParede(-80, 160, kQuadro(R, 110, 56, "#9b0004", "#ffe082", 5), D.ZF - 1) +
         lrG(50, D.ZF - 50, kBalcao(200, 98, "#7b2f19", "#d8d2c8", [-70, -35, 0, 35, 70].map(x => `<rect x="${x - 15}" y="-106" width="30" height="6" rx="1" fill="#c4c9cc"/><rect x="${x - 13}" y="-108" width="26" height="3" fill="${x % 70 ? "#e0a030" : "#c0461e"}"/>`).join(""))),
       meio: R => lrG(-105, 150, kConj("#8a5a33", "#3e2a1c", "#ef7d22")) + lrG(95, 160, kConj("#8a5a33", "#3e2a1c", "#ef7d22")) } },
-  "instituto-oral-mais": { id: "or", placa: ["oral-placa", -218, 196, 284, 126], viga: "fr-azul",
+  "instituto-oral-mais": { id: "or", viga: "fr-azul",
     postes: [[-198, 40, "fr-azul"], [35, 26, "fr-azul"], [198, 40, "fr-azul"]], vidro: [-178, 22], porta: [48, 178], abre: "d",
-    ads: [["oral-logo-vidro", -107, -12, 183, 239]],
-    // película fosca com a lista de serviços em duas colunas (o logo é o recorte da foto, por cima)
+    // película fosca com o logo (vOral) e a lista de serviços em duas colunas
     vinil: `<rect x="-178" y="-240" width="200" height="146" fill="#f4f7fa" opacity=".5"/><g fill="#7d8a99" opacity=".7">${[0, 1].map(c => [0, 1, 2, 3, 4, 5].map(i => `<rect x="${-160 + c * 92}" y="${-168 + i * 8}" width="${54 + ((i * 7 + c * 5) % 4) * 7}" height="2.6"/>`).join("")).join("")}</g>` +
-      `<rect x="56" y="-226" width="114" height="18" fill="#f4f7fa" opacity=".45"/><text x="113" y="-213" text-anchor="middle" font-size="8" font-weight="600" fill="#1d4193">Instituto Oral+</text>`,
+      `<rect x="56" y="-226" width="114" height="18" fill="#f4f7fa" opacity=".45"/><text x="113" y="-213" text-anchor="middle" font-size="8" font-weight="600" fill="#1d4193">Instituto Oral+</text>` + vOral(),
     tapete: [56, 150, "#1d2b63", "#9fb4dc"], calcada: () => lrG(-200, -40, kBandeiraVento()),
     int: { seed: 404, par: "#f3f5f7", fundo: "#eef1f4", piso: "#dfe3e6", cJunta: "#cdd2d6",
       sala: (R, D) => lrG(70, D.ZF - 60, kBalcao(150, 105, "#f7f7f7", "#c9d3dc", `<rect x="-60" y="-80" width="120" height="6" fill="#1d4193"/>`)) + naParede(-60, 110, `<rect x="-40" y="-60" width="80" height="60" fill="#1d4193"/><rect x="-36" y="-56" width="72" height="52" fill="#2b55b0"/><path d="M-24 -20q12 -10 24 0t24 0" stroke="#fff" stroke-width="2" fill="none"/>`, D.ZF - 1),
       frente: R => lrG(-128, 70, kPoltrona()) + lrG(-48, 70, kPoltrona()) + lrG(-88, 86, `<g transform="scale(.55)">${kPlanta(R, 70, "#efe9df")}</g>`) } },
-  "leva-e-lava": { id: "ll", placa: ["levalava-placa", -218, 218, 287, 122],
+  "leva-e-lava": { id: "ll",
     postes: [[-192, 52], [57, 22], [188, 60]], vidro: [-166, 46], porta: [68, 158],
-    ads: [["levalava-faixa", 68, 165, 157, 174]],
     // os adesivos pequenos do vidro (programas de lavagem e as marcas de sabão)
     vinil: `<g>${[[-40, 196, 34, 12, "#1d6fd0"], [-34, 178, 30, 10, "#2a8ad8"], [-46, 156, 24, 9, "#f4f6f8"], [-42, 128, 36, 12, "#cfeaf7"], [-6, 186, 22, 9, "#1d6fd0"]].map(([x, y, w, h, c]) => `<rect x="${x}" y="${-y}" width="${w}" height="${h}" rx="2" fill="${c}"/>`).join("")}<text x="-24" y="-119.5" text-anchor="middle" font-size="6" font-style="italic" font-weight="700" fill="#2a6fb8">Comfort</text></g>`,
     tapete: [74, 154, "#26323a", "#8fb8d8", 1], calcada: R => lrG(-118, -15, kVasoAzul(R)) + lrG(8, -15, kVasoAzul(R)),
     int: { seed: 405, par: "#f4f6f6", fundo: "#eef3f4", piso: "#d5dadb",
       sala: (R, D) => `<path fill="#2a7fd4" d="${fhQ([[D.XL, 150, D.ZF - .5], [D.XR, 150, D.ZF - .5], [D.XR, 162, D.ZF - .5], [D.XL, 162, D.ZF - .5]])}"/>` + [-150, -86, -22, 42].map(x => lrG(x, D.ZF - 36, kLavadora() + `<g transform="translate(0 -90)">${kLavadora(80)}</g>`)).join(""),
       meio: () => lrG(110, 160, kMesa("#f3f3f3", "#bfc5c8", 96) + `<rect x="-30" y="-92" width="36" height="15" rx="2" fill="#7fb6e0"/><rect x="10" y="-88" width="22" height="11" rx="2" fill="#f2c94c"/>`) } },
-  "pastelao-paulista": { id: "pa", placa: ["pastelao-placa", -218, 196, 289, 116], hastes: true,
+  "pastelao-paulista": { id: "pa",
     postes: [[-195, 45], [63, 20], [196, 45]], vidro: [-173, 53], porta: [73, 173],
-    ads: [["", -178, 53, 130, 187, "assets/logos/pastelao.webp", 1], ["pastelao-porta", 88, 174, 125, 145]],
     tapete: [80, 166], calcada: () => lrG(9, -60, kBarril()),
     int: { seed: 406, par: "#efe7d6", fundo: "#f3ead8", piso: "#bfb6a6", luz: "pendente", cLuz: "#1b1b1b",
       sala: (R, D) => naParede(-70, 158, kQuadro(R, 120, 56, "#f2c81e", "#1c1c1c", 5), D.ZF - 1) + lrG(70, D.ZF - 55, kBalcao(180, 100, "#2a2a2a", "#e8c22a")),
       meio: R => lrG(-100, 110, kConj("#8a5a33", "#3e2a1c", "#7a5232")) + lrG(100, 165, kConj("#8a5a33", "#3e2a1c", "#7a5232")) } },
-  "salao-do-shopping": { id: "sa", placa: ["salao-placa", -218, 218, 289, 118], hastes: true,
+  "salao-do-shopping": { id: "sa",
     postes: [[-192, 52], [60, 25], [192, 52]], vidro: [-166, 47], porta: [72, 166],
-    ads: [["salao-porta", 70, 161, 14, 268]],
     tapete: [78, 160], calcada: () => "",
     int: { seed: 407, par: "#f5f4f1", fundo: "#f2f1ee", piso: "#e4e2de", cJunta: "#cfccc6",
       sala: (R, D) => [-120, -30, 60].map(x => naParede(x, 70, kEspelho(68, 112), D.ZF - 1)).join("") + lrG(-185, D.ZF - 80, `<rect x="-22" y="-180" width="44" height="180" fill="#f7f7f5"/><path d="M-22 -96H22" stroke="#d9d9d6" stroke-width="1.2"/>`),
       meio: () => [-120, -30, 60].map(x => lrG(x, 250, kCadSalao())).join("") } },
-  "nutri-hort": { id: "nu", placa: ["nutri-placa", -218, 218, 287, 118], hastes: true,
+  "nutri-hort": { id: "nu",
     postes: [[-193, 49], [73, 23], [194, 49]], vidro: [-169, 61], porta: [84, 169],
-    ads: [["nutri-adesivo", -175, 60, 3, 158]],
     tapete: [92, 162], calcada: () => "",
     int: { seed: 408, par: "#f2f4ee", fundo: "#eef2ea", piso: "#cfd3c8",
       sala: (R, D) => [-120, 0].map(x => lrG(x, D.ZF - 30, kEstante(R, 110, 170, 4, "#b98d55", itFrutas(["#d62f2f", "#f2b632", "#7cb342", "#ff8f2a", "#8e3a6e", "#f4e04d"])))).join("") + lrG(130, D.ZF - 40, kGeladeira(R, "#e9ecee")),
       meio: R => lrG(-40, 150, kMesa("#b98d55", "#8e6a3c", 110) + itFrutas(["#d62f2f", "#7cb342", "#ff8f2a", "#f4e04d"])(R, -50, -77, 100)) } },
-  "sabor-gelado": { id: "sg", placa: ["sabor-placa", -218, 218, 287, 107], hastes: true,
+  "sabor-gelado": { id: "sg",
     postes: [[-196, 44], [58, 20], [192, 52]], vidro: [-174, 48], porta: [68, 166],
-    ads: [["sabor-adesivo", -173, 47, 2, 267], ["sabor-faixa", 68, 172, 124, 141]],
     tapete: [74, 160, "#e58fb0", "#fff3f7"], calcada: () => "",
     int: { seed: 409, par: "#fbe9ee", fundo: "#f8e3ea", piso: "#e7d9dd", cJunta: "#d6c3ca",
       sala: (R, D) => naParede(90, 160, kQuadro(R, 130, 60, "#e86a9a", "#fff", 5), D.ZF - 1) + lrG(-60, D.ZF - 40, kGeladeira(R, "#f4f4f4")),
       meio: R => lrG(110, 170, kBalcao(130, 100, "#f7f7f7", "#d9d9d9", [-48, -24, 0, 24, 48].map(x => `<rect x="${x - 10}" y="-112" width="20" height="9" rx="2" fill="${pick(R, ["#f6c7d8", "#7a3b8f", "#fff2c4", "#8b5a3c", "#c9e6b4"])}"/>`).join("") + `<rect x="-62" y="-122" width="124" height="18" fill="#dff1f7" opacity=".45"/>`)) } },
-  "la-taverna": { id: "tv", placa: ["taverna-placa", -184, 218, 282, 116], hastes: true,
+  "la-taverna": { id: "tv",
     postes: [[-191, 53], [73, 19], [194, 49]], vidro: [-165, 63], porta: [82, 169],
     tapete: [88, 162], calcada: () => "",
     int: { seed: 410, par: "#3a281d", parD: "#33231a", fundo: "#2f2018", piso: "#5a4536", teto: "#2a1d15", cJunta: "#4a372b", junta: 40, luz: "pendente", cLuz: "#c9a86a", cHalo: "#ffd8a0",
@@ -2298,22 +2576,20 @@ const FR = {
       meio: () => [70, 115, 160].map(x => lrG(x, 200, kBanqueta())).join(""),
       // a estante de vinhos que ocupa o vidro inteiro
       frente: R => lrG(-51, 14, kGarrafeiro(R, 226, 256, 6, 7)) } },
-  "caldos-e-cia": { id: "cd", placa: ["caldos-placa", -218, 218, 289, 106],
+  "caldos-e-cia": { id: "cd",
     postes: [[-195, 45], [56, 21], [199, 39]], vidro: [-173, 45], porta: [66, 179],
-    ads: [["caldos-fotos", -180, 45, 209, 252], ["caldos-tilapia", -181, -133, 164, 208], ["caldos-pedido", 5, 38, 188, 207]],
     tapete: [74, 170], calcada: () => lrG(-79, -30, kBanco(130, "#8a5a33")),
     int: { seed: 411, par: "#efe2cf", fundo: "#f3e6d1", piso: "#b9a48a", luz: "pendente", cLuz: "#5a3a22",
       sala: (R, D) => naParede(-60, 150, kQuadro(R, 120, 56, "#2a2420", "#f3e6d1", 5), D.ZF - 1),
       meio: R => lrG(60, 210, kBalcao(220, 105, "url(#frAzul)", "#8a5a33")) + lrG(-110, 130, kConj("#8a5a33", "#3e2a1c", "#7a5232")),
       defs: "" } },
-  "peixaria-pedro-do-peixe": { id: "px", placa: ["peixaria-placa", -218, 200, 292, 111],
+  "peixaria-pedro-do-peixe": { id: "px",
     postes: [[-195, 45], [47, 23], [194, 48]], vidro: [-173, 35], porta: [58, 170],
-    ads: [["peixaria-adesivo", -172, 35, 2, 265], ["peixaria-faixa", 59, 176, 112, 137]],
     tapete: [66, 160], calcada: R => lrG(21, -22, kVasoBarro(R)),
     int: { seed: 412, par: "#f4f6f7", fundo: "#eef2f4", piso: "#dfe3e5", cJunta: "#c9ced1",
       sala: (R, D) => lrG(100, D.ZF - 40, kFreezer(150)) + naParede(100, 130, `<rect x="-50" y="-36" width="100" height="36" fill="#1d5fa8"/><path d="M-36 -18q14 -12 28 0t28 0t28 0" stroke="#fff" stroke-width="2" fill="none"/>`, D.ZF - 1),
       meio: () => lrG(120, 120, kCadPlastico()) } },
-  "crocanteiros": { id: "cr", placa: ["croc-placa", -218, 218, 292, 113],
+  "crocanteiros": { id: "cr",
     postes: [[-197, 41], [46, 21], [196, 45]], vidro: [-177, 35], porta: [56, 173],
     tapete: [64, 164], calcada: () => "",
     int: { seed: 413, par: "#efe6d6", fundo: "#e9dfcd", piso: "#b7a993", luz: "pendente", cLuz: "#3a2a1e",
@@ -2321,20 +2597,18 @@ const FR = {
       meio: R => lrG(120, 120, kGeladeira(R, "#e9ecee", 66, 190)),
       // o balcão de atendimento com painel de palha na metade de baixo do vidro
       frente: () => lrG(-71, 10, `<rect x="-106" y="-120" width="212" height="120" fill="#cfae74"/>${Array.from({ length: 53 }, (_, i) => `<path d="M${-104 + i * 4} -118V-2" stroke="${i % 3 ? "#b8925a" : "#a37e48"}" stroke-width="1.4"/>`).join("")}<rect x="-110" y="-126" width="220" height="8" rx="1.5" fill="#6b4529"/>`) } },
-  "lampiao-burger": { id: "lp", placa: ["lampiao-placa", -218, 218, 290, 112], hastes: true,
+  "lampiao-burger": { id: "lp",
     postes: [[-201, 34], [50, 20], [200, 37]], vidro: [-184, 40], porta: [60, 181],
-    ads: [["lampiao-vidro", -183, 40, 75, 264], ["lampiao-porta", 61, 177, 62, 261]],
     vinil: `<rect x="-183" y="-76" width="223" height="71" fill="#3a2416"/><rect x="61" y="-63" width="116" height="60" fill="#3a2416"/>`,
     tapete: [70, 170], calcada: () => lrG(-200, -30, kCacto()) + lrG(200, -30, kCacto()) + lrG(11, -40, kLixeira("#2f8f3a")) + lrG(-90, -95, kConj("#1d1d1d", "#1d1d1d", "#1d1d1d", 64)),
     int: { seed: 414, par: "#2b2420", fundo: "#241e1a", piso: "#4a423c", teto: "#2a2420", cJunta: "#3a332e", luz: "pendente", cLuz: "#e8641e", cHalo: "#ffd2a0" } },
-  "sander-emporium": { id: "sd", placa: ["sander-placa", -218, 218, 285, 109], hastes: true,
+  "sander-emporium": { id: "sd",
     postes: [[-192, 51], [58, 22], [195, 46]], vidro: [-167, 47], porta: [69, 172],
-    ads: [["sander-cardapio-a", -169, -128, 92, 262], ["sander-cardapio-b", -128, -87, 210, 262], ["sander-cardapio-c", -26, 10, 210, 260], ["sander-cardapio-d", 10, 47, 92, 260]],
     tapete: [76, 164], calcada: R => lrG(-163, -25, kFloreira(R)) + lrG(0, -42, kBanco(140, "#7a5232", 1)),
     int: { seed: 415, par: "#f4e9dc", fundo: "#efe2d2", piso: "#c9b9a3", luz: "pendente", cLuz: "#c9a26a",
       sala: (R, D) => lrG(60, D.ZF - 60, kBalcao(170, 100, "#6b4a33", "#e9dccb", `<rect x="20" y="-134" width="44" height="30" rx="3" fill="#b9bec2"/><rect x="26" y="-128" width="32" height="10" fill="#2a2a2a"/>`)) + naParede(-60, 120, kEstante(R, 120, 60, 2, "#7a5232", itCaixas(["#f3f0ea", "#c9a26a", "#e8dcc8", "#8a5a3a"])), D.ZF - 1),
       meio: () => lrG(-90, 150, kConj("#7a5232", "#3e2a1c", "#3a2a1e")) } },
-  "utililar": { id: "ul", placa: ["utililar-placa", -218, 218, 289, 113],
+  "utililar": { id: "ul",
     postes: [[-194, 47], [49, 21], [192, 52]], vidro: [-171, 38], porta: [59, 166],
     tapete: [66, 158], calcada: () => "",
     int: { seed: 416, par: "#f3efe7", fundo: "#efe9de", piso: "#d6cfc2",
@@ -2342,7 +2616,7 @@ const FR = {
       meio: R => lrG(110, 140, kEstante(R, 90, 150, 4, "#e6dccb", itCaixas(["#f5f5f5", "#e67e22", "#3498db", "#95a5a6", "#c0392b"]))),
       // os nichos de prateleira com os utensílios, na metade de baixo do vidro
       frente: R => lrG(-66, 14, kCubos(R, 204, 150, 5, 4, ["#f4f4f4", "#c0392b", "#2c7be5", "#f2c94c", "#8e8e8e", "#2e7d32", "#e67e22"])) } },
-  "klar-tech": { id: "kt", placa: ["klar-placa", -218, 218, 291, 112], hastes: true,
+  "klar-tech": { id: "kt",
     postes: [[-189, 57], [68, 21], [191, 54]], vidro: [-161, 57], porta: [78, 164],
     tapete: [84, 158], calcada: () => "",
     band: frBand(68, 296, 50, `<circle r="49" fill="#c9cfd4"/><circle r="46" fill="#1b4fae"/><clipPath id="frKlarC"><circle r="43"/></clipPath><image href="assets/logos/klar.webp" x="-43" y="-48" width="86" height="96" clip-path="url(#frKlarC)" preserveAspectRatio="xMidYMid slice"/>`),
@@ -2351,9 +2625,8 @@ const FR = {
       // a estante de madeira dos eletrônicos, o frigobar vermelho e as bolas, junto do vidro
       frente: R => lrG(-52, 16, kEstante(R, 206, 172, 4, "#9a6a3e", itCaixas(["#1d1d1f", "#f5f5f5", "#2c7be5", "#c0392b", "#7a7a7a", "#e67e22"]))) +
         lrG(-132, 8, kGeladeira(R, "#d71920", 46, 84)) + lrG(-40, 6, `<circle cx="-20" cy="-13" r="12" fill="#e8742a"/><path d="M-32 -13H-8M-20 -25V-1" stroke="#7a3a12" stroke-width="1"/><circle cx="8" cy="-12" r="11" fill="#f4f4f4"/><circle cx="8" cy="-12" r="4" fill="#1d1d1f"/>`) } },
-  "armazem-do-shopping": { id: "am", placa: ["armazem-placa", -218, 218, 291, 110], hastes: true,
+  "armazem-do-shopping": { id: "am",
     postes: [[-195, 46], [50, 23], [195, 46]], vidro: [-172, 38], porta: [61, 172],
-    ads: [["armazem-faixa", 65, 172, 123, 140]],
     // a lista do vidro em letra amarela com contorno azul
     vinil: `<g font-weight="800" font-size="15" fill="#ffd21f" stroke="#1747a6" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">${["Almoço", "Porções", "Espetinhos", "Caldos", "Bebidas Geladas", "Carvão/Gelo", "Água Galão", "Congelados"].map((t, i) => `<text x="${i < 3 ? -150 : -160}" y="${-236 + i * 20.5}">${t}</text>`).join("")}</g>`,
     tapete: [68, 164], calcada: R => lrG(-101, -45, kBanco(258, "#7a5232")) + lrG(50, -30, kVasoBarro(R)),
@@ -2361,7 +2634,7 @@ const FR = {
     int: { seed: 418, par: "#f2efe8", fundo: "#eeeae1", piso: "#cdc6b8",
       sala: (R, D) => [-130, -10].map(x => lrG(x, D.ZF - 25, kEstante(R, 110, 180, 5, "#c9b79a", itCaixas(["#e53935", "#fdd835", "#43a047", "#1e88e5", "#f5f5f5", "#8d6e63"])))).join("") + lrG(110, D.ZF - 60, kFreezer(130)),
       meio: R => lrG(90, 140, kBalcao(120, 100, "#e9e4da", "#8a5a33")) } },
-  "ancorp": { id: "an", placa: ["ancorp-placa", -218, 218, 290, 114], hastes: "e",
+  "ancorp": { id: "an",
     postes: [[-198, 39], [51, 21], [196, 44]], vidro: [-179, 40], porta: [61, 174],
     // o logo (S) e o nome no vidro e na porta, com a lista de serviços
     vinil: `<g fill="none" stroke="#fff" stroke-width="2.2" opacity=".9"><circle cx="16" cy="-201" r="13"/><circle cx="118" cy="-198" r="11"/></g><g fill="#fff"><path d="M10 -205q6 -6 12 0q-4 6 -8 4q-6 4 -2 8q6 2 10 -2" stroke="#fff" stroke-width="2.4" fill="none"/><path d="M113 -202q5 -5 10 0q-3 5 -7 3q-5 3 -2 7q5 2 9 -2" stroke="#fff" stroke-width="2" fill="none"/>` +
@@ -2376,10 +2649,10 @@ const FR = {
 };
 FR["caldos-e-cia"].int.defs = `<pattern id="frAzul" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2f6aa8"/><path d="M0 0H10M0 0V10" stroke="#e8eef5" stroke-width=".8"/><circle cx="5" cy="5" r="2" fill="#9cc3ea" opacity=".7"/></pattern>`;
 function frLoja(l, o) {
-  FR_INT[l.slug] = () => frInt(o.int, o.id);
+  FR_INT[l.slug] = () => [...frInt(o.int, o.id), FR_VIDRO[l.slug] ? frDesenho(FR_VIDRO[l.slug](rnd(o.int.seed + 3))) : ""];
   return lojaReal(l, { cls: "fr fr-" + o.id, attrs: ` data-fr="${l.slug}"`,
-    letreiro: frLetreiro(o.placa, o.hastes), sala: "", meio: "", frente: "",
-    fachada: (o.ads || []).map(frAd).join("") + lrFachada({ id: "fr" + o.id, vidros: [o.vidro], portas: [o.porta], extra: frPorta(o.porta[0], o.porta[1], o.abre) + (o.vinil || "") }),
+    letreiro: frPlaca(l), sala: "", meio: "", frente: "",
+    fachada: lrFachada({ id: "fr" + o.id, vidros: [o.vidro], portas: [o.porta], extra: frPorta(o.porta[0], o.porta[1], o.abre) + (o.vinil || "") }) + (FR_VIDRO[l.slug] ? `<i class="fr-vaga" hidden></i>` : ""),
     postes: o.postes, viga: o.viga,
     calcada: lrCalcadaSvg((o.tapete ? frTapete(...o.tapete) : "") + o.calcada(rnd(o.int.seed + 7))), extra: o.band || "" });
 }
@@ -2434,8 +2707,9 @@ baysEl.innerHTML = html;
 /* fachadas reais: o interior desenhado entra quando a loja chega a uma tela de distância (ou quando se entra nela), e fica */
 function frMonta(b) {
   const f = b && FR_INT[b.dataset.slug]; if (!f) return; delete FR_INT[b.dataset.slug];
-  b.querySelectorAll("img[loading=lazy]").forEach(i => { i.loading = "eager"; });   // o letreiro e os adesivos chegam junto com o interior, uma tela antes
+  b.querySelectorAll("img[loading=lazy]").forEach(i => { i.loading = "eager"; });   // a placa chega junto com o interior, uma tela antes
   const v = f(), i = b.querySelector(".interior"); ["pl-fundo", "pl-gente", "pl-frente"].forEach((c, n) => { i.querySelector("." + c).innerHTML = v[n]; });
+  const vg = b.querySelector(".fr-vaga"); if (vg) vg.outerHTML = v[3];   // os adesivos desenhados dos vidros
 }
 (() => {
   const bs = [...baysEl.querySelectorAll(".loja-baia[data-fr]")];
