@@ -185,6 +185,7 @@ body.escuro .clock input::-webkit-slider-runnable-track{background:rgba(251,245,
 .tempo-dias em{font-style:normal;color:#4b4a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tempo-dias small{color:#2F7FB5;font-weight:600}
 .tempo-fonte{font-size:12px;color:#6b6a63;margin-top:12px}
+.tempo-fonte a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- VARANDA ---------- */
 .walk{position:fixed;inset:0;z-index:2;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -433,6 +434,9 @@ body.escuro .grupo-chao{color:var(--creme-claro);background:rgba(16,13,22,.66)}
 .loja{position:fixed;inset:0;z-index:40;opacity:0;transition:opacity .45s var(--ease);will-change:transform,opacity}
 .loja.cheia{opacity:1}
 .loja.camera{transition:none}
+/* toque duplo na vitrine: até a câmera andar um pouco, o segundo toque não cai na página da loja ainda invisível
+   (antes ele podia acertar o botão do WhatsApp) */
+.loja.sem-toque,.loja.modo-portal{pointer-events:none}
 .loja-brilho{position:absolute;inset:0;z-index:6;pointer-events:none;transform:translateX(-120%);
   background:linear-gradient(104deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.28) 47%,rgba(255,250,235,.5) 50%,rgba(255,255,255,.28) 53%,rgba(255,255,255,0) 70%)}
 .loja.cheia:not(.trocando):not(.saindo) .loja-brilho{animation:varre 1.3s cubic-bezier(.5,0,.2,1) .7s both}

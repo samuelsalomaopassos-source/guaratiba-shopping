@@ -63,7 +63,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=129**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=130**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
    Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Ele apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
@@ -131,7 +131,12 @@ HANDOFF.md               este documento
   - **caminhar:** a roda do mouse vira passo lateral com inércia; no celular, deslizar na vertical também anda.
   - **Fim da varanda, o Postal:** ver seção 8.
   - **loja aberta:** a página de cada loja, com horários da semana, contatos, "o que tem", vizinhas e "próxima porta".
-  - **transição das lojas:** a animação de entrar e sair da loja.
+  - **transição das lojas:** a animação de entrar e sair da loja (`camera()`; o estado fica em `Cena`: varanda → entrando → loja → saindo, espelhado em `html[data-cena]`). Revista em 15/dez (v=130) depois de o Samuel ver o site "inteiro bugado e com erro" no tablet ao entrar e sair das lojas:
+    - **Tablet:** em tela grande de toque (`telaTablet()`: dedo e lado menor de 600 px ou mais) a câmera aproxima no máximo 1,6x (`ZMAX`; no celular 2,6x e em aparelho fraco 1,9x). Ampliar a varanda inteira é o momento mais pesado do site: o Safari do iPad redesenha a cena na escala da câmera e, na tela grande, isso pode estourar a memória e a página recarrega com aviso de erro. É a causa provável (não deu para reproduzir sem um iPad de verdade).
+    - **Endereço:** a loja aberta ganha uma entrada no histórico (`#/slug`). O "← Varanda" volta essa entrada (`enderecoVaranda()`) em vez de empilhar outra, e trocar de loja lá dentro (porta ao lado, setas) substitui a entrada. Assim o voltar do navegador e o gesto de deslizar da borda do iPad nunca reabrem lojas antigas (antes cada visita deixava duas entradas). Do site próprio de uma loja (La Taverna, Sorriso Baiano), o voltar cai na varanda.
+    - **Toques:** nos primeiros 55% da câmera a página da loja, ainda invisível, não recebe toques (classe `sem-toque`): o segundo toque de um toque duplo na vitrine acertava o botão do WhatsApp.
+    - **Aparelho ocupado:** os prazos da câmera contam do primeiro quadro em que ela anda de fato (`inicioDaCamera()`, pelo `animation.ready`), não de quando foi criada; antes, com o aparelho travando, a loja era dada por aberta com a página ainda a meio caminho e o toque no "← Varanda" caía em outro lugar. A guarda (`setInterval` de 1 s) espera até 8 s quando a câmera ainda está andando e, ao abrir a loja à força, zera o `Cena.preparo`, para uma câmera atrasada não começar depois. Se a câmera der erro, a loja abre ou fecha direto (`try/catch`). Sair logo no começo da entrada apaga a vitrine acesa e devolve o título da varanda (`cenaLimpa()`).
+    - **Teste:** a bateria de 17 cenários (X, voltar, toque duplo, girar o tablet, porta ao lado, diretório, Escape, GG, histórico, zoom, La Taverna) roda no Playwright, fora do repositório (na pasta `.claude/saida/testes/` do PC do Samuel). Rodar um aparelho por vez: em paralelo eles dividem a mesma placa de vídeo simulada e travam uns aos outros.
   - **diretório e busca:** o botão Busca abre a lista por grupo e a busca com sinônimos (ex.: "drink" leva à La Taverna).
   - **toast:** avisos rápidos.
   - **som ambiente:** gerado no navegador (mar, vento, porta). Começa mudo; o botão do topo liga e desliga.
@@ -152,7 +157,7 @@ HANDOFF.md               este documento
   - Ao terminar, dispara o evento `intro:fim`.
 - `preguica.js`: o mascote 3D (Three.js + `guaratibinha.glb?v=7`, textura de 1024 px). Carrega depois do `load` e do `intro:fim`, num momento livre do navegador. O modelo é baixado uma vez só: o `intro.js` começa o download e deixa em `window.__glb`, e o `preguica.js` usa o mesmo arquivo. Com economia de dados, rede 2G ou menos de 2 GB de memória o mascote não carrega (`window.__mascoteOk`, no `intro.js`).
 - `sky.js`: o céu em canvas, com nuvens, estrelas e pássaros.
-- `sw.js`: o service worker, gerado pelo build com versão e data. Guarda o essencial para abrir rápido e aguentar sinal fraco.
+- `sw.js`: o service worker, gerado pelo build com versão e data. Guarda o essencial para abrir rápido e aguentar sinal fraco. Desde a v=130, os arquivos com `?v=` (css, js e o mascote) saem do aparelho sem perguntar à rede, porque nunca mudam (a versão nova ganha outro número); as páginas continuam indo à rede primeiro e as imagens se atualizam em segundo plano. Com muita gente ao mesmo tempo, cada visita de volta faz bem menos pedidos.
 - `la-taverna/`: o mini-site personalizado da La Taverna (index, taverna.css, taverna.js, img, fonts). Duas famílias de fonte só (Cormorant e Allura; "Cormorant Texto" é a mesma Cormorant com `size-adjust` para o texto corrido). A luz da parede segue o horário da casa (qui a sáb, 19h às 23h; às 23h o emblema pisca e a parede escurece) e, para apresentar fora do horário, `?hora=22:58&dia=6` simula o relógio. A taça gira em perspectiva com o mouse, o dedo ou a inclinação do celular (Android), o líquido balança com física e a taça enche sozinha; ela se serve sozinha ao aparecer. O botão "Postar meu brinde no story" gera um card 1080×1920 em canvas (compartilhar no celular, baixar no computador). No celular as seções ficam numa comanda presa embaixo.
 - `assets/`:
   - `marca/`: logo oficial em `sol.webp`, `palavra-creme.webp`, `palavra-verde.webp`, `horizontal-creme.webp`, `vertical-verde.webp` e `icone-32/180/512.png`;
@@ -300,17 +305,16 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
    - [ ] a foto aérea do shopping, se vier.
 3. **Sites personalizados das lojas:** reunião e site pronto até 8/dez (modelo: La Taverna).
 4. **Sorriso Baiano:** confirmar o horário real com a dona (o cadastrado desde a v=124, 7h–22h todos os dias, ainda é estimado; a v=124 foi feita só na `main` pela sessão da nuvem e passou para a `fonte` em 11/dez, junto com a v=125; ela funciona do fim da tarde para a noite). Trocar `h` e tirar `est` no `data.js`.
-5. **Revisão de segurança `lancar-site` antes de 10/dez:**
-   - [ ] o `robots.txt` aponta o sitemap para `guaratiba-shopping.netlify.app` (endereço antigo). Trocar para o endereço real (GitHub Pages ou domínio final) e conferir o `sitemap.xml`;
-   - [ ] o `netlify.toml` tem os cabeçalhos de segurança (CSP etc.), mas o GitHub Pages NÃO aplica cabeçalhos. Avaliar: CSP por `<meta>` no `index.html`, ou mudar de hospedagem / usar Cloudflare na frente se tiver domínio próprio;
-   - [ ] conferir a CSP: `connect-src` precisa liberar `api.open-meteo.com` e `marine-api.open-meteo.com`;
-   - [ ] links externos com `rel="noopener noreferrer"`, nada sensível exposto, teste no celular e no computador.
-6. **Domínio:** confirmar se vai ter domínio próprio antes do lançamento. Isso muda a imagem de compartilhamento, o sitemap e os QR codes.
+5. **Revisão de segurança `lancar-site`:** feita de novo em 15/dez (v=130), sem item crítico. O `robots.txt` e o `sitemap.xml` apontam para o GitHub Pages; CSP e referrer por `<meta>` (o GitHub Pages não aplica cabeçalhos próprios; ele mesmo manda HSTS de 1 ano e redireciona http para https); `connect-src` libera só o Open-Meteo; os 22 links que abrem nova aba têm `noopener`; nenhum segredo nos 175 commits; `.git`, build, LEIAME e ferramentas dão 404 no ar. Teste de carga leve: 3 rodadas de 30 visitas ao mesmo tempo, sem erro, tudo do cache do CDN. Primeira visita: cerca de 3,5 MB, sendo 2,2 MB do mascote.
+6. **Domínio:** confirmar se vai ter domínio próprio, de preferência antes de imprimir os QR codes (QR impresso com o endereço do GitHub Pages quebra se a hospedagem mudar). Isso muda `canonical`, `og:url` e `og:image` (index e La Taverna), o `robots.txt`, o `sitemap.xml` e os QR codes.
 7. **Depois do lançamento:**
    - casa "Em breve" para o Mercadinho do Ricardo;
    - atualizar as vitrines com as fotos das portas que o Samuel vai tirar.
 8. **Precache:** o `build.sh` põe no service worker todos os arquivos de `logos/` e `marca/`, inclusive alguns que nenhuma página usa. O `build.mjs` (Windows) já filtra; se usar o `build.sh`, filtrar nele também.
 9. **Medição:** criar a conta no GoatCounter, pôr o código em `GC_CODIGO` (app.js) e publicar.
+10. **Hospedagem e termos de uso [decisão do Samuel]:** o GitHub Pages tem limite brando de 100 GB por mês (cerca de 29 mil primeiras visitas) e as regras dele não permitem usá-lo como hospedagem de negócio on-line ou loja virtual; um site em que as lojas pagam para aparecer fica numa zona cinzenta, e Netlify ou Cloudflare Pages servem melhor. O `site/netlify.toml` já tem os cabeçalhos de segurança (CSP igual à do `index.html` desde 15/dez, mais `frame-ancestors`, `X-Frame-Options` e `nosniff`, que o GitHub Pages não deixa pôr), mas o build não copia esse arquivo para a `main`: ao mudar para o Netlify, tirar `netlify.toml` da lista `ignorar` do `build.mjs`. Mexeu na CSP do `index.html`, mexa também no `netlify.toml`. O Open-Meteo de graça é só para uso não comercial (com as lojas pagando para aparecer, o site fica do lado comercial); as opções são o plano pago dele ou outra fonte de previsão. O crédito "Previsão e maré: Open-Meteo" (CC BY 4.0) fica no painel do tempo, com link.
+11. **Mascote mais leve:** o `guaratibinha.glb` tem 79 mil triângulos (1,8 MB só de malha) para aparecer com uns 100 px. Simplificar para 15 a 20 mil (meshoptimizer, pelo `gltf-transform`) deixaria a primeira visita perto de 2 MB. Precisa instalar a ferramenta e o Samuel conferir o visual.
+12. **Arquivos sem uso no repositório (apagar só com o ok do Samuel):** logos de lojas que saíram (`rui`, `raizes`, `gbeach`) e antigos (`beachpet`, `lilu`, `pane`, `ipmoda`), `assets/fotos/` (4 fotos), `marca/palavra-verde` e `vertical-verde`, `la-taverna/img/tintos-640.webp`. Não pesam para quem visita (não entram no precache).
 
 ---
 

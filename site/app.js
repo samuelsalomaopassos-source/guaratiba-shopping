@@ -3052,14 +3052,20 @@ function recorteDaVitrine(slug) {
    e a página da loja nasce do tamanho da vitrine e cresce junto, como se fosse o interior dela.
    Só transform e opacity (compositor), via Web Animations; setTimeout garante o fim mesmo com a aba oculta. */
 const CAM = { dur: 1250, ease: "cubic-bezier(.65,0,.22,1)" };
+/* tablet (tela grande de toque): a câmera aproxima menos. Ampliar a varanda inteira é o momento mais pesado do site:
+   o Safari do iPad redesenha a cena toda na escala da câmera, e na tela grande do tablet entrar e sair das lojas
+   chegava a estourar a memória (a página travava e recarregava com aviso de erro). */
+const telaTablet = () => matchMedia("(pointer:coarse)").matches && Math.min(innerWidth, innerHeight) >= 600;
 let camAnims = [];
+/* o primeiro quadro em que a câmera anda de fato: com o aparelho ocupado, ele chega bem depois de a câmera ser criada */
+const inicioDaCamera = lista => (lista[0] && lista[0].ready ? lista[0].ready.catch(() => {}) : Promise.resolve());
 function camera(c, entrando, slug) {
   camAnims.forEach(a => a.cancel()); camAnims = [];
   const W = innerWidth, H = innerHeight, sky = $("#sky");
   /* zoom limitado: aproximar 6–8x obrigava o navegador a redesenhar a varanda inteira em altíssima resolução
      (era isso que engasgava em placa de vídeo integrada). A câmera chega até ZMAX e o painel da loja,
      que cresce a partir da vitrine, completa o "entrar". */
-  const ZMAX = document.documentElement.classList.contains("leve") ? 1.9 : 2.6;
+  const ZMAX = telaTablet() ? 1.6 : document.documentElement.classList.contains("leve") ? 1.9 : 2.6;
   const Zreal = Math.max(W / c.w, H / c.h) * 1.12;
   const Z = Math.min(Zreal, ZMAX);
   const tx = W / 2 - Z * c.cx, ty = H / 2 - Z * c.cy;      // leva o centro da vitrine ao centro da tela
@@ -3094,15 +3100,26 @@ function camera(c, entrando, slug) {
    não importa em que ponto a pessoa tocou, voltou pelo navegador ou trocou de loja. */
 const palco = $("#palco");
 let reavivar = () => {};
+const TITULO_VARANDA = "Guaratiba Shopping · Tudo em apenas um lugar · Praia de Guaratiba, Prado-BA";
 const Cena = { estado: "varanda", fila: null, desde: 0,
   muda(e) { this.estado = e; this.desde = performance.now(); document.documentElement.dataset.cena = e; } };
-/* guarda: a cada segundo confere se a tela bate com o estado; se algo ficou no meio do caminho, conserta sozinho */
+/* endereço: a loja aberta ganha uma entrada no histórico (#/loja). Ao sair pelo botão, o site volta essa entrada em vez
+   de empilhar outra; assim o "voltar" do navegador (e o gesto de deslizar da borda, no iPad) nunca reabre lojas antigas. */
+function enderecoVaranda() {
+  if (history.state && history.state.loja) history.back();
+  else if (location.hash) history.replaceState({}, "", location.pathname + location.search);
+}
+/* guarda: a cada segundo confere se a tela bate com o estado; se algo ficou no meio do caminho, conserta sozinho.
+   Entrando ou saindo há mais de 4 s: se a câmera ainda está andando (tablet ocupado), espera até 8 s; parada ou sem câmera,
+   conserta já. Ao abrir a loja à força, solta o preparo: uma câmera atrasada não pode mais começar depois (ela vinha voando
+   por cima da loja já aberta, e o toque no "← Varanda" caía na varanda). */
+const cameraAndando = () => camAnims.some(a => a.playState === "running");
 setInterval(() => {
-  const t = performance.now() - Cena.desde, aberta = !lojaEl.hidden;
+  const t = performance.now() - Cena.desde, aberta = !lojaEl.hidden, demorou = t > 4000 && (t > 8000 || !cameraAndando());
   if (Cena.estado === "varanda" && aberta) cenaLimpa();
   else if (Cena.estado === "loja" && !lojaEl.classList.contains("cheia")) lojaEl.classList.add("cheia");
-  else if (Cena.estado === "entrando" && t > 4000) { soltaCamera(); lojaEl.classList.add("cheia"); Cena.muda("loja"); }
-  else if (Cena.estado === "saindo" && t > 4000) cenaLimpa();
+  else if (Cena.estado === "entrando" && demorou) { Cena.preparo = null; soltaCamera(); lojaEl.classList.add("cheia"); lojaEl.classList.remove("sem-toque"); Cena.muda("loja"); }
+  else if (Cena.estado === "saindo" && demorou) cenaLimpa();
   else if (Cena.estado === "varanda" && (palco.style.transform || document.body.classList.contains("camera-ativa"))) soltaCamera();
 }, 1000);
 function soltaCamera() {
@@ -3115,7 +3132,9 @@ function cenaLimpa() {
   Cena.preparo = null;
   soltaCamera();
   document.body.classList.remove("entrando");
-  lojaEl.hidden = true; lojaEl.classList.remove("saindo", "trocando", "camera", "cheia", "modo-portal");
+  lojaEl.hidden = true; lojaEl.classList.remove("saindo", "trocando", "camera", "cheia", "modo-portal", "sem-toque");
+  document.querySelectorAll(".loja-baia.acesa").forEach(b => b.classList.remove("acesa"));
+  document.title = TITULO_VARANDA;
   Ceu.pausa && Ceu.pausa(false);
   // pede ao navegador um quadro novo da varanda (descarta qualquer camada que tenha ficado velha)
   requestAnimationFrame(() => { aoRolar && aoRolar(); reavivar(); });
@@ -3126,6 +3145,9 @@ function cenaLimpa() {
 function entrarNoSite(l) {
   const slug = l.slug;
   if (!lojaEl.hidden) { lojaEl.hidden = true; lojaEl.classList.remove("saindo", "trocando", "camera", "cheia"); soltaCamera(); }
+  // veio de dentro de outra loja (porta ao lado): o endereço volta a ser o da varanda, para o "voltar" do site da loja cair nela
+  if (history.state && history.state.loja) history.replaceState({}, "", location.pathname + location.search);
+  document.title = TITULO_VARANDA;
   Cena.preparo = null; Cena.muda("portal");          // estado próprio: a guarda não desfaz a câmera no meio do caminho
   atual = l; Som.clima(null);
   lojaEl.style.setProperty("--cor", l.cor); lojaEl.style.setProperty("--tinta-loja", l.tinta);
@@ -3161,7 +3183,12 @@ function abrirLoja(slug, { empurrar = true } = {}) {
   $("#lojaCorpo").innerHTML = corpoLoja(l);
   $("#lojaScroll").scrollTop = 0;
   document.title = `${l.nome} · Guaratiba Shopping`;
-  if (empurrar) history.pushState({ loja: slug }, "", `#/${slug}`);
+  if (empurrar) {
+    // trocar de loja lá dentro (porta ao lado) substitui a entrada: o "voltar" leva sempre de volta à varanda
+    const nossa = history.state && history.state.loja;
+    if (trocando) history.replaceState(nossa ? { loja: slug } : {}, "", `#/${slug}`);
+    else history.pushState({ loja: slug }, "", `#/${slug}`);
+  }
   if (!trocando) soltaCamera();
   irPara(document.getElementById("b-" + slug), false);
   lojaEl.classList.remove("saindo");
@@ -3175,6 +3202,7 @@ function abrirLoja(slug, { empurrar = true } = {}) {
     // 1) prepara: a loja já existe invisível, o navegador monta e pinta o painel antes de qualquer movimento
     Cena.muda("entrando");
     if (c) lojaEl.classList.add("camera");
+    lojaEl.classList.add("sem-toque");   // a página da loja já está na tela, invisível: um 2º toque na vitrine não pode cair nela
     lojaEl.hidden = false;
     const preparo = Cena.preparo = {};
     // 2) anima: dois quadros depois, com o trabalho pesado já feito, a câmera começa sem tranco
@@ -3182,12 +3210,20 @@ function abrirLoja(slug, { empurrar = true } = {}) {
     const espera = Promise.race([Promise.all(imgs), new Promise(r => setTimeout(r, 350))]);
     espera.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
       if (Cena.preparo !== preparo) return;
-      if (c) { lojaEl.classList.add("cheia"); camera(c, true, slug); }
-      else lojaEl.classList.add("cheia");
+      lojaEl.classList.add("cheia");
+      if (c) { try { camera(c, true, slug); } catch (_) { soltaCamera(); } }   // se a câmera falhar, a loja abre direto
       const minhas = camAnims.slice();
       const pronto = () => { if (Cena.preparo === preparo && Cena.estado === "entrando") Cena.muda("loja"); };
-      if (minhas.length) Promise.all(minhas.map(a => a.finished.catch(() => {}))).then(pronto); else setTimeout(pronto, 500);
-      setTimeout(pronto, CAM.dur + 600);
+      const toques = () => { if (Cena.preparo === preparo) lojaEl.classList.remove("sem-toque"); };
+      if (minhas.length) {
+        Promise.all(minhas.map(a => a.finished.catch(() => {}))).then(pronto);
+        // os prazos contam do primeiro quadro da câmera, não de quando ela foi criada: num tablet ocupado ela começa
+        // atrasada, e contar antes dava a loja por aberta com a página ainda a meio caminho
+        inicioDaCamera(minhas).then(() => {
+          setTimeout(toques, CAM.dur * .55);   // com a câmera no meio do caminho a página já aparece: os toques voltam
+          setTimeout(pronto, CAM.dur + 600);   // garantia, caso alguma animação não avise
+        });
+      } else { toques(); setTimeout(pronto, 500); }
     })));
     document.body.classList.add("entrando");
     Som.porta(); Ceu.pausa && Ceu.pausa(true);
@@ -3198,7 +3234,7 @@ function fecharLoja({ voltar = true } = {}) {
   if (lojaEl.hidden) return;
   if (Cena.estado === "saindo" || lojaEl.classList.contains("saindo")) return;   // já está saindo: um segundo toque não reinicia a câmera
   if (Cena.estado === "entrando" && !camAnims.length) { Cena.preparo = null; Som.clima(null); cenaLimpa();
-    if (voltar) history.pushState({}, "", location.pathname + location.search); return; }
+    if (voltar) enderecoVaranda(); return; }
   Cena.fila = null; Cena.preparo = null; Cena.muda("saindo");
   const slug = atual?.slug;
   // se a câmera ainda está entrando, ela volta do ponto em que está (sem saltar para dentro da loja e piscar)
@@ -3211,8 +3247,10 @@ function fecharLoja({ voltar = true } = {}) {
   Som.clima(null);
   lojaEl.classList.add("saindo"); lojaEl.classList.remove("trocando");
   document.body.classList.remove("entrando");
-  if (meioCaminho) camAnims.forEach(a => a.reverse());
-  else if (c) camera(c, false, slug); else lojaEl.classList.remove("cheia");
+  try {
+    if (meioCaminho) camAnims.forEach(a => a.reverse());
+    else if (c) camera(c, false, slug); else lojaEl.classList.remove("cheia");
+  } catch (_) { soltaCamera(); lojaEl.classList.remove("cheia"); }   // se a câmera falhar, a loja some e a varanda volta inteira
   setTimeout(() => document.querySelectorAll(".loja-baia.acesa").forEach(b => b.classList.remove("acesa")), 700);
   Ceu.pausa && Ceu.pausa(false);
   // esconde a loja só quando a câmera terminou de verdade (o relógio pode atrasar no celular)
@@ -3223,9 +3261,9 @@ function fecharLoja({ voltar = true } = {}) {
   };
   if (reduz || !minhas.length) setTimeout(acabar, reduz ? 0 : 480);
   else Promise.all(minhas.map(a => a.finished.catch(() => {}))).then(() => requestAnimationFrame(acabar));
-  setTimeout(acabar, CAM.dur + 900);                                // garantia, caso alguma animação não avise
-  document.title = "Guaratiba Shopping · Tudo em apenas um lugar · Praia de Guaratiba, Prado-BA";
-  if (voltar) history.pushState({}, "", location.pathname + location.search);
+  inicioDaCamera(minhas).then(() => setTimeout(acabar, CAM.dur + 900));   // garantia, contada do primeiro quadro da câmera
+  document.title = TITULO_VARANDA;
+  if (voltar) enderecoVaranda();
   const b = slug && document.getElementById("b-" + slug);
   (b || ultimoFoco)?.focus({ preventScroll: true });
 }
