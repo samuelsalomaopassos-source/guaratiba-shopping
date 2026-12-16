@@ -12,7 +12,7 @@ const DST = path.resolve(process.argv[2] || "");
 const ESB = process.argv[3] || "esbuild";
 if (!process.argv[2] || !fs.existsSync(path.join(DST, ".git"))) { console.error("informe a pasta da main (clone com .git)"); process.exit(1); }
 
-const manter = new Set([".git", ".nojekyll", "robots.txt", "sitemap.xml"]);
+const manter = new Set([".git", ".nojekyll"]);
 const ignorar = new Set([".taste-skill", "credits.json", "netlify.toml"]);
 for (const n of fs.readdirSync(DST)) if (!manter.has(n)) fs.rmSync(path.join(DST, n), { recursive: true, force: true });
 const copia = (s, d) => {

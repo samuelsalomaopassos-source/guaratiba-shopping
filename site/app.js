@@ -3295,7 +3295,7 @@ const Postal = (() => {
   /* Imagem do postal para mandar: frente (o shopping no céu da hora) e verso (avisos, selo, carimbo com data e hora,
      destinatário, link e QR do site) numa imagem só, como dois cartões sobre a mesa. JPG 1800×2480.
      Fica pronta assim que o postal aparece, porque o celular só deixa compartilhar logo depois do toque. */
-  const SITE = "https://samuelsalomaopassos-source.github.io/guaratiba-shopping/";
+  const SITE = "https://shoppingguaratiba.com/";
   const carrega = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
   const paraDataURL = async src => { const b = await (await fetch(src)).blob(); return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); };
   const cacheURL = {}; const dataURL = src => cacheURL[src] || (cacheURL[src] = paraDataURL(src));

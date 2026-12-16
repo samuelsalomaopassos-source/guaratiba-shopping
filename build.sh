@@ -5,7 +5,7 @@ SRC=/home/claude/shop/site; DST=/home/claude/guaratiba-shopping; ESB=/tmp/esb/no
 python3 - "$SRC" "$DST" <<'PY'
 import sys, os, shutil
 src, dst = sys.argv[1:3]
-manter = {'.git', '.nojekyll', 'robots.txt', 'sitemap.xml'}
+manter = {'.git', '.nojekyll'}
 for n in os.listdir(dst):
     if n in manter: continue
     p = os.path.join(dst, n); shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)

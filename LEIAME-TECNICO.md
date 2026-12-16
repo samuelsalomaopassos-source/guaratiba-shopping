@@ -31,7 +31,8 @@ Site do Guaratiba Shopping (Praia de Guaratiba, Prado-BA), conceito "A Varanda d
 
 | O quê | Onde |
 |---|---|
-| Site no ar | https://samuelsalomaopassos-source.github.io/guaratiba-shopping/ (GitHub Pages) |
+| Site no ar | https://shoppingguaratiba.com/ (GitHub Pages com domínio próprio; o endereço antigo, https://samuelsalomaopassos-source.github.io/guaratiba-shopping/, redireciona para ele) |
+| Domínio | `shoppingguaratiba.com`, registrado na Hostinger. O DNS aponta para o GitHub Pages (4 registros A e 4 AAAA no `@`, CNAME do `www` para `samuelsalomaopassos-source.github.io`). O arquivo `site/CNAME` guarda o domínio: se ele sumir da `main`, o GitHub Pages desliga o domínio. |
 | Site publicado (minificado) | branch `main` do repositório `samuelsalomaopassos-source/guaratiba-shopping`. Não editar direto. |
 | Código-fonte | branch `fonte` do mesmo repositório: `site/`, `build.sh`, `ferramentas/` e este HANDOFF |
 | Site do Sorriso Baiano (separado) | https://samuelsalomaopassos-source.github.io/sorriso-baiano/ (repositório `sorriso-baiano`) |
@@ -63,9 +64,9 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=133**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=134**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
-   Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Se trocar o modelo (`site/guaratibinha.glb`), passe o arquivo novo pelo `ferramentas/preguica/comprime.mjs` (instruções no topo dele) e suba o `?v=` do `.glb` no `intro.js` e no `preguica.src.js`. O build apaga o conteúdo da `main` (menos `.git`, `.nojekyll`, `robots.txt`, `sitemap.xml`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
+   Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Se trocar o modelo (`site/guaratibinha.glb`), passe o arquivo novo pelo `ferramentas/preguica/comprime.mjs` (instruções no topo dele) e suba o `?v=` do `.glb` no `intro.js` e no `preguica.src.js`. O build apaga o conteúdo da `main` (menos `.git` e `.nojekyll`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
    ```bash
    cd guaratiba-shopping && git add -A && git -c user.name="Samuel Salomão" -c user.email="samuelsalomaopassos@gmail.com" commit -m "mensagem em português" && git -c push.negotiate=true push -q
@@ -310,8 +311,8 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
    - [ ] a foto aérea do shopping, se vier.
 3. **Sites personalizados das lojas:** reunião e site pronto até 8/dez (modelo: La Taverna).
 4. **Sorriso Baiano:** confirmar o horário real com a dona (o cadastrado desde a v=124, 7h–22h todos os dias, ainda é estimado; a v=124 foi feita só na `main` pela sessão da nuvem e passou para a `fonte` em 11/dez, junto com a v=125; ela funciona do fim da tarde para a noite). Trocar `h` e tirar `est` no `data.js`.
-5. **Revisão de segurança `lancar-site`:** feita de novo em 15/dez (v=130), sem item crítico. O `robots.txt` e o `sitemap.xml` apontam para o GitHub Pages; CSP e referrer por `<meta>` (o GitHub Pages não aplica cabeçalhos próprios; ele mesmo manda HSTS de 1 ano e redireciona http para https); `connect-src` libera só o Open-Meteo; os 22 links que abrem nova aba têm `noopener`; nenhum segredo nos 175 commits; `.git`, build, LEIAME e ferramentas dão 404 no ar. Teste de carga leve: 3 rodadas de 30 visitas ao mesmo tempo, sem erro, tudo do cache do CDN. Primeira visita: cerca de 2,9 MB, sendo 1,4 MB do mascote (desde a v=131; antes eram 3,6 e 2,2 MB).
-6. **Domínio:** confirmar se vai ter domínio próprio, de preferência antes de imprimir os QR codes (QR impresso com o endereço do GitHub Pages quebra se a hospedagem mudar). Isso muda `canonical`, `og:url` e `og:image` (index e La Taverna), o `robots.txt`, o `sitemap.xml` e os QR codes.
+5. **Revisão de segurança `lancar-site`:** feita de novo em 15/dez (v=130), sem item crítico. O `robots.txt` e o `sitemap.xml` apontam para o domínio (desde a v=134 eles saem da `fonte`, como o resto); CSP e referrer por `<meta>` (o GitHub Pages não aplica cabeçalhos próprios; ele mesmo manda HSTS de 1 ano e redireciona http para https); `connect-src` libera só o Open-Meteo; os 22 links que abrem nova aba têm `noopener`; nenhum segredo nos 175 commits; `.git`, build, LEIAME e ferramentas dão 404 no ar. Teste de carga leve: 3 rodadas de 30 visitas ao mesmo tempo, sem erro, tudo do cache do CDN. Primeira visita: cerca de 2,9 MB, sendo 1,4 MB do mascote (desde a v=131; antes eram 3,6 e 2,2 MB).
+6. **Domínio:** `shoppingguaratiba.com` desde a v=134 (`canonical`, `og:url`, `og:image` do index e da La Taverna, `robots.txt`, `sitemap.xml`, o `SITE` do postal no `app.js` e o `assets/marca/qr-site.png`). Os QR codes impressos devem levar `https://shoppingguaratiba.com/`. Se a hospedagem mudar, o domínio continua e só o DNS na Hostinger muda.
 7. **Depois do lançamento:**
    - casa "Em breve" para o Mercadinho do Ricardo;
    - fachadas reais (v=133, seção 5): falta a foto da Tony's Cortinas (a única ainda com a vitrine padrão); fotos novas da Lampião (mesas, cadeiras e lixeira na frente dos adesivos) e da Oral+ ajudariam a conferir o desenho. No Salão, o começo de duas linhas do cartaz fica atrás do puxador na foto e foi completado como "Mirra Cosméticos" e "ou L'Oréal" [A CONFIRMAR]. Com a foto nova: medir o adesivo em cm e acertar a função da loja em `FR_VIDRO`.
