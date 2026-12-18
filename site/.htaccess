@@ -1,0 +1,45 @@
+# Hostinger (LiteSpeed). O GitHub Pages ignora este arquivo.
+Options -Indexes
+DirectoryIndex index.html
+
+AddType application/manifest+json .webmanifest
+AddType image/webp .webp
+AddType model/gltf-binary .glb
+AddType "text/plain; charset=utf-8" .txt
+
+RewriteEngine On
+
+# Domínio oficial: sempre https e sem www (o endereço temporário da Hostinger fica de fora, para dar para testar)
+RewriteCond %{HTTP_HOST} ^www\.shoppingguaratiba\.com$ [NC]
+RewriteRule ^ https://shoppingguaratiba.com%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^shoppingguaratiba\.com$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://shoppingguaratiba.com%{REQUEST_URI} [L,R=301]
+
+# Arquivos do repositório que não são do site
+RewriteRule ^(\.git|\.gitignore|\.nojekyll|\.htaccess|CNAME|README\.md) - [R=404,L]
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  # Soma-se à CSP das páginas (a meta não aceita frame-ancestors)
+  Header always set Content-Security-Policy "frame-ancestors 'none'"
+
+  # Cache: CSS e JS têm ?v= e imagens mudam pouco; a página, o service worker e o manifesto sempre conferem
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(webp|jpg|jpeg|png|svg|woff2|ico|glb|mp3|ogg)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/json application/manifest+json text/plain model/gltf-binary
+</IfModule>
