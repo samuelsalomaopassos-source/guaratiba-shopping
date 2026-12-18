@@ -1104,7 +1104,8 @@ body.mapa-mao .walk{cursor:pointer}
 .pc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;overflow:hidden;
   background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(0,0,0,.03)),#fbf6ea;box-shadow:0 34px 70px rgba(0,0,0,.38),0 3px 8px rgba(0,0,0,.22)}
 .pc-arte{position:absolute;left:2.8cqw;right:2.8cqw;top:2.8cqw;bottom:6.4cqw;overflow:hidden;border-radius:2px;background:#57A9BB}
-.pc-arte svg{display:block;width:100%;height:100%}
+.pc-arte picture,.pc-arte img{display:block;width:100%;height:100%}
+.pc-arte img{object-fit:cover;object-position:50% 50%}
 .pc-titulo{position:absolute;left:0;right:0;top:7.5cqw;display:flex;flex-direction:column;align-items:center;gap:1.2cqw;pointer-events:none}
 .pc-titulo span{font-size:2.1cqw;font-weight:700;letter-spacing:.5em;padding-left:.5em;text-transform:uppercase;color:#FBF5E8;text-shadow:0 1px 6px rgba(0,0,0,.45)}
 .pc-titulo img{width:50cqw;height:auto;filter:drop-shadow(0 .35cqw .9cqw rgba(0,0,0,.4))}

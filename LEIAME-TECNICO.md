@@ -65,7 +65,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=134**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=135**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
    Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Se trocar o modelo (`site/guaratibinha.glb`), passe o arquivo novo pelo `ferramentas/preguica/comprime.mjs` (instruções no topo dele) e suba o `?v=` do `.glb` no `intro.js` e no `preguica.src.js`. O build apaga o conteúdo da `main` (menos `.git` e `.nojekyll`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
@@ -243,12 +243,7 @@ A Peixaria Pedro do Peixe entra só com a identidade e o telefone. O Manzuko nã
 
 **Fim da varanda = cartão-postal (feito em 3/dez, módulo `Postal` em app.js e bloco "o postal do fim da varanda" no CSS).**
 - **Como roda:** depois da última loja, a varanda some aos poucos, o postal sobe girando e, com a rolagem, vira sozinho. O botão "virar o postal" também vira.
-- **Frente:** o shopping desenhado em SVG:
-  - telhado de telha, parede creme, vitrines e colunas;
-  - o frontão do meio com o sol da marca;
-  - coqueiros em silhueta;
-  - estacionamento e grama.
-- **O céu da frente** segue a hora: de dia, céu azul com o sol da marca; no pôr do sol, laranja; à noite, estrelas, lua, vitrines acesas e varal de luz.
+- **Frente (foto desde 18/dez, v=135):** a fachada de verdade no fim da tarde, de frente para o frontão, vista da faixa de pedestres (foto do Samuel, 18/dez), a pedido dele. É a única foto real da cena: a varanda continua toda desenhada. Dois recortes em `assets/fotos/`: `postal.webp` (deitado, 1125×685, na proporção da arte do postal deitado e da imagem de mandar; o telhado fica abaixo da metade para o título caber no céu) e `postal-em-pe.webp` (1000×1472, celular e tablet em pé, pela `<source media="(max-aspect-ratio:4/5)">`). A foto entra uma vez só (`pinta`), num momento livre do navegador ou quando o postal aparece. Até a v=134 a frente era um desenho em SVG com o céu da hora (manhã, pôr do sol e noite; função `arte()` no histórico do git); a foto é fixa.
 - **Título da frente:** "Lembrança do" com a logo. A legenda diz "Praia de Guaratiba · Prado, Bahia · dia, hora".
 - **Verso, lado dos avisos:**
   - lojas abertas agora ("22 de 29"), ou que horas as primeiras abrem;

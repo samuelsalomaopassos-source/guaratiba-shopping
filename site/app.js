@@ -2870,7 +2870,6 @@ function ligaLetreiro() {
 function aplicarHora({ leve = false } = {}) {
   const n = noite(hora), dia = 1 - n;
   window.GSestado = { hora, noite: n, dia: diaVista };
-  if (window.__postalPinta) window.__postalPinta();
   const W = innerWidth, H = innerHeight;
   const s = posAstro(hora, 6, 18.5), sunEl = $("#sun");
   sunEl.style.transform = `translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0) translate(-50%,-50%)`;
@@ -3141,79 +3140,17 @@ function irPara(el, suave = !reduz) {
 
 /* ---------- Fim da varanda: a cena vira um cartão-postal ----------
    Depois da última loja, a varanda se recolhe e no lugar dela chega um postal do shopping.
-   A frente é o Guaratiba Shopping desenhado com o céu da hora em que a pessoa está olhando
-   (manhã, pôr do sol ou noite). Rolando mais, o postal vira: no verso ficam os avisos do dia,
+   A frente é uma foto de verdade da fachada no fim da tarde. Rolando mais, o postal vira: no verso ficam os avisos do dia,
    o carimbo com a data e a hora da visita, como chegar e os contatos. Dá pra mandar o postal. */
 const Postal = (() => {
   const zona = $("#praca"), box = $("#postal"), carta = $("#pcCarta"), palcoEl = $("#palco");
   const M = S.musica || { dia: 5, inicio: 20, fim: 24 };
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const cl = v => Math.max(0, Math.min(1, v));
-  const TOPO = [[0,"#0b1a36"],[5,"#0b1a36"],[6.2,"#4b5f93"],[7.6,"#57A9BB"],[16,"#57A9BB"],[17.6,"#4f7fae"],[18.6,"#3a4f86"],[19.6,"#14264a"],[24,"#0b1a36"]];
-  const BASE = [[0,"#233a66"],[5,"#233a66"],[6.2,"#f0a372"],[7.6,"#cde9ef"],[16,"#d6eef2"],[17.4,"#f6c77a"],[18.3,"#E8913C"],[19.3,"#6a4c7a"],[20.2,"#2a4370"],[24,"#233a66"]];
-  const PAREDE = [[0,"#6f6c7c"],[5.5,"#7a7486"],[6.6,"#d9b79a"],[8,"#efe9dc"],[16.5,"#efe9dc"],[18.2,"#e7b88c"],[19.4,"#8c7f8e"],[24,"#6f6c7c"]];
-  const TELHA = [[0,"#5a2c22"],[5.5,"#5f2e24"],[7,"#b5542e"],[16.5,"#b5542e"],[18.2,"#c45a2a"],[19.4,"#6a3226"],[24,"#5a2c22"]];
-  const VERDE = [[0,"#16301f"],[6,"#22442b"],[8,"#3b6a3c"],[16.5,"#3b6a3c"],[18.5,"#3d5a30"],[19.5,"#1b3422"],[24,"#16301f"]];
-  /* coqueiro desenhado (silhueta): tronco curvo e folhas que caem em arco; x,y é a base, a a altura */
-  function palma(x, y, a, cor, seed) {
-    const r = rnd(seed), lean = (r() - .5) * a * .35, tx = x + lean, ty = y - a, wb = Math.max(2.5, a * .045);
-    let g = `<path d="M${x - wb} ${y} Q${x + lean * .2} ${y - a * .55} ${tx} ${ty} Q${x + lean * .2 + wb * .6} ${y - a * .55} ${x + wb} ${y}Z" fill="${cor}"/>`;
-    for (let i = 0; i < 13; i++) {
-      const ang = -Math.PI * 1.08 + (i / 12) * Math.PI * 1.16 + (r() - .5) * .3, L = a * (.42 + r() * .16);
-      const ex = tx + Math.cos(ang) * L, ey = ty + Math.sin(ang) * L * .5 + L * .42;
-      const mx = tx + Math.cos(ang) * L * .5, my = ty + Math.sin(ang) * L * .55 - L * .06;
-      g += `<path d="M${tx.toFixed(1)} ${ty.toFixed(1)} Q${mx.toFixed(1)} ${(my - a * .05).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} Q${(mx + 2).toFixed(1)} ${(my + a * .03).toFixed(1)} ${tx.toFixed(1)} ${(ty + 2).toFixed(1)}Z" fill="${cor}"/>`;
-    }
-    return g;
-  }
-
-  /* a frente: o shopping com a luz da hora (600×400; no celular o postal fica em pé e mostra o miolo) */
-  function arte(h) {
-    const n = noite(h), r = rnd(5);
-    const brilho = 1 - n * .15;
-    let s = `<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-      <linearGradient id="pcCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${interp(TOPO, h)}"/><stop offset="1" stop-color="${interp(BASE, h)}"/></linearGradient>
-      <linearGradient id="pcVid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${n > .5 ? "#ffe2a0" : "#3a5a74"}"/><stop offset="1" stop-color="${n > .5 ? "#f0a64a" : "#1d3347"}"/></linearGradient>
-      <pattern id="pcTelha" width="14" height="9" patternUnits="userSpaceOnUse"><rect width="14" height="9" fill="${interp(TELHA, h)}"/><path d="M0 9 Q3.5 3 7 9 Q10.5 3 14 9" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/></pattern>
-      <radialGradient id="pcLuz"><stop offset="0" stop-color="#ffd27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-    </defs><rect width="600" height="400" fill="url(#pcCeu)"/>`;
-    // estrelas e astro
-    if (n > .3) for (let i = 0; i < 46; i++) s += `<circle cx="${(r() * 600).toFixed(0)}" cy="${(r() * 190).toFixed(0)}" r="${(.5 + r() * 1.1).toFixed(1)}" fill="#fff" opacity="${(n * (.35 + r() * .6)).toFixed(2)}"/>`;
-    const dia = h >= 6 && h <= 18.6;
-    const t = dia ? (h - 6) / 12.6 : ((h < 12 ? h + 24 : h) - 18.6) / 11.4;
-    const ax = 70 + 460 * t, ay = 212 - Math.sin(Math.PI * t) * 34;
-    if (dia) s += `<circle cx="${ax}" cy="${ay}" r="70" fill="#fff6d6" opacity=".35"/><image href="assets/marca/sol.webp" x="${ax - 42}" y="${ay - 42}" width="84" height="84"/>`;
-    else s += `<circle cx="${ax}" cy="${ay}" r="40" fill="#f4ecd8" opacity=".12"/><circle cx="${ax}" cy="${ay}" r="19" fill="#f4ecd8"/><circle cx="${ax + 8}" cy="${ay - 5}" r="17" fill="${interp(TOPO, h)}" opacity=".9"/>`;
-    // coqueiros ao longe, atrás do telhado
-    const corLonge = n > .5 ? "#0f1d2a" : "#2e4a3c";
-    [[70, 232, 92, 3], [150, 232, 70, 8], [452, 232, 88, 13], [540, 232, 74, 21]].forEach(([x, y, a, sd]) => s += palma(x, y, a, corLonge, sd));
-    // o shopping: telhado de telha, a parede creme, colunas de madeira e as vitrines
-    const parede = interp(PAREDE, h);
-    s += `<rect x="-10" y="228" width="620" height="36" fill="url(#pcTelha)"/><rect x="-10" y="228" width="620" height="3" fill="rgba(0,0,0,.2)"/>`;
-    s += `<rect x="-10" y="264" width="620" height="7" fill="#5b3a22"/><rect x="-10" y="271" width="620" height="61" fill="${parede}"/>`;
-    for (let x = 8; x < 600; x += 62) {
-      s += `<rect x="${x + 9}" y="279" width="44" height="46" rx="1.5" fill="url(#pcVid)"/>`;
-      if (n > .4) s += `<circle cx="${x + 31}" cy="300" r="34" fill="url(#pcLuz)" opacity="${n.toFixed(2)}"/>`;
-      else s += `<path d="M${x + 13} 281 l10 0 -8 40 -10 0z" fill="#fff" opacity=".12"/>`;
-      s += `<rect x="${x}" y="271" width="6" height="61" fill="#6a4528"/>`;
-    }
-    // o frontão do meio, com o sol da marca (como na fachada de verdade)
-    s += `<path d="M232 264 L300 196 L368 264 Z" fill="#6a4528"/><path d="M240 262 L300 204 L360 262 Z" fill="#7d5532"/>`;
-    for (let x = 248; x < 356; x += 10) s += `<line x1="${x}" y1="${262 - Math.max(0, 58 - Math.abs(x - 300) * 1.03)}" x2="${x}" y2="262" stroke="rgba(0,0,0,.2)" stroke-width="1"/>`;
-    s += `<circle cx="300" cy="240" r="16" fill="#fbf6ea"/><image href="assets/marca/sol.webp" x="287" y="227" width="26" height="26"/>`;
-    // varal de luz à noite
-    if (n > .2) { let d = ""; for (let x = 0; x <= 600; x += 12) d += `<circle cx="${x}" cy="${273 + Math.sin(x / 31) * 2}" r="1.6"/>`; s += `<g fill="#ffe3a0" opacity="${n.toFixed(2)}">${d}</g>`; }
-    // chão: calçada, estacionamento e grama
-    s += `<rect x="-10" y="332" width="620" height="10" fill="${n > .5 ? "#5d5a60" : "#c9c1b2"}"/><rect x="-10" y="342" width="620" height="34" fill="${n > .5 ? "#2c2d33" : "#6d6f70"}"/>`;
-    for (let x = -20; x < 620; x += 46) s += `<path d="M${x} 374 l14 -30" stroke="#f2efe6" stroke-width="2" opacity="${(.75 * brilho).toFixed(2)}"/>`;
-    s += `<rect x="-10" y="374" width="620" height="30" fill="${interp(VERDE, h)}"/>`;
-    for (let i = 0; i < 90; i++) { const x = r() * 600; s += `<path d="M${x.toFixed(0)} 400 q${(r() * 6 - 3).toFixed(1)} -9 ${(r() * 8 - 4).toFixed(1)} -${(10 + r() * 14).toFixed(0)}" stroke="${interp(VERDE, h)}" stroke-width="2" fill="none"/>`; }
-    // coqueiros da frente, nas pontas
-    const corPerto = n > .5 ? "#0c1812" : "#24452c";
-    s += palma(18, 400, 150, corPerto, 7) + palma(584, 400, 160, corPerto, 12);
-    if (n > .1) s += `<rect width="600" height="400" fill="#1a2350" opacity="${(n * .22).toFixed(2)}"/>`;
-    return s + "</svg>";
-  }
+  /* a frente: foto da fachada no fim da tarde, de frente para o frontão, do outro lado da faixa (pedido do Samuel em 18/dez).
+     Até a v=134 era um desenho em SVG com o céu da hora (está no histórico do git, função arte()).
+     Recorte deitado (1125×685, a proporção da arte no postal deitado e na imagem de mandar) e em pé (1000×1472, celular em pé). */
+  const FOTO = "assets/fotos/postal.webp", FOTO_EM_PE = "assets/fotos/postal-em-pe.webp";
 
   /* o carimbo do correio com a data e a hora da visita */
   const MES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
@@ -3249,11 +3186,13 @@ const Postal = (() => {
     return li.map(t => `<li>${t}</li>`).join("");
   }
 
-  let ativo = false, ultimaArte = -1, zSpan = [0, 1], virado = false;
+  let ativo = false, fotoPosta = false, zSpan = [0, 1], virado = false;
   window.GSViagem = { p: 0 };
+  // a foto entra uma vez só, num momento livre ou quando o postal aparece (não pesa na abertura do site)
   function pinta() {
-    const q = Math.round(hora * 4) / 4;
-    if (q !== ultimaArte) { ultimaArte = q; $("#pcArte").innerHTML = arte(q); if (ativo) preparaImagem(); }
+    if (fotoPosta) return;
+    fotoPosta = true;
+    $("#pcArte").innerHTML = `<picture><source media="(max-aspect-ratio:4/5)" srcset="${FOTO_EM_PE}" width="1000" height="1472"><img src="${FOTO}" width="1125" height="685" alt="Fachada do Guaratiba Shopping no fim da tarde, vista da faixa de pedestres em frente à entrada" decoding="async"></picture>`;
   }
   function entra() {
     const d = new Date();
@@ -3292,7 +3231,7 @@ const Postal = (() => {
     walk.scrollTo({ left: z0 + alvo * (z1 - z0), behavior: reduz ? "auto" : "smooth" });
   }
   $("#pcVirar").addEventListener("click", vira);
-  /* Imagem do postal para mandar: frente (o shopping no céu da hora) e verso (avisos, selo, carimbo com data e hora,
+  /* Imagem do postal para mandar: frente (a foto da fachada) e verso (avisos, selo, carimbo com data e hora,
      destinatário, link e QR do site) numa imagem só, como dois cartões sobre a mesa. JPG 1800×2480.
      Fica pronta assim que o postal aparece, porque o celular só deixa compartilhar logo depois do toque. */
   const SITE = "https://shoppingguaratiba.com/";
@@ -3314,14 +3253,15 @@ const Postal = (() => {
   }
   // a imagem do postal sai em 70%: metade do trabalho de pintura e ainda nítida no WhatsApp (as sombras do canvas não seguem a escala, por isso entram multiplicadas)
   const ESC_POSTAL = .7;
-  async function frente(q, legenda) {
+  async function frente(legenda) {
     const W = 1800, H = 1200, m = W * .028, base = W * .064, aw = W - 2 * m, ah = H - m - base;
     const cv = document.createElement("canvas"); cv.width = Math.round(W * ESC_POSTAL); cv.height = Math.round(H * ESC_POSTAL); const ctx = cv.getContext("2d"); ctx.scale(ESC_POSTAL, ESC_POSTAL);
     papel(ctx, W, H);
-    const sol = await dataURL("assets/marca/sol.webp");
-    const svg = arte(q).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${aw}" height="${ah}" `).replaceAll("assets/marca/sol.webp", sol);
-    const u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-    try { ctx.drawImage(await carrega(u), m, m, aw, ah); } finally { URL.revokeObjectURL(u); }
+    // a foto deitada cobrindo a área da arte (mesma proporção; o recorte centralizado só entra se a proporção mudar)
+    const foto = await carrega(FOTO), fe = Math.max(aw / foto.naturalWidth, ah / foto.naturalHeight), fw = foto.naturalWidth * fe, fh = foto.naturalHeight * fe;
+    ctx.save(); ctx.beginPath(); ctx.rect(m, m, aw, ah); ctx.clip();
+    ctx.imageSmoothingQuality = "high"; ctx.drawImage(foto, m + (aw - fw) / 2, m + (ah - fh) / 2, fw, fh);
+    ctx.restore();
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 12 * ESC_POSTAL; ctx.shadowOffsetY = 2 * ESC_POSTAL;
     ctx.font = `700 ${Math.round(W * .021)}px Jost, sans-serif`; ctx.fillStyle = "#FBF5E8"; ctx.textBaseline = "top";
     letras(ctx, "LEMBRANÇA DO", W / 2, W * .075, W * .021 * .5);
@@ -3438,12 +3378,12 @@ const Postal = (() => {
     return cv;
   }
   async function geraImagem() {
-    const q = Math.round(hora * 4) / 4, legenda = $("#pcLegenda").textContent, chave = q + "|" + legenda + "|" + $("#pcAvisos").textContent;
+    const legenda = $("#pcLegenda").textContent, chave = legenda + "|" + $("#pcAvisos").textContent;
     if (imgPronta && imgChave === chave) return imgPronta;
     if (imgFazendo && imgFazendo.chave === chave) return imgFazendo.p;
     const p = (async () => {
       await document.fonts.load("700 30px Jost").catch(() => {}); await document.fonts.load("400 30px Jost").catch(() => {});
-      const [f, v] = await Promise.all([frente(q, legenda), verso(new Date())]);
+      const [f, v] = await Promise.all([frente(legenda), verso(new Date())]);
       const W = 1800, cw = 1640, chh = cw / 1.5, gap = 120, mt = 100, H = Math.round(mt * 2 + chh * 2 + gap);
       const cv = document.createElement("canvas"); cv.width = Math.round(W * ESC_POSTAL); cv.height = Math.round(H * ESC_POSTAL); const ctx = cv.getContext("2d"); ctx.scale(ESC_POSTAL, ESC_POSTAL);
       const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1E3A2F"); bg.addColorStop(1, "#14291f");
@@ -3496,8 +3436,7 @@ const Postal = (() => {
   });
   let raf = 0;
   walk.addEventListener("scroll", () => { if (esperaImagem) preparaImagem(); if (!raf) raf = requestAnimationFrame(() => { raf = 0; atualiza(); }); }, { passive: true });
-  window.__postalPinta = () => { if (ativo) pinta(); };
-  // a arte do cartão fica pronta num momento livre, para não pesar na chegada ao fim da varanda
+  // a foto do cartão começa a baixar num momento livre, para não pesar na chegada ao fim da varanda
   if ("requestIdleCallback" in window) requestIdleCallback(() => { if (!ativo) pinta(); }, { timeout: 9000 });
   return { atualiza };
 })();
