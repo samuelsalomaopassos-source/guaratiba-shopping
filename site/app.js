@@ -13,7 +13,7 @@ const PLACA = { acaraje:"#9B0004", armazem:"#FFD703", beachpet:"#E9C99F", caldos
 const REDONDA = new Set(["caldos"]);
 
 /* ---------- desenhos ---------- */
-/* o sol oficial do Guaratiba Shopping (arquivo da marca) */
+/* o sol oficial do Shopping Guaratiba (arquivo da marca) */
 function sol() { return `<img class="marca-sol" src="assets/marca/sol.webp" alt="" decoding="async" draggable="false">`; }
 function rnd(seed) { let x = seed * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
 /* coqueiro: copa fotográfica real (Cocos nucifera, recortada do céu) sobre tronco desenhado com anéis.
@@ -3192,7 +3192,7 @@ const Postal = (() => {
   function pinta() {
     if (fotoPosta) return;
     fotoPosta = true;
-    $("#pcArte").innerHTML = `<picture><source media="(max-aspect-ratio:4/5)" srcset="${FOTO_EM_PE}" width="1000" height="1472"><img src="${FOTO}" width="1125" height="685" alt="Fachada do Guaratiba Shopping no fim da tarde, vista da faixa de pedestres em frente à entrada" decoding="async"></picture>`;
+    $("#pcArte").innerHTML = `<picture><source media="(max-aspect-ratio:4/5)" srcset="${FOTO_EM_PE}" width="1000" height="1472"><img src="${FOTO}" width="1125" height="685" alt="Fachada do Shopping Guaratiba no fim da tarde, vista da faixa de pedestres em frente à entrada" decoding="async"></picture>`;
   }
   function entra() {
     const d = new Date();
@@ -3397,7 +3397,7 @@ const Postal = (() => {
       cartao(f, mt + chh / 2, -1.2);
       cartao(v, mt + chh + gap + chh / 2, .9);
       const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .9));
-      return { arq: new File([blob], "postal-guaratiba-shopping.jpg", { type: "image/jpeg" }), cv };
+      return { arq: new File([blob], "postal-shopping-guaratiba.jpg", { type: "image/jpeg" }), cv };
     })();
     imgFazendo = { chave, p };
     try { imgPronta = await p; imgChave = chave; return imgPronta; } finally { if (imgFazendo && imgFazendo.p === p) imgFazendo = null; }
@@ -3410,7 +3410,7 @@ const Postal = (() => {
   const toque = matchMedia("(pointer:coarse)").matches;
   $("#pcMandar").addEventListener("click", async () => {
     const url = location.origin + location.pathname;
-    const texto = `Te mandei um postal do Guaratiba Shopping, na Praia de Guaratiba (Prado, BA). Dá uma passeada pela varanda: ${url}`;
+    const texto = `Te mandei um postal do Shopping Guaratiba, na Praia de Guaratiba (Prado, BA). Dá uma passeada pela varanda: ${url}`;
     let r = null;
     try { r = await geraImagem(); } catch (e) {}
     // celular: a imagem (frente e verso) numa mensagem só. No Android o texto com o link vai na legenda;
@@ -3625,7 +3625,7 @@ function camera(c, entrando, slug) {
    não importa em que ponto a pessoa tocou, voltou pelo navegador ou trocou de loja. */
 const palco = $("#palco");
 let reavivar = () => {};
-const TITULO_VARANDA = "Guaratiba Shopping · Tudo em apenas um lugar · Praia de Guaratiba, Prado-BA";
+const TITULO_VARANDA = "Shopping Guaratiba · Tudo em apenas um lugar · Praia de Guaratiba, Prado-BA";
 const Cena = { estado: "varanda", fila: null, desde: 0,
   muda(e) { this.estado = e; this.desde = performance.now(); document.documentElement.dataset.cena = e; } };
 /* endereço: a loja aberta ganha uma entrada no histórico (#/loja). Ao sair pelo botão, o site volta essa entrada em vez
@@ -3707,7 +3707,7 @@ function abrirLoja(slug, { empurrar = true } = {}) {
   lojaEl.style.setProperty("--tinta-loja", l.tinta);
   $("#lojaCorpo").innerHTML = corpoLoja(l);
   $("#lojaScroll").scrollTop = 0;
-  document.title = `${l.nome} · Guaratiba Shopping`;
+  document.title = `${l.nome} · Shopping Guaratiba`;
   if (empurrar) {
     // trocar de loja lá dentro (porta ao lado) substitui a entrada: o "voltar" leva sempre de volta à varanda
     const nossa = history.state && history.state.loja;
@@ -3805,7 +3805,7 @@ lojaEl.addEventListener("click", async e => {
   if (e.target.closest("[data-share]")) {
     const url = `${location.origin}${location.pathname}#/${atual.slug}`;
     try {
-      if (navigator.share) await navigator.share({ title: `${atual.nome} · Guaratiba Shopping`, text: `${atual.nome}, no Guaratiba Shopping (Praia de Guaratiba, Prado-BA)`, url });
+      if (navigator.share) await navigator.share({ title: `${atual.nome} · Shopping Guaratiba`, text: `${atual.nome}, no Shopping Guaratiba (Praia de Guaratiba, Prado-BA)`, url });
       else { await navigator.clipboard.writeText(url); toast("Link da loja copiado"); }
     } catch (_) {}
   }
@@ -4532,7 +4532,7 @@ if (porta && idx(porta) >= 0) {
   const b = document.getElementById(params.get("em")) || document.getElementById("b-" + params.get("em"));
   if (b) irPara(b, false);
 } else if (porta === "entrada") {
-  toast("Bem-vindo ao Guaratiba Shopping");
+  toast("Bem-vindo ao Shopping Guaratiba");
 }
 /* depois da primeira visita, o site abre na hora e aguenta sinal fraco */
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

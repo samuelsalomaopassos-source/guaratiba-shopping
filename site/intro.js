@@ -1,4 +1,4 @@
-/* Abertura do Guaratiba Shopping.
+/* Abertura do Shopping Guaratiba.
    O sol nasce na tela enquanto, por trás, o navegador já baixa e monta a varanda.
    A cortina só abre quando o essencial chegou (com um tempo mínimo para a animação
    e um teto para nunca prender ninguém num sinal fraco). */

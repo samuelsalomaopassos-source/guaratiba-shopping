@@ -1,4 +1,4 @@
-/* Guaratiba Shopping · service worker
+/* Shopping Guaratiba · service worker
    Depois da primeira visita o site abre na hora e funciona mesmo com sinal fraco na varanda:
    - páginas: rede primeiro (para pegar a versão nova), cache se a rede falhar
    - arquivos do site (css, js, fontes, imagens): cache primeiro, atualiza em segundo plano

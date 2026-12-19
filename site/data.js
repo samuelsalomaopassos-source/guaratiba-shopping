@@ -7,7 +7,7 @@
    ex.: a máquina de autoatendimento 24h da farmácia (aparece na legenda e pesa na busca de madrugada). */
 
 window.SHOPPING = {
-  nome: "Guaratiba Shopping",
+  nome: "Shopping Guaratiba",
   endereco: "Av. Itália, Praia de Guaratiba · Prado, Bahia",
   whatsapp: "553189815364",
   instagram: "shoppingguaratiba._",

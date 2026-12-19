@@ -1,5 +1,5 @@
 // Fim da varanda em 3D: você sai para a praia, o tempo corre até sexta à noite olhando o mar,
-// e a câmera sobe para mostrar o Guaratiba Shopping inteiro, com a praça, a rua e o mar.
+// e a câmera sobe para mostrar o Shopping Guaratiba inteiro, com a praça, a rua e o mar.
 // O céu é o mesmo do site (canvas de trás); esta cena é transparente acima do horizonte.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
