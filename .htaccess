@@ -35,8 +35,13 @@ RewriteRule ^(\.git|\.gitignore|\.nojekyll|\.htaccess|CNAME|README\.md) - [R=404
   <FilesMatch "\.(webp|jpg|jpeg|png|svg|woff2|ico|glb|mp3|ogg)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
-  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml)$">
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|llms\.txt)$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Para agentes de IA: aponta o resumo em Markdown (RFC 8288)
+  <FilesMatch "^index\.html$">
+    Header append Link "</llms.txt>; rel=\"alternate\"; type=\"text/markdown\""
+    Header append Link "</sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
   </FilesMatch>
 </IfModule>
 
