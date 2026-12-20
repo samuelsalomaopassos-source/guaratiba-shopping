@@ -36,7 +36,8 @@ const tipo = l => l.grupo === "noite" || l.slug === "sorriso-baiano" ? "FoodEsta
 
 const endereco = { "@type": "PostalAddress", streetAddress: "Av. Itália", addressLocality: "Prado", addressRegion: "BA", addressCountry: "BR" };
 const shopping = {
-  "@type": "ShoppingCenter",
+  // ShoppingCenter já é um LocalBusiness; o tipo explícito ajuda leitores que só procuram LocalBusiness/Organization
+  "@type": ["ShoppingCenter", "LocalBusiness"],
   "@id": URL_SITE + "#shopping",
   name: S.nome,
   slogan: S.slogan,
@@ -67,6 +68,8 @@ const ld = {
     shopping,
     { "@type": "WebSite", "@id": URL_SITE + "#site", url: URL_SITE, name: S.nome, inLanguage: "pt-BR", publisher: { "@id": URL_SITE + "#shopping" } },
     { "@type": "WebPage", "@id": URL_SITE + "#pagina", url: URL_SITE, name: `${S.nome} · ${S.slogan.replace(/!$/, "")}`, isPartOf: { "@id": URL_SITE + "#site" }, about: { "@id": URL_SITE + "#shopping" }, inLanguage: "pt-BR" },
+    { "@type": "AboutPage", "@id": URL_SITE + "sobre/#sobre", url: URL_SITE + "sobre/", name: `Sobre o ${S.nome}`, about: { "@id": URL_SITE + "#shopping" }, isPartOf: { "@id": URL_SITE + "#site" }, inLanguage: "pt-BR" },
+    { "@type": "ContactPage", "@id": URL_SITE + "sobre/#contato", url: URL_SITE + "sobre/#contato", name: `Contato do ${S.nome}`, about: { "@id": URL_SITE + "#shopping" }, isPartOf: { "@id": URL_SITE + "#site" }, inLanguage: "pt-BR" },
     { "@type": "ItemList", "@id": URL_SITE + "#lojas", name: `Lojas do ${S.nome}`, numberOfItems: LOJAS.length, itemListElement: LOJAS.map((l, i) => ({ "@type": "ListItem", position: i + 1, item: { "@id": URL_SITE + "#loja-" + l.slug } })) },
     ...lojas,
   ],
@@ -108,6 +111,8 @@ ${GRUPOS.map(g => `## ${g.titulo}\n\n${LOJAS.filter(l => l.grupo === g.id).map(l
 - Site feito pela [OFFSET studio](https://offsetstudio.com.br)
 `;
 grava("llms.txt", llms);
+// a mesma versão em Markdown, servida no lugar da página inicial quando o agente pede Accept: text/markdown (.htaccess)
+grava("index.md", llms);
 
 // sitemap: lastmod com a data do build
 const hoje = new Date().toISOString().slice(0, 10);

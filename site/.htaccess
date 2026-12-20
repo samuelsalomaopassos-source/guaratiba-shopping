@@ -6,6 +6,7 @@ AddType application/manifest+json .webmanifest
 AddType image/webp .webp
 AddType model/gltf-binary .glb
 AddType "text/plain; charset=utf-8" .txt
+AddType "text/markdown; charset=utf-8" .md
 
 RewriteEngine On
 
@@ -18,6 +19,12 @@ RewriteRule ^ https://shoppingguaratiba.com%{REQUEST_URI} [L,R=301]
 
 # Arquivos do repositório que não são do site
 RewriteRule ^(\.git|\.gitignore|\.nojekyll|\.htaccess|CNAME|README\.md) - [R=404,L]
+
+# Agentes de IA que pedem Markdown (Accept: text/markdown) recebem a versão em texto da página; navegadores seguem no HTML
+RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+RewriteRule ^$ index.md [L]
+RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+RewriteRule ^sobre/$ sobre/index.md [L]
 
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=31536000"
@@ -40,8 +47,14 @@ RewriteRule ^(\.git|\.gitignore|\.nojekyll|\.htaccess|CNAME|README\.md) - [R=404
   </FilesMatch>
   # Para agentes de IA: aponta o resumo em Markdown (RFC 8288)
   <FilesMatch "^index\.html$">
+    Header append Vary "Accept"
     Header append Link '</llms.txt>; rel="alternate"; type="text/markdown"'
     Header append Link '</sitemap.xml>; rel="sitemap"; type="application/xml"'
+  </FilesMatch>
+  # A versão Markdown nunca fica guardada no CDN: assim ela não chega a quem abriu o site no navegador
+  <FilesMatch "\.md$">
+    Header set Cache-Control "no-store, private"
+    Header append Vary "Accept"
   </FilesMatch>
 </IfModule>
 
