@@ -85,17 +85,35 @@ void main(){
   col+=(h(gl_FragCoord.xy+uTime)-.5)/255.;
   gl_FragColor=vec4(col,1.);
 }`;
-  function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; }
-  let prog;
-  try {
-    prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(prog); gl.useProgram(prog);
-  } catch (e) { console.warn("céu sem WebGL", e); return { set() {}, ok: false }; }
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = {}; ["uRes", "uTime", "uSun", "uElev", "uNight", "uMoon", "uMoonVis", "uScroll", "uHorizon", "uCover", "uRain"].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+  // compila sem travar a página: com KHR_parallel_shader_compile o navegador compila em outra linha
+  // e só perguntamos o resultado quando ficou pronto (antes, a checagem síncrona prendia a tela ~1,5 s)
+  const par = gl.getExtension("KHR_parallel_shader_compile");
+  function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
+  const vso = sh(gl.VERTEX_SHADER, vs), fso = sh(gl.FRAGMENT_SHADER, fs);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vso); gl.attachShader(prog, fso); gl.linkProgram(prog);
+  const U = {};
+  let pronto = false;
+  cv.style.visibility = "hidden";   // até o shader ficar pronto, vale o céu em CSS do .sky
+  function termina() {
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.warn("céu sem WebGL", gl.getShaderInfoLog(fso) || gl.getProgramInfoLog(prog));
+      api.ok = false; return;
+    }
+    gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ["uRes", "uTime", "uSun", "uElev", "uNight", "uMoon", "uMoonVis", "uScroll", "uHorizon", "uCover", "uRain"].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    pronto = true; last = 0;
+    requestAnimationFrame(() => { cv.style.visibility = ""; document.documentElement.classList.add("ceu-gl"); });
+  }
+  function espera() {
+    if (par && !gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) { setTimeout(espera, 50); return; }
+    termina();
+  }
+  // sem a extensão, a compilação ainda trava, mas só depois da primeira pintura
+  if (par) espera(); else setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(espera, { timeout: 1500 }) : espera()), 0);
   const st = { sun: [.5, .7], elev: .8, night: 0, moon: [.5, .7], moonVis: 0, scroll: 0, horizon: .6, cover: .25, rain: 0 };
   let escala = matchMedia("(max-width:700px)").matches ? .32 : .36, intervalo = 66;
   function tam() {
@@ -107,7 +125,7 @@ void main(){
   let last = 0, t0 = performance.now(), parado = false;
   function frame(now) {
     requestAnimationFrame(frame);
-    if (parado || document.hidden) return;
+    if (!pronto || parado || document.hidden) return;
     if (now - last < intervalo) return; last = now; // ~15 fps: as nuvens andam devagar
     const t = reduz ? 0 : (now - t0) / 1000;
     gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uTime, t);
