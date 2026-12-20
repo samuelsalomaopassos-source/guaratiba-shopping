@@ -40,8 +40,8 @@ RewriteRule ^(\.git|\.gitignore|\.nojekyll|\.htaccess|CNAME|README\.md) - [R=404
   </FilesMatch>
   # Para agentes de IA: aponta o resumo em Markdown (RFC 8288)
   <FilesMatch "^index\.html$">
-    Header append Link "</llms.txt>; rel=\"alternate\"; type=\"text/markdown\""
-    Header append Link "</sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    Header append Link '</llms.txt>; rel="alternate"; type="text/markdown"'
+    Header append Link '</sitemap.xml>; rel="sitemap"; type="application/xml"'
   </FilesMatch>
 </IfModule>
 
