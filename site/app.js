@@ -3962,19 +3962,16 @@ const ICO_SERV = {
   kids:       '<path d="M12 3.2a5 5 0 0 1 5 5c0 3.6-2.9 6.6-5 6.6s-5-3-5-6.6a5 5 0 0 1 5-5z"/><path d="m11 16.3 1-1.5 1 1.5z"/><path d="M12 16.3c.2 1.7-1.6 2.4-.6 4.5"/>',
   casa:       '<path d="M3.5 11.2 12 4.3l8.5 6.9"/><path d="M6 9.6V20h12V9.6"/><path d="M10.2 20v-5.2h3.6V20"/>',
   tomada:     '<path d="M9 3.5v4.8M15 3.5v4.8"/><path d="M6.3 8.3h11.4v3.2a5.7 5.7 0 0 1-11.4 0z"/><path d="M12 17.2v3.6"/>',
-  estacionamento: '<rect x="4" y="4" width="16" height="16" rx="3.6"/><path d="M10 16.6V7.6h2.9a2.7 2.7 0 0 1 0 5.4H10"/>',
+  cabide:     '<path d="M9.9 6.6a2.1 2.1 0 1 1 3.2 1.8c-.7.4-1.1 1-1.1 1.8v.6"/><path d="M12 10.8 3.6 16.6c-.8.6-.4 1.9.6 1.9h15.6c1 0 1.4-1.3.6-1.9z"/>',
 };
 (function servicosFachada() {
   const ul = $("#servicos"); if (!ul || !window.SERVICOS) return;
-  ul.innerHTML = SERVICOS.filter(s => s.tipo === "estacionamento" || document.getElementById("b-" + s.loja)).map((s, i) => {
+  ul.innerHTML = SERVICOS.filter(s => document.getElementById("b-" + s.loja)).map((s, i) => {
     const miolo = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO_SERV[s.ico] || ""}</svg><span>${esc(s.nome)}</span>`;
-    if (s.tipo === "estacionamento")
-      return `<li style="--i:${i}"><a class="serv" href="${esc(SHOPPING.maps)}" target="_blank" rel="noopener" data-estac aria-label="Estacionamento em frente à varanda. Abre o Como chegar no mapa">${miolo}</a></li>`;
     const l = LOJAS.find(x => x.slug === s.loja);
     return `<li style="--i:${i}"><button type="button" class="serv" data-serv="${s.loja}" aria-label="${esc(s.nome)}: ${esc(l ? l.nome : "")}">${miolo}</button></li>`;
   }).join("");
   ul.addEventListener("click", e => {
-    if (e.target.closest("[data-estac]")) { toast("O estacionamento fica em frente à varanda, com cancela na entrada."); return; }
     const b = e.target.closest("[data-serv]"); if (!b) return;
     Medir.evento(`servico/${b.dataset.serv}`, `Serviço da fachada · ${b.textContent.trim()}`);
     guiarAte(b.dataset.serv);

@@ -248,7 +248,7 @@ window.NECESSIDADES = [
   { k:["trabalhar","notebook","wifi","sentar","ler","reuniao"], s:[["sander-emporium","Café e lugar pra sentar sem pressa"]] },
 ];
 /* Serviços na fachada da entrada: cada plaquinha leva até a loja que oferece o serviço.
-   A do estacionamento (sem loja) avisa onde ele fica e abre o "Como chegar" (visto no vídeo de 11/dez: fica em frente à varanda, com cancela).
+   "Vestimenta" entrou no lugar do estacionamento em 20/dez, a pedido do Samuel (estacionamento todo mundo já sabe que tem); leva à IP Moda.
    A ordem importa: no celular aparecem os 6 primeiros (os 4 primeiros em tela baixa). */
 window.SERVICOS = [
   { nome:"Farmácia",    loja:"farmacia-harmonize",  ico:"farmacia" },
@@ -256,7 +256,7 @@ window.SERVICOS = [
   { nome:"Mercearia",   loja:"armazem-do-shopping", ico:"mercado" },
   { nome:"Dentista",    loja:"instituto-oral-mais", ico:"dente" },
   { nome:"Salão",       loja:"salao-do-shopping",   ico:"tesoura" },
-  { nome:"Estacionamento", tipo:"estacionamento",   ico:"estacionamento" },
+  { nome:"Vestimenta",  loja:"ip-moda",             ico:"cabide" },
   { nome:"Kids",        loja:"espaco-play-kids",    ico:"kids" },
   { nome:"Imóveis",     loja:"imoveis-estruturar",  ico:"casa" },
   { nome:"Assistência", loja:"klar-tech",           ico:"tomada" },
