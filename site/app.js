@@ -4298,7 +4298,10 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
       if (o.f) bandeira(o, c);
     }
   }
-  medeV(); addEventListener("resize", () => { medeV(); profundidade(walk.scrollLeft); }); profundidade(walk.scrollLeft);
+  // mede depois da primeira pintura: medir aqui obrigava o navegador a montar a página inteira dentro do script (~175 ms no celular)
+  const depoisDaPintura = fn => requestAnimationFrame(() => setTimeout(fn, 0));
+  depoisDaPintura(() => { medeV(); profundidade(walk.scrollLeft); });
+  addEventListener("resize", () => { medeV(); profundidade(walk.scrollLeft); });
   // só as lojas perto da tela ficam "vivas" (gente andando, camadas prontas para a paralaxe)
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(es => { if (Cena.estado !== "varanda") return; es.forEach(e => e.target.classList.toggle("viva", e.isIntersecting)); }, { root: walk, rootMargin: "0px 30% 0px 30%" });
@@ -4307,7 +4310,7 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
   }
   const itens = [...document.querySelectorAll(".aviso,.grupo-tabua")].map(el => ({ el, bay: el.closest(".loja-baia,.bay-grupo"), p: el.classList.contains("grupo-tabua") ? .005 : .008, g: el.classList.contains("grupo-tabua") ? .028 : .045, k: .85 + Math.random() * .3, a: 0, v: 0, l: 0, w: 0 }));
   const mede = () => itens.forEach(b => { const r = b.bay.getBoundingClientRect(); b.l = r.left + walk.scrollLeft; b.w = r.width; });
-  mede(); addEventListener("resize", mede);
+  depoisDaPintura(mede); addEventListener("resize", mede);
   /* camadas no estilo Apple: na entrada, o texto e o totem adiantam e o texto some quando você começa a andar.
      (As folhas de coqueiro desfocadas na frente saíram em 8/dez: o Samuel achou sem sentido.) */
   let entFim = false;
@@ -4322,8 +4325,7 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
       entTotem.forEach(el => el && (el.style.transform = t ? `translate3d(${(-x * .1).toFixed(1)}px,0,0)` : ""));
     }
   }
-  camadas(walk.scrollLeft);
-  let ultX = walk.scrollLeft, raf = 0, gv = 0, vSuave = 0, tAnt = performance.now();
+  let ultX = 0, raf = 0, gv = 0, vSuave = 0, tAnt = performance.now();
   function passoFis() {
     const agora = performance.now(), passos = Math.max(1, Math.min(4, Math.round((agora - tAnt) / 16.7))); tAnt = agora;
     const x = walk.scrollLeft, dx = Math.max(-60, Math.min(60, x - ultX)) / passos; ultX = x;
@@ -4348,6 +4350,7 @@ addEventListener("pageshow", e => { if (e.persisted) { document.querySelectorAll
     grama.style.transform = `translate3d(${(-((x * 1.35) % TILE)).toFixed(1)}px,0,0) skewX(${Math.max(-12, Math.min(12, -gv * .45)).toFixed(2)}deg)`;
     raf = ativo ? requestAnimationFrame(passoFis) : 0;
   }
+  depoisDaPintura(() => { ultX = walk.scrollLeft; camadas(ultX); });
   walk.addEventListener("scroll", () => { if (!raf) { tAnt = performance.now() - 16.7; raf = requestAnimationFrame(passoFis); } }, { passive: true });
 })();
 
