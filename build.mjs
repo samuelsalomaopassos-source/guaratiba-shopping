@@ -12,6 +12,9 @@ const DST = path.resolve(process.argv[2] || "");
 const ESB = process.argv[3] || "esbuild";
 if (!process.argv[2] || !fs.existsSync(path.join(DST, ".git"))) { console.error("informe a pasta da main (clone com .git)"); process.exit(1); }
 
+// llms.txt, JSON-LD do index.html e lastmod do sitemap saem do data.js (grava na fonte, para o commit mostrar)
+execFileSync(process.execPath, [path.join(path.dirname(SRC), "ferramentas", "agentes", "gera.mjs")], { stdio: "inherit" });
+
 const manter = new Set([".git", ".nojekyll"]);
 const ignorar = new Set([".taste-skill", "credits.json", "netlify.toml"]);
 for (const n of fs.readdirSync(DST)) if (!manter.has(n)) fs.rmSync(path.join(DST, n), { recursive: true, force: true });

@@ -1143,6 +1143,7 @@ body.mapa-mao .walk{cursor:pointer}
   background:var(--verde-marca,#12603F);color:#FBF5E8;font:inherit;font-size:14px;font-weight:600}
 .pc-mandar:hover{filter:brightness(1.1)}
 .pc-dica{margin:0;display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px;color:#FBF5E8;text-shadow:0 1px 6px rgba(0,0,0,.5);opacity:calc(var(--e) * 1)}
+.pc-dica a.btn-link{display:inline-flex;align-items:center}
 .pc-dica .btn-link{min-height:40px;color:#FBF5E8;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .pc-credito{position:static!important;width:auto!important;max-width:760px;margin:0;font-size:11px!important;line-height:1.4;text-align:center;color:rgba(251,245,232,.8)!important;opacity:calc(var(--v) * .9)!important}
 .pc-credito a{pointer-events:auto}

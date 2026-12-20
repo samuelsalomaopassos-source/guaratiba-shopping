@@ -4531,6 +4531,31 @@ if (porta && idx(porta) >= 0) {
 } else if (porta === "entrada") {
   toast("Bem-vindo ao Shopping Guaratiba");
 }
+/* WebMCP: ferramentas para agentes de IA que rodam no navegador (navigator.modelContext). Só leem os dados da varanda
+   ou abrem a página de uma loja; nada é enviado para fora. Sem o recurso no navegador, não faz nada. */
+if (navigator.modelContext && typeof navigator.modelContext.registerTool === "function") {
+  const agoraSt = l => { const d = new Date(); return status(l, d.getDay(), d.getHours() + d.getMinutes() / 60); };
+  const ficha = l => {
+    const st = agoraSt(l);
+    return { slug: l.slug, nome: l.nome, categoria: l.cat, loja: l.num ? rotuloLoja(l) : null, aberta_agora: st.on, situacao: st.txt,
+      horario_estimado: !!l.est, whatsapp: l.wa ? "+" + l.wa : null, telefone: l.tel ? "+" + l.tel : null,
+      instagram: l.ig ? "@" + l.ig : null, pagina: l.site === "la-taverna/" ? location.origin + "/la-taverna/" : `${location.origin}/#/${l.slug}` };
+  };
+  const resp = o => ({ content: [{ type: "text", text: JSON.stringify(o) }] });
+  const ferramentas = [
+    { name: "buscar_lojas", description: "Busca lojas e serviços do Shopping Guaratiba (Praia de Guaratiba, Prado-BA) pelo que a pessoa precisa ou pelo nome da loja, ex.: 'protetor solar', 'jantar', 'farmácia'. Devolve as melhores opções com horário de agora e contato.",
+      inputSchema: { type: "object", properties: { consulta: { type: "string", description: "O que a pessoa procura, em português" } }, required: ["consulta"] },
+      annotations: { readOnlyHint: true },
+      execute: async ({ consulta } = {}) => resp(sugerir(String(consulta || "")).slice(0, 5).map(x => ({ ...ficha(x.l), motivo: x.m }))) },
+    { name: "lojas_abertas_agora", description: "Lista as lojas do Shopping Guaratiba que estão abertas neste momento (horário do aparelho).",
+      inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true },
+      execute: async () => resp(LOJAS.filter(l => agoraSt(l).on).map(ficha)) },
+    { name: "abrir_loja", description: "Abre na tela a página de uma loja do Shopping Guaratiba (com horário, contato e como chegar). Use o slug devolvido por buscar_lojas.",
+      inputSchema: { type: "object", properties: { slug: { type: "string", enum: LOJAS.map(l => l.slug) } }, required: ["slug"] },
+      execute: async ({ slug } = {}) => { if (idx(slug) < 0) return resp({ erro: "loja não encontrada" }); abrirLoja(slug); return resp({ aberta: ficha(LOJAS[idx(slug)]) }); } },
+  ];
+  for (const t of ferramentas) try { navigator.modelContext.registerTool(t); } catch (e) {}
+}
 /* depois da primeira visita, o site abre na hora e aguenta sinal fraco */
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 })();
@@ -4542,10 +4567,18 @@ if ("serviceWorker" in navigator && location.protocol === "https:") addEventList
   const entra = () => {
     if (foi || !carregou || !abriu) return; foi = true;
     if (window.__mascoteOk && !window.__mascoteOk()) return;   // economia de dados, 2G ou pouca memória: fica sem o mascote
-    setTimeout(() => {
-      const poe = () => { const s = document.createElement("script"); s.type = "module"; s.src = "preguica.js?v=98"; document.body.appendChild(s); };
-      ("requestIdleCallback" in window) ? requestIdleCallback(poe, { timeout: 2500 }) : poe();
-    }, 500);
+    // montar o 3D custa quase 1 s de processador no celular: espera o primeiro gesto da pessoa
+    // (tocar, rolar, mover o mouse, teclar) ou 8 s parada; o arquivo do modelo já veio na abertura
+    let posto = false;
+    const poe = () => {
+      if (posto) return; posto = true;
+      GESTOS.forEach(g => removeEventListener(g, gesto, true)); clearTimeout(tm);
+      const s = document.createElement("script"); s.type = "module"; s.src = "preguica.js?v=98"; document.body.appendChild(s);
+    };
+    const gesto = () => setTimeout(poe, 0);
+    const GESTOS = ["pointerdown", "touchstart", "wheel", "keydown", "scroll", "pointermove"];
+    GESTOS.forEach(g => addEventListener(g, gesto, { capture: true, passive: true }));
+    const tm = setTimeout(() => ("requestIdleCallback" in window) ? requestIdleCallback(poe, { timeout: 2500 }) : poe(), 8000);
   };
   addEventListener("load", () => { carregou = true; entra(); });
   addEventListener("intro:fim", () => { abriu = true; entra(); });

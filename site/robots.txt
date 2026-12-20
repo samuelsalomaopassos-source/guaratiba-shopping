@@ -1,3 +1,6 @@
+# Content Signals (contentsignals.org): pode aparecer em buscas e ser usado como fonte nas respostas de IA; não pode treinar modelos.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+
 Sitemap: https://shoppingguaratiba.com/sitemap.xml
