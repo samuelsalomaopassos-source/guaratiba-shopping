@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C6;src:url(cinzel600.woff2)}@font-face{font-family:C5;src:url(cinzel500.woff2)}
+html,body{margin:0;background:#000}svg{display:block}
+</style></head><body>
+<svg id="p" width="1260" height="420" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6df9c"/><stop offset=".45" stop-color="#e2bd62"/><stop offset=".7" stop-color="#c9a046"/><stop offset="1" stop-color="#a87f2e"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8903c"/><stop offset=".5" stop-color="#ecd087"/><stop offset="1" stop-color="#b8903c"/></linearGradient>
+<radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#1d1a17"/><stop offset="1" stop-color="#0a0909"/></radialGradient>
+<!-- voluta: uma curva em C que termina num caracol -->
+<g id="vol" fill="none" stroke="url(#gl)" stroke-width="1.6" stroke-linecap="round">
+  <path d="M0 0C10 -9 26 -10 38 -4C46 0 46 9 39 9C34 9 33 4 37 3"/>
+  <path d="M14 -6C18 -14 27 -16 31 -12"/>
+  <path d="M40 -2C50 -1 58 -4 64 -9"/>
+  <circle cx="66" cy="-10" r="1.6" fill="#d8b660" stroke="none"/>
+</g>
+<!-- canto -->
+<g id="canto" fill="none" stroke="url(#gl)" stroke-width="1.5" stroke-linecap="round">
+  <path d="M0 22V5Q0 0 5 0H22"/>
+  <path d="M5 16C5 9 9 5 16 5"/>
+  <path d="M9 12C11 13 13 11 12 9C11 7 8 8 9 10"/>
+  <path d="M22 0C27 -1 30 2 28 5M0 22C-1 27 2 30 5 28"/>
+</g>
+</defs>
+<rect width="600" height="200" fill="url(#bg)"/>
+<rect x="9" y="9" width="582" height="182" fill="none" stroke="url(#gl)" stroke-width="1.8"/>
+<rect x="14" y="14" width="572" height="172" fill="none" stroke="#c9a046" stroke-width=".6" opacity=".7"/>
+<use href="#canto" transform="translate(16 16)"/><use href="#canto" transform="translate(584 16) scale(-1 1)"/>
+<use href="#canto" transform="translate(16 184) scale(1 -1)"/><use href="#canto" transform="translate(584 184) scale(-1 -1)"/>
+<!-- crista de cima -->
+<g transform="translate(300 34)">
+  <use href="#vol" transform="translate(6 0)"/><use href="#vol" transform="translate(-6 0) scale(-1 1)"/>
+  <path d="M0 -10C4 -4 4 2 0 6C-4 2 -4 -4 0 -10Z" fill="url(#g)"/>
+  <path d="M-7 4C-3 2 3 2 7 4" stroke="url(#gl)" stroke-width="1.4" fill="none"/>
+  <path d="M-150 6H-78M78 6H150" stroke="url(#gl)" stroke-width="1"/>
+</g>
+<!-- rosácea de baixo -->
+<g transform="translate(300 168)">
+  <use href="#vol" transform="translate(10 2) scale(1 -1)"/><use href="#vol" transform="translate(-10 2) scale(-1 -1)"/>
+  <g fill="url(#g)">${''}
+    <circle r="4"/><circle cx="0" cy="-7" r="3.4"/><circle cx="0" cy="7" r="3.4"/><circle cx="-7" cy="0" r="3.4"/><circle cx="7" cy="0" r="3.4"/>
+    <circle cx="-5" cy="-5" r="2.6"/><circle cx="5" cy="-5" r="2.6"/><circle cx="-5" cy="5" r="2.6"/><circle cx="5" cy="5" r="2.6"/>
+  </g><circle r="2" fill="#1a1714"/>
+  <path d="M-150 -2H-82M82 -2H150" stroke="url(#gl)" stroke-width="1"/>
+</g>
+<!-- nome -->
+<text x="300" y="112" text-anchor="middle" font-family="C6" font-size="66" fill="url(#g)" letter-spacing="3" style="paint-order:stroke" stroke="#3a2a10" stroke-width=".6">SALÃO</text>
+<text x="300" y="146" text-anchor="middle" font-family="C6" font-size="27" fill="url(#g)" letter-spacing="2.4" textLength="300" lengthAdjust="spacingAndGlyphs">DO SHOPPING</text>
+<!-- telefone -->
+<g transform="translate(468 50)">
+  <circle cx="0" cy="-4.4" r="5.4" fill="none" stroke="#e2bd62" stroke-width="1.1"/><path d="M-4.4 -.6L-5.6 3.2L-1.8 2" fill="#e2bd62"/>
+  <path d="M-2.2 -6.6C-2.6 -4.6 -.4 -1.8 1.8 -1.6L2.6 -2.6L1 -3.6L.2 -2.8C-.6 -3.2 -1.2 -4 -1.4 -4.6L-.6 -5.4L-1.6 -7Z" fill="#e2bd62"/>
+  <text x="9" y="-.6" font-family="C6" font-size="13.4" fill="url(#g)" letter-spacing=".4"><tspan font-size="10">73</tspan> 99995-1727</text>
+</g>
+</svg></body></html>

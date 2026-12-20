@@ -24,7 +24,7 @@
     "assets/tex/reboco.webp", "assets/tex/reboco-verde.webp",
     "assets/copa-c.webp", "assets/copa-d.webp", "assets/copa-e.webp", "assets/coqueiro-copa-p.webp",
     "assets/logos/sorriso.webp", "assets/logos/oral.webp", "assets/logos/grupo.webp", "assets/logos/wahid.webp",
-    "assets/logos/estruturar.webp", "assets/logos/acaraje.webp", "assets/logos/salao.webp", "assets/logos/levalava.webp"
+    "assets/logos/estruturar.webp", "assets/logos/acaraje.webp", "assets/logos/salao-letreiro.webp", "assets/logos/levalava.webp"
   ];
   var total = ESSENCIAL.length + 2, feitos = 0, mostrado = 0, alvo = 0, fim = false;
 

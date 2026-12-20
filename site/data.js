@@ -120,7 +120,7 @@ window.LOJAS = [
     atend:{ itens:[
       { rotulo:"Agendamento", texto:"Somente pacientes particulares. Agende pelo WhatsApp ou venha até o instituto." },
     ], nota:"Responsável técnico: Fagner Martins de Oliveira · CRO‑BA&nbsp;32197" } },
-  { slug:"salao-do-shopping", nome:"Salão do Shopping", grupo:"servicos", num:"8", logo:"salao", cor:"#0E0E0E", tinta:"#E8C25A",
+  { slug:"salao-do-shopping", nome:"Salão do Shopping", grupo:"servicos", num:"8", logo:"salao-letreiro", cor:"#0E0E0E", tinta:"#E8C25A",
     cat:"Salão de beleza", frase:"Beleza sem sair da praia.",
     texto:"Design de sobrancelha, extensão de cílios, manicure e pedicure, unhas de gel, progressiva, coloração, cortes e tratamentos capilares.",
     tem:["Sobrancelha e cílios","Manicure e pedicure","Progressiva e coloração","Cortes"],
