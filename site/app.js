@@ -2159,8 +2159,34 @@ const kMesaEsc = (t = "#b08a5e", w = 120) => `<rect x="${-w / 2}" y="-76" width=
 const kMonitor = () => `<rect x="-20" y="-112" width="40" height="26" rx="1.6" fill="#1b1c1e"/><rect class="lr-luz" x="-18" y="-110" width="36" height="22" fill="#3d5a74"/><rect x="-2" y="-86" width="4" height="9" fill="#2a2a2a"/><rect x="-9" y="-78" width="18" height="2.4" fill="#2a2a2a"/>`;
 const kCadEsc = (c = "#1d1e20") => `<rect x="-20" y="-106" width="40" height="48" rx="8" fill="${c}"/><rect x="-22" y="-57" width="44" height="9" rx="4" fill="${c}"/><rect x="-2" y="-48" width="4" height="36" fill="#55585b"/><path d="M-22 -5H22" stroke="#3a3b3d" stroke-width="3" stroke-linecap="round"/>`;
 const kLavadora = (h = 88) => `<rect x="-30" y="${-h}" width="60" height="${h}" rx="3" fill="#f3f4f5"/><rect x="-30" y="${-h}" width="60" height="13" rx="3" fill="#dfe3e6"/><rect class="lr-luz" x="10" y="${-h + 4}" width="14" height="5" rx="1" fill="#7fc3e6"/><circle cy="${-h / 2 + 4}" r="21" fill="#c9d0d5"/><circle cy="${-h / 2 + 4}" r="16" fill="#577a8c" opacity=".6"/><path d="M-9 ${-h / 2 - 2}q9 -6 18 0" stroke="#fff" stroke-width="1.4" fill="none" opacity=".6"/>`;
-const kCadSalao = () => `<rect x="-22" y="-118" width="44" height="58" rx="10" fill="#1c1c1e"/><rect x="-26" y="-64" width="52" height="15" rx="6" fill="#28282a"/><rect x="-31" y="-80" width="8" height="24" rx="3" fill="#1c1c1e"/><rect x="23" y="-80" width="8" height="24" rx="3" fill="#1c1c1e"/><rect x="-3" y="-49" width="6" height="40" fill="#a3a9ae"/><ellipse cy="-6" rx="22" ry="5" fill="#a3a9ae"/>`;
-const kEspelho = (w = 70, h = 110) => `<rect x="${-w / 2 - 3}" y="${-h - 3}" width="${w + 6}" height="${h + 6}" rx="2" fill="#1c1c1e"/><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="#cfdde3"/><path d="M${-w / 2 + 8} ${-h + 4}H${-w / 2 + 26}L${-w / 2 + 6} -6H${-w / 2}Z" fill="#fff" opacity=".5"/>`;
+/* Salão do Shopping: a cadeira hidráulica vista de costas (virada para o espelho), com o reflexo dela no espelho,
+   o espelho de moldura preta com a fita de luz quente e a bancada branca, e a estante dourada dos produtos */
+const kCadSalao = () => `<ellipse cy="-4" rx="24" ry="5.5" fill="#26262a"/><ellipse cy="-6" rx="24" ry="5" fill="#3a3a3e"/><ellipse cy="-7" rx="17" ry="3" fill="#c9ced2" opacity=".5"/>` +
+  `<rect x="-4" y="-52" width="8" height="46" fill="#b9bfc4"/><rect x="-4" y="-52" width="3" height="46" fill="#fff" opacity=".45"/><rect x="-6" y="-24" width="12" height="5" rx="1.5" fill="#8d9398"/>` +
+  `<rect x="-27" y="-60" width="54" height="11" rx="5" fill="#141416"/><rect x="-32" y="-80" width="9" height="24" rx="3.5" fill="#1a1a1d"/><rect x="23" y="-80" width="9" height="24" rx="3.5" fill="#1a1a1d"/><rect x="-33" y="-82" width="11" height="4" rx="2" fill="#c9ced2"/><rect x="22" y="-82" width="11" height="4" rx="2" fill="#c9ced2"/>` +
+  `<rect x="-23" y="-120" width="46" height="64" rx="11" fill="#1f1f22"/><path d="M-11 -114V-62M0 -116V-60M11 -114V-62" stroke="#3a3a3f" stroke-width="1.6"/><rect x="-19" y="-117" width="9" height="56" rx="4.5" fill="#fff" opacity=".07"/>` +
+  `<rect x="-3" y="-128" width="6" height="10" fill="#9aa0a5"/><rect x="-15" y="-142" width="30" height="15" rx="7" fill="#1f1f22"/><rect x="-11" y="-140" width="10" height="4" rx="2" fill="#fff" opacity=".1"/>`;
+const kEspelhoSa = (w, h) => `<rect class="lr-luz" x="${(-w / 2 - 9)}" y="${(-h - 9)}" width="${(w + 18)}" height="${(h + 18)}" rx="6" fill="#ffd9a0" opacity=".28"/>` +
+  `<rect x="${(-w / 2 - 5)}" y="${(-h - 5)}" width="${(w + 10)}" height="${(h + 10)}" rx="2" fill="#151517"/>` +
+  `<rect x="${(-w / 2)}" y="${(-h)}" width="${w}" height="${h}" fill="url(#frSaEsp)"/>` +
+  // no espelho: a vitrine clara lá atrás e a cadeira vista de frente, menor
+  `<rect x="${(-w / 2)}" y="${r1(-h * .62)}" width="${w}" height="${r1(h * .3)}" fill="#fff" opacity=".35"/>` +
+  `<g transform="translate(0 ${r1(-h * .06)}) scale(.42)" opacity=".75"><rect x="-23" y="-120" width="46" height="64" rx="11" fill="#2a2a2e"/><rect x="-27" y="-60" width="54" height="11" rx="5" fill="#222225"/><rect x="-15" y="-142" width="30" height="15" rx="7" fill="#2a2a2e"/></g>` +
+  `<path d="M${(-w / 2 + 6)} ${(-h)}H${(-w / 2 + 22)}L${(-w / 2 + 4)} ${r1(-h * .3)}H${(-w / 2)}V${(-h)}Z" fill="#fff" opacity=".45"/>` +
+  `<path d="M${(w / 2 - 14)} ${(-h)}H${(w / 2 - 8)}L${(w / 2 - 20)} ${r1(-h * .55)}H${(w / 2 - 26)}Z" fill="#fff" opacity=".3"/>` +
+  `<rect class="lr-luz" x="${(-w / 2 - 5)}" y="${(-h - 5)}" width="${(w + 10)}" height="2" fill="#ffe7bf"/>`;
+// bancada branca de parede com o secador, a escova, o borrifador e os frascos pretos e dourados
+const kBancadaSa = (R, w) => { let s = `<rect x="${(-w / 2)}" y="-86" width="${w}" height="6" rx="1.5" fill="#fbfbf9"/><rect x="${(-w / 2)}" y="-80" width="${w}" height="3" fill="#000" opacity=".12"/><rect x="${(-w / 2 + 6)}" y="-80" width="${(w - 12)}" height="16" fill="#f1f0ec"/><rect x="${(-w / 2 + 6)}" y="-65" width="${(w - 12)}" height="1.5" fill="#000" opacity=".1"/>`;
+  s += `<g transform="translate(${r1(-w / 2 + 14)} -86)"><rect x="-6" y="-7" width="16" height="7" rx="3.5" fill="#1d1d20"/><rect x="-3" y="-14" width="5" height="8" rx="2" fill="#1d1d20"/><circle cx="10" cy="-3.5" r="3.5" fill="#2c2c30"/></g>`;
+  s += `<g transform="translate(${r1(w / 2 - 22)} -86)">` + [[0, 13, "#151517"], [6, 16, "#c9a24e"], [12, 11, "#f4f1ea"]].map(([x, h, c]) => `<rect x="${x}" y="${(-h)}" width="5" height="${h}" rx="1.2" fill="${c}"/><rect x="${(x + 1.2)}" y="${(-h - 2.5)}" width="2.6" height="2.6" fill="${(c === "#c9a24e" ? "#151517" : "#c9a24e")}"/>`).join("") + `</g>`;
+  s += `<g transform="translate(${r1(-2 + (R() - .5) * 10)} -86)"><rect x="-2" y="-12" width="4" height="12" rx="1" fill="#e9e6df"/><path d="M-2 -12h5v-3h-5z" fill="#1d1d20"/><path d="M8 -1.5h12" stroke="#1d1d20" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  return s; };
+// estante de parede: três prateleiras de vidro com perfil dourado e os frascos dos tratamentos
+const kEstanteSa = R => { let s = ``;
+  [0, 1, 2].forEach(i => { const y = -150 - i * 34; s += `<rect x="-34" y="${y}" width="68" height="2.4" fill="#c9a24e"/><rect x="-34" y="${(y + 2.4)}" width="68" height="2" fill="#000" opacity=".1"/>`;
+    for (let x = -30; x < 28; x += 7 + R() * 3) { const h = 12 + R() * 10, c = pick(R, ["#151517", "#c9a24e", "#f4f1ea", "#2a2a2e", "#d8b56a"]);
+      s += `<rect x="${r1(x)}" y="${r1(y - h)}" width="5.4" height="${r1(h)}" rx="1.4" fill="${c}"/><rect x="${r1(x + 1.4)}" y="${r1(y - h - 2.6)}" width="2.6" height="2.8" fill="${(c === "#151517" || c === "#2a2a2e" ? "#c9a24e" : "#151517")}"/>`; } });
+  return s; };
 const kFiltro = (c = "#1e63c9") => `<rect x="-10" y="-92" width="20" height="78" rx="4" fill="${c}"/><rect x="-12" y="-99" width="24" height="9" rx="2" fill="#e7ecf1"/><rect x="-6" y="-88" width="3" height="68" fill="#fff" opacity=".28"/><rect x="-11" y="-15" width="22" height="4" fill="#cfd6dc"/>`;
 const kFreezer = (w = 110, c = "#f2f3f4") => `<rect x="${-w / 2}" y="-86" width="${w}" height="86" rx="4" fill="${c}"/><rect x="${-w / 2 + 4}" y="-84" width="${w - 8}" height="13" rx="2" fill="#a9c6d6"/><rect class="lr-luz" x="${-w / 2 + 4}" y="-84" width="${w - 8}" height="13" rx="2" fill="#fff" opacity=".35"/><rect x="${-w / 2}" y="-10" width="${w}" height="10" fill="#4a4d50"/>`;
 const kTV = (w = 90) => `<rect x="${-w / 2}" y="${r1(-w * .58)}" width="${w}" height="${r1(w * .58)}" rx="2" fill="#141516"/><rect class="lr-luz" x="${-w / 2 + 3}" y="${r1(-w * .58 + 3)}" width="${w - 6}" height="${r1(w * .58 - 6)}" fill="#3b6c8f"/>`;
@@ -2553,9 +2579,16 @@ const FR = {
   "salao-do-shopping": { id: "sa",
     postes: [[-192, 52], [60, 25], [192, 52]], vidro: [-166, 47], porta: [72, 166],
     tapete: [78, 160], calcada: () => "",
-    int: { seed: 407, par: "#f5f4f1", fundo: "#f2f1ee", piso: "#e4e2de", cJunta: "#cfccc6",
-      sala: (R, D) => [-120, -30, 60].map(x => naParede(x, 70, kEspelho(68, 112), D.ZF - 1)).join("") + lrG(-185, D.ZF - 80, `<rect x="-22" y="-180" width="44" height="180" fill="#f7f7f5"/><path d="M-22 -96H22" stroke="#d9d9d6" stroke-width="1.2"/>`),
-      meio: () => [-120, -30, 60].map(x => lrG(x, 250, kCadSalao())).join("") } },
+    // a placa redonda de bandeira do pilar da direita: disco preto com o rosto de perfil em dourado
+    band: frBand(192, 266, 40, `<defs><linearGradient id="frSaBd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d88e"/><stop offset=".55" stop-color="#cfa64e"/><stop offset="1" stop-color="#9c7428"/></linearGradient></defs><circle r="49" fill="url(#frSaBd)"/><circle r="45" fill="#121212"/><circle r="40" fill="none" stroke="#cfa64e" stroke-width=".9"/>` +
+      `<path fill="url(#frSaBd)" d="M2 -31C14 -31 21 -23 20 -12L24 -3L19.5 -1.5L20.5 3.5L18.5 5L19.5 8C18 9.5 17 10.5 15.5 11C14.5 16 10 18.5 5 17.5L5 26C-4 30 -12 28 -22 33C-29 22 -20 15 -23 3C-27 -14 -14 -31 2 -31Z"/><path d="M9 -29C0 -22 -2 -10 3 0C6 6 5 12 3 18" fill="none" stroke="#121212" stroke-width="1.8"/><path d="M-15 -14C-11 -4 -16 8 -12 20M-7 -22C-3 -10 -8 4 -4 16" fill="none" stroke="#121212" stroke-width="1" opacity=".7"/>`),
+    int: { seed: 407, par: "#f7f6f3", fundo: "#f4f3f0", piso: "#e6e4e0", cJunta: "#d2cfc9", junta: 80, cHalo: "#fff1d6",
+      defs: `<linearGradient id="frSaEsp" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#e4edf0"/><stop offset=".5" stop-color="#c9d7dc"/><stop offset="1" stop-color="#b3c3c9"/></linearGradient>`,
+      sala: (R, D) => [-120, -30, 60].map(x => naParede(x, 92, kEspelhoSa(64, 118), D.ZF - 1) + lrG(x, D.ZF - 1, kBancadaSa(R, 78))).join("") +
+        naParede(150, 0, kEstanteSa(R), D.ZF - 1) + lrG(150, D.ZF - 30, kPlanta(R, 70, "#151517", "#3e7b3a", 8)),
+      // as três cadeiras de costas para o vidro e, perto da vitrine, o armário branco alto (o da foto)
+      meio: () => [-120, -30, 60].map(x => lrG(x, 250, `<g transform="scale(.8)">${kCadSalao()}</g>`)).join("") +
+        lrG(-178, 150, `<rect x="-26" y="-226" width="52" height="226" fill="#fafaf8"/><rect x="-26" y="-226" width="7" height="226" fill="#000" opacity=".06"/><path d="M0 -226V0M-26 -112H26" stroke="#dcdbd7" stroke-width="1.2"/><rect x="-6" y="-126" width="2" height="10" fill="#b9bcbf"/><rect x="4" y="-126" width="2" height="10" fill="#b9bcbf"/>`) } },
   "nutri-hort": { id: "nu",
     postes: [[-193, 49], [73, 23], [194, 49]], vidro: [-169, 61], porta: [84, 169],
     tapete: [92, 162], calcada: () => "",
