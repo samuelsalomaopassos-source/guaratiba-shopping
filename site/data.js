@@ -81,11 +81,11 @@ window.LOJAS = [
     texto:"Camisas, bermudas, chinelos e acessórios masculinos, com moda infantil. A linha masculina da IP Moda, a @ipmodasman.",
     tem:["Moda masculina","Infantil","Chinelos","Acessórios"],
     ig:"ipmodasman", h:["0-6 12-22"] },
-  { slug:"tonys-cortinas", nome:"Tony's Cortinas", grupo:"moda", num:"31", logo:"tony", cor:"#F2ECD8", tinta:"#3B2E12",
+  { slug:"tonys-cortinas", nome:"Tony's Cortinas", grupo:"moda", num:"31", logo:"tony-logo", cor:"#F2ECD8", tinta:"#3B2E12",
     cat:"Decoração", frase:"Cortinas com inovação e credibilidade.",
     texto:"Cortinas sob medida para transformar o ambiente com elegância, conforto e acabamento premium. Também mantas e almofadas.",
     tem:["Cortinas sob medida","Mantas","Almofadas","Projeto para a sua casa de praia"],
-    ig:"tonys.cortinas_", wa:"5573998233373", h:["1-6 9-18"], est:true },
+    ig:"tonys.cortinas_", wa:"5573998233373", h:["1-6 9.5-13","1-6 17-22","0 16-22"] },
 
   /* ---------- CASA & SERVIÇOS ---------- */
   { slug:"leva-e-lava", nome:"Leva & Lava", grupo:"servicos", num:"9", logo:"levalava", cor:"#EAF3FA", tinta:"#13507F",
