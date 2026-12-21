@@ -28,7 +28,7 @@
 
 - [IP Moda Acessórios & Variedades](https://shoppingguaratiba.com/#/ip-moda) (Loja 24): Moda feminina. Vestidos, saias, moda praia e acessórios, com peças infantis também. Vitrine renovada toda semana. Horário: todos os dias 12h–22h. Instagram @ipmodaeacessorios.
 - [IP Moda & Acessórios](https://shoppingguaratiba.com/#/ip-moda-masculina) (Loja 19): Moda masculina e infantil. Camisas, bermudas, chinelos e acessórios masculinos, com moda infantil. A linha masculina da IP Moda, a @ipmodasman. Horário: todos os dias 12h–22h. Instagram @ipmodasman.
-- [Tony's Cortinas](https://shoppingguaratiba.com/#/tonys-cortinas) (Loja 31): Decoração. Cortinas sob medida para transformar o ambiente com elegância, conforto e acabamento premium. Também mantas e almofadas. Horário: seg, ter, qua, qui, sex, sáb 9h–18h (estimado, a confirmar). WhatsApp +5573998233373, Instagram @tonys.cortinas_.
+- [Tony's Cortinas](https://shoppingguaratiba.com/#/tonys-cortinas) (Loja 31): Decoração. Cortinas sob medida para transformar o ambiente com elegância, conforto e acabamento premium. Também mantas e almofadas. Horário: seg, ter, qua, qui, sex, sáb 9h30–13h; seg, ter, qua, qui, sex, sáb 17h–22h; dom 16h–22h. WhatsApp +5573998233373, Instagram @tonys.cortinas_.
 
 ## Casa & serviços
 
