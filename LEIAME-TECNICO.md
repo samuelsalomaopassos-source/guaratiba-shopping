@@ -200,7 +200,7 @@ HANDOFF.md               este documento
 | 8 | IP Moda & Acessórios | `ip-moda-masculina` | moda | vitrine própria desde 8/dez (v=121), loja 19 |
 | 9 | Tony's Cortinas | `tonys-cortinas` | moda |  |
 | 10 | Leva & Lava | `leva-e-lava` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
-| 11 | UtiliLar | `utililar` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
+| 11 | UtiliLar | `utililar` | servicos | loja 23 desde 29/dez (v=146; antes era a 20), entre o Sander e a IP Moda feminina; fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
 | 12 | Espaço Play Kids | `espaco-play-kids` | servicos | vitrine própria desde 8/dez (v=121), loja 21 |
 | 13 | Instituto Oral+ | `instituto-oral-mais` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |
 | 14 | Salão do Shopping | `salao-do-shopping` | servicos | fachada real desde 16/dez (v=132), desenhada desde 16/dez (v=133) |

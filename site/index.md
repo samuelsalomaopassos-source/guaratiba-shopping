@@ -27,13 +27,13 @@
 ## Moda & presentes
 
 - [IP Moda Acessórios & Variedades](https://shoppingguaratiba.com/#/ip-moda) (Loja 24): Moda feminina. Vestidos, saias, moda praia e acessórios, com peças infantis também. Vitrine renovada toda semana. Horário: todos os dias 12h–22h. Instagram @ipmodaeacessorios.
-- [IP Moda & Acessórios](https://shoppingguaratiba.com/#/ip-moda-masculina) (Loja 19): Moda masculina e infantil. Camisas, bermudas, chinelos e acessórios masculinos, com moda infantil. A linha masculina da IP Moda, a @ipmodasman. Horário: todos os dias 12h–22h. Instagram @ipmodasman.
+- [IP Moda & Acessórios](https://shoppingguaratiba.com/#/ip-moda-masculina) (Loja 19): Moda masculina e infantil. Camisas, bermudas, chinelos e acessórios masculinos, com moda infantil. A linha masculina da IP Moda, a @ipmodasman. Horário: todos os dias 12h–23h. Instagram @ipmodasman.
 - [Tony's Cortinas](https://shoppingguaratiba.com/#/tonys-cortinas) (Loja 31): Decoração. Cortinas sob medida para transformar o ambiente com elegância, conforto e acabamento premium. Também mantas e almofadas. Horário: seg, ter, qua, qui, sex, sáb 9h30–13h; seg, ter, qua, qui, sex, sáb 17h–22h; dom 16h–22h. WhatsApp +5573998233373, Instagram @tonys.cortinas_.
 
 ## Casa & serviços
 
 - [Leva & Lava](https://shoppingguaratiba.com/#/leva-e-lava) (Loja 9): Lavanderia express. Lavanderia self-service com cheiro de roupa limpa. Ideal para quem está de temporada: lava, seca e volta para a praia. Horário: todos os dias 6h–23h. WhatsApp +5573988873080, Instagram @levaelava.shoppingguaratiba.
-- [UtiliLar](https://shoppingguaratiba.com/#/utililar) (Loja 20): Utilidades para o lar. Utensílios de cozinha, organização, cama, mesa e banho, lâmpadas, sandálias Havaianas e lembranças de Guaratiba Beach. Tudo o que a casa de praia precisa. Horário: todos os dias 14h–22h. WhatsApp +5531999901451, Instagram @utililar_utilidaddes_decoracao.
+- [UtiliLar](https://shoppingguaratiba.com/#/utililar) (Loja 23): Utilidades para o lar & Havaianas. Utensílios de cozinha, organização, cama, mesa e banho, lâmpadas e lembranças de Guaratiba Beach. Tudo o que a casa de praia precisa. Horário: todos os dias 14h–22h. WhatsApp +5531999901451, Instagram @utililar_utilidaddes_decoracao.
 - [Espaço Play Kids](https://shoppingguaratiba.com/#/espaco-play-kids) (Loja 21): Recreação infantil. Piscina de bolinhas, tobogã e brinquedos para as crianças se divertirem enquanto a família aproveita a varanda. Ingresso individual. Horário: todos os dias 15h–22h.
 - [Instituto Oral+](https://shoppingguaratiba.com/#/instituto-oral-mais) (Loja 2): Odontologia e estética. Tratamento odontológico e estético: aparelho, clareamento e implantes, e também estética facial com bioestimuladores, preenchedores e botox. Horário: seg, ter, qua, qui, sex, sáb 9h–18h. WhatsApp +5573988337952, Instagram @institutooralmais.
 - [Salão do Shopping](https://shoppingguaratiba.com/#/salao-do-shopping) (Loja 8): Salão de beleza. Design de sobrancelha, extensão de cílios, manicure e pedicure, unhas de gel, progressiva, coloração, cortes e tratamentos capilares. Horário: seg, ter, qua, qui, sex, sáb 9h–19h (estimado, a confirmar). WhatsApp +5573999951727.
@@ -44,7 +44,7 @@
 
 ## Comer & brindar
 
-- [Acarajé Costa Baiana](https://shoppingguaratiba.com/#/acaraje-costa-baiana) (Loja 7): Acarajé & comida baiana. Acarajé feito na hora e buffet por encomenda para a sua festa. Horário: todos os dias 15h–21h (estimado, a confirmar). WhatsApp +5573999793335, Instagram @acarajecostabaiana.
+- [Acarajé Costa Baiana](https://shoppingguaratiba.com/#/acaraje-costa-baiana) (Loja 7): Acarajé & comida baiana. Acarajé feito na hora e buffet por encomenda para a sua festa. De terça a domingo, das 18h às 22h. Horário: dom, ter, qua, qui, sex, sáb 18h–22h. WhatsApp +5573999793335, Instagram @acarajecostabaiana.
 - [Pastelão Paulista](https://shoppingguaratiba.com/#/pastelao-paulista) (Loja 11): Pastelaria. A pastelaria que Prado conhece desde 1999 agora também em Guaratiba. Pastel grande, crocante, com caldo de cana gelado. Horário: dom, ter, qua, qui, sex, sáb 16h–23h (estimado, a confirmar). Instagram @pastelaopaulistaprado.
 - [Sabor Gelado](https://shoppingguaratiba.com/#/sabor-gelado) (Loja 14): Sorvetes & açaí. Sorvete, açaí e milkshake para esfriar o calor da Bahia. Dá para pedir de casa também. Horário: todos os dias 12h–22h (estimado, a confirmar). telefone +5573998423223, Instagram @saborgelado.guaratiba.
 - [Wahid Shawarma](https://shoppingguaratiba.com/#/wahid) (Loja 4): Shawarma & lanches. Lanches irresistíveis com carne premium e ingredientes selecionados. Também tem cardápio de almoço. Horário: todos os dias 11h–23h (estimado, a confirmar). WhatsApp +5573999072234, Instagram @wahidguaratiba.
