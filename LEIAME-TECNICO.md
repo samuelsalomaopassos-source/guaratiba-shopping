@@ -65,7 +65,7 @@ HANDOFF.md               este documento
 
 1. Edite os arquivos em `shop/site/`.
 2. No topo do `build.sh`, ajuste `SRC` (a pasta `site/` da fonte) e `DST` (o clone da `main`). O `ESB` fica em `/tmp/esb/node_modules/.bin/esbuild`.
-3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=135**.
+3. No `index.html`, troque `?v=99` por `?v=100` em todos os arquivos (`sed -i 's/v=99/v=100/g' index.html`). A versão atual é **v=147**.
 4. Rode `bash build.sh`. **No Windows (sem bash nem Python):** `node build.mjs <clone da main> <caminho do esbuild.cmd>`, que faz o mesmo e ainda deixa no precache só os logos e arquivos da marca que alguma página usa.
    Se mexer no mascote (`ferramentas/preguica/preguica.src.js`), gere o `site/preguica.js` antes: numa pasta com `npm i esbuild three@0.170.0`, rode `node ferramentas/preguica/bundle.mjs <essa pasta>/node_modules` e suba o `?v=` do `preguica.js` no `app.js`. Se trocar o modelo (`site/guaratibinha.glb`), passe o arquivo novo pelo `ferramentas/preguica/comprime.mjs` (instruções no topo dele) e suba o `?v=` do `.glb` no `intro.js` e no `preguica.src.js`. O build apaga o conteúdo da `main` (menos `.git` e `.nojekyll`), copia o site, minifica JS e CSS e gera o `sw.js` com a lista de arquivos essenciais.
 5. Faça o commit na `main`:
@@ -164,6 +164,12 @@ HANDOFF.md               este documento
   - Fica no mínimo 2,5 s e no máximo 7 s, e só aparece 1x por sessão (sessionStorage `gsIntro`).
   - Ao terminar, dispara o evento `intro:fim`.
 - `preguica.js`: o mascote 3D (Three.js + `guaratibinha.glb?v=8`, textura de 1024 px; cerca de 1,4 MB no fio desde a v=131, recomprimido sem mexer no desenho). Carrega depois do `load` e do `intro:fim`, num momento livre do navegador. O modelo é baixado uma vez só: o `intro.js` começa o download e deixa em `window.__glb`, e o `preguica.js` usa o mesmo arquivo. Com economia de dados, rede 2G ou menos de 2 GB de memória o mascote não carrega (`window.__mascoteOk`, no `intro.js`).
+- **Desempenho (v=147, 29/dez):**
+  - o CSS da abertura (`.intro`) e a `@font-face` ficam no `<style>` do `index.html`; o `styles.css` entra logo depois da abertura, para não segurar a primeira pintura. O script curto do `<head>` é liberado por sha256 na CSP (do `index.html` e do `netlify.toml`): se mudar uma letra dele, recalcular o hash.
+  - o interior das lojas detalhadas (Sorriso, farmácia, IP, Play Kids, GG) fica em `INTERIOR` e só é montado quando a loja chega a uma tela de distância, ou nas folgas depois do primeiro toque (`frMonta`).
+  - `guaratibinha.bin` é o `.glb` em gzip (gerado pelo `build.mjs`; o CDN não comprime `.glb`). Navegador sem `DecompressionStream` baixa o `.glb`. Ao trocar o modelo, subir o `?v=` dos dois no `intro.js`.
+  - na montagem, usar `TELA.W`/`TELA.H` e `roofTop()` em vez de `innerWidth` e `getComputedStyle`: ler a tela ali força o layout inteiro.
+  - cache de 1 ano para css, js, webp, woff2, glb e bin: **imagem trocada precisa de nome novo**; css e js, de `?v=` novo.
 - `sky.js`: o céu em canvas, com nuvens, estrelas e pássaros.
 - `sw.js`: o service worker, gerado pelo build com versão e data. Guarda o essencial para abrir rápido e aguentar sinal fraco. Desde a v=130, os arquivos com `?v=` (css, js e o mascote) saem do aparelho sem perguntar à rede, porque nunca mudam (a versão nova ganha outro número); as páginas continuam indo à rede primeiro e as imagens se atualizam em segundo plano. Com muita gente ao mesmo tempo, cada visita de volta faz bem menos pedidos.
 - `la-taverna/`: o mini-site personalizado da La Taverna (index, taverna.css, taverna.js, img, fonts). Duas famílias de fonte só (Cormorant e Allura; "Cormorant Texto" é a mesma Cormorant com `size-adjust` para o texto corrido). A luz da parede segue o horário da casa (qui a sáb, 19h às 23h; às 23h o emblema pisca e a parede escurece) e, para apresentar fora do horário, `?hora=22:58&dia=6` simula o relógio. A taça gira em perspectiva com o mouse, o dedo ou a inclinação do celular (Android), o líquido balança com física e a taça enche sozinha; ela se serve sozinha ao aparecer. O botão "Postar meu brinde no story" gera um card 1080×1920 em canvas (compartilhar no celular, baixar no computador). No celular as seções ficam numa comanda presa embaixo.

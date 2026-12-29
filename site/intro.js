@@ -9,20 +9,20 @@
     var c = navigator.connection || {}, m = navigator.deviceMemory;
     return !(c.saveData || /2g/.test(c.effectiveType || "") || (m && m < 2));
   };
-  var raiz = document.documentElement, visto = false;
+  var visto = false;
   try { visto = sessionStorage.getItem("gsIntro") === "1"; } catch (e) {}
-  if (visto) raiz.classList.add("intro-visto");
+  // a classe "intro-visto" é posta por um script curto no <head>, antes da primeira pintura
 
   var t0 = Date.now();
   var MIN = visto ? 500 : 2500;   // a animação completa leva ~2,5 s
   var MAX = visto ? 4000 : 7000;  // nunca segura mais que isso
 
   var ESSENCIAL = [
-    "assets/marca/sol.webp", "assets/marca/palavra-creme.webp", "assets/marca/horizontal-creme.webp",
+    "assets/marca/sol.webp", "assets/marca/palavra-creme.webp", 
     "assets/tex/telha.webp", "assets/tex/madeira.webp", "assets/tex/madeira-v.webp",
     "assets/tex/madeira-hd.webp", "assets/tex/madeira-hd-v.webp", "assets/tex/piso-cimento.webp",
     "assets/tex/reboco.webp", "assets/tex/reboco-verde.webp",
-    "assets/copa-c.webp", "assets/copa-d.webp", "assets/copa-e.webp", "assets/coqueiro-copa-p.webp",
+    "assets/coqueiro-copa-p.webp",   // as copas da frente têm mais de um tamanho: o "load" da página já espera por elas
     "assets/logos/sorriso.webp", "assets/logos/oral.webp", "assets/logos/grupo.webp", "assets/logos/wahid.webp",
     "assets/logos/estruturar.webp", "assets/logos/acaraje.webp", "assets/logos/salao-letreiro.webp", "assets/logos/levalava.webp"
   ];
@@ -85,7 +85,12 @@
     pronto.then(function () {
       // o preguica.js usa este mesmo download (window.__glb), então o modelo não é baixado duas vezes
       if (!window.fetch || !window.__mascoteOk() || window.__glb) return;
-      var p = fetch("guaratibinha.glb?v=8").then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); });
+      var puro = function () { return fetch("guaratibinha.glb?v=8").then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); }); };
+      // o CDN não comprime .glb: o .bin é o mesmo modelo em gzip (gerado pelo build, ~25% menor), aberto aqui no navegador
+      var p = !window.DecompressionStream ? puro() : fetch("guaratibinha.bin?v=8").then(function (r) {
+        if (!r.ok) throw r.status;
+        return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+      }).catch(puro);
       p.catch(function () {});
       window.__glb = p;
     });

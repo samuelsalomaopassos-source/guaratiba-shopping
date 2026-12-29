@@ -1,5 +1,4 @@
-@font-face{font-family:"Jost";src:url("assets/fonts/jost-latin.woff2") format("woff2");font-weight:300 800;font-display:swap}
-
+/* a fonte e a abertura (.intro) ficam no <style> do index.html: aparecem antes de este arquivo chegar */
 :root{
   --verde:#1E3A2F; --verde-esc:#13261E; --creme:#F3E6CC; --creme-claro:#FBF5E8;
   --laranja:#E8913C; --amarelo:#EAC955; --agua:#57A9BB; --celeste:#8ACADA; --verde-marca:#12603F; --creme-marca:#F2E2CA; --azul:#2F7FB5;
@@ -399,7 +398,7 @@ body.escuro .grupo-chao{color:var(--creme-claro);background:rgba(16,13,22,.66)}
 .totem-sun{width:76%;filter:drop-shadow(0 0 calc(var(--noite) * 14px) rgba(255,220,150,.85))}
 .totem-sub{font-size:10px;letter-spacing:.3em;margin-top:6px}
 .totem-palavra{position:relative;flex:1;width:100%;margin-top:10px}
-.totem-palavra img{position:absolute;left:50%;top:50%;width:calc((var(--floorTop) - var(--shopTop)) * .66);max-width:none;transform:translate(-50%,-50%) rotate(-90deg);filter:drop-shadow(0 0 calc(var(--noite) * 12px) rgba(255,220,150,.75))}
+.totem-palavra img{position:absolute;height:auto;left:50%;top:50%;width:calc((var(--floorTop) - var(--shopTop)) * .66);max-width:none;transform:translate(-50%,-50%) rotate(-90deg);filter:drop-shadow(0 0 calc(var(--noite) * 12px) rgba(255,220,150,.75))}
 .palm-front{display:none}
 @media (min-width:1100px){
   .entrada-texto{left:48px;right:auto;width:min(860px,64%);top:calc(var(--shopTop) + 4vh);display:grid;grid-template-columns:1fr auto;column-gap:40px;align-items:start}
@@ -858,53 +857,6 @@ body.escuro .bay-saida .credito{color:var(--creme-claro)}
 .fp-madeira{filter:brightness(calc(.35 + var(--dia) * .5 + var(--noite) * .25))}
 .fp-grade .fp-tudo{fill:var(--grade)}
 
-/* ---------- abertura: o sol nasce enquanto a varanda carrega ---------- */
-.intro{position:fixed;inset:0;z-index:9999;pointer-events:auto;--h:54%;
-  animation:introSeguranca 0s 9s forwards}
-.intro-metade{position:absolute;left:0;right:0;background:#1E3A2F;transition:transform .95s cubic-bezier(.76,0,.24,1)}
-.intro-metade.cima{top:0;height:calc(var(--h) + 1px);
-  background:radial-gradient(120% 80% at 50% 100%,#2c5442 0%,#1E3A2F 55%,#17302a 100%)}
-.intro-metade.baixo{top:var(--h);bottom:0;background:linear-gradient(#183129,#132822)}
-/* o sol mora acima da linha do horizonte e nasce de trás dela */
-.intro-ceu{position:absolute;inset:0;overflow:hidden;display:flex;justify-content:center;align-items:flex-end}
-.intro-sol{width:min(40vw,46svh,230px);height:auto;overflow:visible;margin-bottom:max(-2px,calc(min(40vw,46svh,230px) * -.02));
-  transform:translateY(105%);animation:introNasce 1.1s .25s cubic-bezier(.22,1,.36,1) forwards}
-.intro-sol{aspect-ratio:1}
-@property --abre{syntax:"<angle>";inherits:false;initial-value:0deg}
-.intro-raios-img{display:block;width:100%;height:100%;
-  -webkit-mask:conic-gradient(from -90deg,#000 var(--abre),transparent 0),radial-gradient(circle,#000 0 34%,transparent 34.5%);
-          mask:conic-gradient(from -90deg,#000 var(--abre),transparent 0),radial-gradient(circle,#000 0 34%,transparent 34.5%);
-  animation:introLeque 1.15s .9s cubic-bezier(.65,0,.35,1) forwards}
-@keyframes introLeque{to{--abre:360deg}}
-.intro-horizonte{position:absolute;left:50%;top:var(--h);width:min(78vw,560px);height:2px;background:rgba(251,243,226,.16);
-  transform:translateX(-50%) scaleX(0);animation:introLinha .8s .05s cubic-bezier(.65,0,.35,1) forwards;border-radius:2px;overflow:hidden}
-.intro-carga{position:absolute;inset:0;background:linear-gradient(90deg,#EAC955,#E8913C 55%,#8ACADA);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .35s ease-out}
-.intro-marca{position:absolute;left:0;right:0;top:clamp(22px,4.4svh,40px);margin:0;text-align:center;color:#FBF3E2;line-height:.9}
-.intro-palavra{display:block;width:min(74vw,520px);margin:0 auto;overflow:hidden}
-.intro-palavra img{display:block;width:100%;height:auto;transform:translateY(105%);animation:introLetra .9s 1.7s cubic-bezier(.22,1,.36,1) forwards}
-.intro-status{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:rgba(251,243,226,.55);
-  opacity:0;animation:introSome .6s .6s ease forwards}
-.intro-status b{font-weight:600;color:#F2C230;font-variant-numeric:tabular-nums;display:inline-block;min-width:3.2em;text-align:left;letter-spacing:.08em}
-/* saída: o horizonte se abre e a varanda aparece */
-.intro.sai{pointer-events:none}
-.intro.sai .intro-metade.cima{transform:translateY(-100%)}
-.intro.sai .intro-metade.baixo{transform:translateY(100%)}
-.intro.sai .intro-horizonte{opacity:0;transition:opacity .3s ease}
-/* quem já viu nesta visita: só um respiro do sol */
-html.intro-visto .intro-sol,html.intro-visto .intro-raios-img,html.intro-visto .intro-horizonte,html.intro-visto .intro-palavra img{animation-duration:.01s;animation-delay:0s}
-@keyframes introNasce{to{transform:translateY(0)}}
-@keyframes introRaio{to{transform:scale(1);opacity:1}}
-@keyframes introTraco{0%{opacity:1}to{opacity:1;stroke-dashoffset:0}}
-@keyframes introLinha{to{transform:translateX(-50%) scaleX(1)}}
-@keyframes introLetra{to{transform:translateY(0)}}
-@keyframes introSome{to{opacity:1}}
-@keyframes introSeguranca{to{visibility:hidden;pointer-events:none}}
-@media (prefers-reduced-motion:reduce){
-  .intro-sol,.intro-raios-img,.intro-horizonte,.intro-palavra img,.intro-status{animation-duration:.01s!important;animation-delay:0s!important}
-  .intro-metade{transition:opacity .4s ease!important}
-  .intro.sai .intro-metade{transform:none!important;opacity:0}
-}
-
 /* marca oficial */
 .marca-sol{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none}
 .letreiro-marca{margin:0;line-height:0}
@@ -1224,23 +1176,6 @@ body.mapa-mao .walk{cursor:pointer}
 @media (prefers-reduced-motion:reduce){ .pc-carta{transform:rotateZ(-1.6deg) rotateY(calc(var(--v) * 180deg))} }
 
 /* ---------- assinatura: by OFFSET studio ---------- */
-/* na abertura: o nome entra "fora de registro" (como numa impressão offset desalinhada) e se alinha */
-.intro-status{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 30px)}
-.intro-assina{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:11px;line-height:1;letter-spacing:.2em;
-  color:rgba(251,243,226,.4);opacity:0;animation:introSome .8s 1.2s ease forwards}
-.intro-assina span{font-weight:300}
-.intro-assina b{position:relative;display:inline-block;margin:0 .15em 0 .4em;font-weight:600;letter-spacing:.36em;color:rgba(251,243,226,.82)}
-.intro-assina b::before,.intro-assina b::after{content:attr(data-t);position:absolute;left:0;top:0;pointer-events:none;
-  animation:introRegistro 1.4s 1.2s cubic-bezier(.65,0,.35,1) both}
-.intro-assina b::before{color:#EAC955;--dx:3px;--dy:-2px}
-.intro-assina b::after{color:#57A9BB;--dx:-3px;--dy:2px}
-@keyframes introRegistro{0%,35%{transform:translate(var(--dx),var(--dy));opacity:.9}100%{transform:none;opacity:0}}
-html.intro-visto .intro-assina{animation-delay:0s;animation-duration:.3s}
-html.intro-visto .intro-assina b::before,html.intro-visto .intro-assina b::after{animation:none;opacity:0}
-@media (prefers-reduced-motion:reduce){
-  .intro-assina{animation-duration:.01s!important;animation-delay:0s!important}
-  .intro-assina b::before,.intro-assina b::after{animation:none;opacity:0}
-}
 /* no verso do postal: crédito de gráfica correndo pela linha do meio, com a marca de registro da impressão offset */
 .pc-msg{position:relative}
 .pc-edicao{position:absolute;right:-.11cqw;top:50%;transform:translate(50%,-50%) rotate(180deg);writing-mode:vertical-rl;

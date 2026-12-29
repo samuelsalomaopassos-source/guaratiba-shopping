@@ -12,12 +12,21 @@ const PLACA = { acaraje:"#9B0004", armazem:"#FFD703", beachpet:"#E9C99F", caldos
   "tony-logo":"#FFFFFF", wahid:"#000000", oral:"#1A4091", "salao-letreiro":"#0E0E0E", utililar:"#B07A45", playkids:"#3C9BE0", rui:"#F4F1EA", ancorp:"#FFFFFF", raizes:"#F6EFDF" };
 const REDONDA = new Set(["caldos"]);
 
+/* altura do telhado: medida aqui, antes de a varanda ser montada (a página ainda é pequena); medir depois obrigava o
+   navegador a montar milhares de elementos no meio do script (~150 ms no celular) */
+let roofTopCache = 0;
+const roofTop = () => roofTopCache || (roofTopCache = parseFloat(getComputedStyle($(".roof")).top));
+roofTop();
+const TELA = { W: innerWidth, H: innerHeight };   // ler innerWidth no meio da montagem também força o layout
+addEventListener("resize", () => { roofTopCache = 0; TELA.W = innerWidth; TELA.H = innerHeight; });
+
 /* ---------- desenhos ---------- */
 /* o sol oficial do Shopping Guaratiba (arquivo da marca) */
-function sol() { return `<img class="marca-sol" src="assets/marca/sol.webp" alt="" decoding="async" draggable="false">`; }
+function sol() { return `<img class="marca-sol" src="assets/marca/sol.webp" width="410" height="410" alt="" decoding="async" draggable="false">`; }
 function rnd(seed) { let x = seed * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; }
 /* coqueiro: copa fotográfica real (Cocos nucifera, recortada do céu) sobre tronco desenhado com anéis.
    A copa gira em torno do ponto onde as folhas nascem; cada coqueiro varia inclinação, tamanho, espelho e tom. */
+const COPA_SIZES = "(max-width:699px) 36vw, 380px";   // largura da copa na tela (o navegador escolhe o arquivo por ela)
 function coqueiro(o = {}) {
   const r = rnd(o.seed || 1), longe = !o.anima && !o.cheio;
   const lean = (r() - .5) * 40, cx = 100 + lean, cy = 88;
@@ -45,9 +54,9 @@ function coqueiro(o = {}) {
   const estilo = `left:${left.toFixed(2)}%;top:${top.toFixed(2)}%;width:${(W / 2).toFixed(2)}%;transform:rotate(${rot.toFixed(1)}deg)${r() > .5 ? " scaleX(-1)" : ""};--tom:${tom};--hue:${hue}deg`;
   const flip = o.inv ? "transform:scaleX(-1);" : "";
   const ox = (cx / 2).toFixed(1) + "%", oy = (cy / 3).toFixed(1) + "%";
-  if (!o.anima) return `<div class="pl" style="${flip}">${svg(tr)}<div class="pl-l"><img class="copa-img longe" src="assets/coqueiro-copa-p.webp" alt="" decoding="async" draggable="false" style="${estilo}"></div></div>`;
+  if (!o.anima) return `<div class="pl" style="${flip}">${svg(tr)}<div class="pl-l"><img class="copa-img longe" src="assets/coqueiro-copa-p.webp" width="260" height="207" alt="" decoding="async" draggable="false" style="${estilo}"></div></div>`;
   // perto: o tronco verga a partir da base, a copa recebe as rajadas e cada lado das folhas tremula no seu ritmo
-  const f = (n, d) => `<img class="copa-img fr fr-${n}" src="assets/copa-${n}.webp" alt="" decoding="async" draggable="false" style="--fd:${d.toFixed(2)}s;--fo:${(-r() * 3).toFixed(2)}s">`;
+  const f = (n, d) => `<img class="copa-img fr fr-${n}" src="assets/copa-${n}.webp" srcset="assets/copa-${n}-300.webp 300w, assets/copa-${n}-480.webp 480w, assets/copa-${n}.webp 640w" sizes="${COPA_SIZES}" width="640" height="511" alt="" decoding="async" draggable="false" style="--fd:${d.toFixed(2)}s;--fo:${(-r() * 3).toFixed(2)}s">`;
   const dd = (-(o.seed || 1) % 6 * .45).toFixed(2) + "s";
   return `<div class="pl${o.inv ? " inv" : ""}" style="${flip}"><div class="pl-l pl-corpo" style="--dd:${dd}">${svg(tr)}
     <div class="pl-l pl-copa" style="transform-origin:${ox} ${oy};--dd:${dd}">
@@ -160,7 +169,7 @@ function sala(l) {
   const r = rnd(l.slug.length * 7 + l.nome.charCodeAt(0)), esq = r() > .5;
   const cxCliente = esq ? 14 + r() * 14 : 58 + r() * 14, cxAtend = esq ? 56 + r() * 16 : 22 + r() * 16;
   return `<div class="pl-fundo"><span class="prateleiras"></span><span class="lumi l1"></span><span class="lumi l2"></span>
-      <span class="quadro"><img src="assets/logos/${l.logo}.webp" alt="" loading="lazy" decoding="async"></span></div>
+      <span class="quadro"><img src="assets/logos/${l.logo}.webp" width="300" height="300" alt="" loading="lazy" decoding="async"></span></div>
     <div class="pl-gente">
       <span class="pessoa atend" style="left:${cxAtend.toFixed(0)}%">${GENTE.balcao("rgba(18,12,9,.62)")}</span>
       <span class="pessoa cliente${r() > .5 ? " anda" : ""}" style="left:${cxCliente.toFixed(0)}%;--dur:${(11 + r() * 8).toFixed(1)}s;--atraso:${(-r() * 10).toFixed(1)}s">${GENTE.em_pe("rgba(14,10,8,.7)")}</span>
@@ -642,6 +651,9 @@ function csInterior() {
 }
 /* Sorriso Baiano Café & Bistrô: casa separada e maior, com empena de madeira, placa redonda com a baiana,
    varal de luzes, buganvília, balcão de café e mesas na varanda aberta (como no Instagram deles) */
+/* interior das lojas detalhadas (Sorriso, farmácia, IP, Play Kids, Grupo Guaratiba): só é montado quando a loja chega a uma tela
+   de distância (frMonta). salas: um desenho por vitrine; fora: enfeites da fachada, no lugar do <i class="vaga">. */
+const INTERIOR = {};
 function casaSorriso(l) {
   const varal = (() => {
     let d = "", bulbs = "";
@@ -699,6 +711,7 @@ function casaSorriso(l) {
 const FACHADA_SORRISO = "pergolado";
 function casaSorrisoPergolado(l) {
   const f = n => n.toFixed(1);
+  INTERIOR[l.slug] = { salas: () => [csInterior()], fora: () => trepadeira() + penca() + cascata() };
   // varal de lâmpadas logo abaixo do toldo, de pilar a pilar
   const varal = (() => {
     let d = "", bulbs = "";
@@ -710,7 +723,7 @@ function casaSorrisoPergolado(l) {
     return `<svg class="cs-varal" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="#1d140d" stroke-width=".4"/><g class="cs-bulbos">${bulbs}</g></svg>`;
   })();
   // pilar da esquerda tomado de folhagem com flores vermelhas e rosa (como na foto da frente)
-  const trepadeira = (() => {
+  const trepadeira = () => {
     const r = rnd(58), verdes = ["#24452a", "#2f5a2a", "#3f6b35", "#4f7f3f", "#5d8a45"], flores = ["#c8243a", "#e0364a", "#ef5d9a", "#f27fb0", "#d93a80"];
     const meia = y => (17 + 4 * Math.sin(y / 23) + 2.5 * Math.sin(y / 9 + 1)) * (y > 170 ? Math.max(.25, 1 - (y - 170) / 70) : 1);
     let fundo = "", folhas = "", fl = "";
@@ -725,32 +738,32 @@ function casaSorrisoPergolado(l) {
     for (let k = 0; k < 4; k++) { const x0 = 40 + (k % 2 ? 14 : -14), y0 = 40 + k * 38, x1 = x0 + (k % 2 ? 9 : -9);
       ramos += `<path d="M${x0} ${y0}q${(x1 - x0) / 2} 8 ${x1 - x0} 22" fill="none" stroke="#2f5a2a" stroke-width="1.3"/><circle cx="${x1}" cy="${y0 + 22}" r="2.4" fill="${flores[k + 1]}"/>`; }
     return `<svg class="cs-trepadeira" viewBox="0 0 80 240" aria-hidden="true"><g fill="#1b3320" opacity=".9">${fundo}</g>${ramos}${folhas}${fl}</svg>`;
-  })();
+  };
   // flores rosa penduradas no alto do pilar da direita
-  const penca = (() => {
+  const penca = () => {
     const r = rnd(23), cores = ["#e8478f", "#f06aa6", "#d93a80", "#f58bbb"];
     let g = "";
     for (let k = 0; k < 46; k++) { const t = r(), y = t * 80, x = 25 + (r() * 2 - 1) * (11 - t * 6), verde = r() < .32;
       g += verde ? `<ellipse cx="${f(x)}" cy="${f(y)}" rx="3.2" ry="1.6" fill="${["#2f5a2a", "#3f6b35", "#4f7f3f"][k % 3]}" transform="rotate(${Math.round(r() * 180)} ${f(x)} ${f(y)})"/>`
         : `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2 + r() * 1.6)}" fill="${cores[k % 4]}"/>`; }
     return `<svg class="cs-penca" viewBox="0 0 50 90" aria-hidden="true">${g}</svg>`;
-  })();
+  };
   // cascata de luzinhas na quina da direita (fios de alturas diferentes, lâmpadas miúdas)
-  const cascata = (() => {
+  const cascata = () => {
     const r = rnd(31);
     let fios = "", gotas = "";
     for (let i = 0; i < 12; i++) { const x = 3 + i * 6.4 + (r() - .5) * 1.4, L = 24 + r() * 40;
       fios += `M${f(x)} 0V${f(L)}`;
       for (let y = 4 + r() * 3; y < L; y += 5.2 + r() * 1.6) gotas += `<circle cx="${f(x)}" cy="${f(y)}" r=".95"/>`; }
     return `<svg class="cs-cascata" viewBox="0 0 80 70" aria-hidden="true"><path d="${fios}" fill="none" stroke="#2a221b" stroke-width=".35" opacity=".8"/><g class="cs-gotas">${gotas}</g></svg>`;
-  })();
+  };
   return `<a class="bay loja-baia casa-sorriso pergolado" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"
       style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
       <div class="parede"></div><div class="rodape"></div>
-      <div class="vitrine"><div class="interior">${csInterior()}</div><span class="vidro"></span><span class="enrolar"></span></div>
+      <div class="vitrine"><div class="interior"></div><span class="vidro"></span><span class="enrolar"></span></div>
       ${varal}
       <span class="cs-pilar e" aria-hidden="true"></span><span class="cs-pilar d" aria-hidden="true"></span>
-      ${trepadeira}${penca}${cascata}
+      <i class="vaga" hidden></i>
       <span class="cs-toldo" aria-hidden="true"><i></i></span><span class="cs-calha" aria-hidden="true"></span>
       <span class="cs-luminoso" aria-hidden="true"><span class="cs-disco"><img src="assets/logos/${l.logo}.webp" alt="" loading="lazy" decoding="async"></span></span>
       <span class="cs-meiofio" aria-hidden="true"></span>
@@ -1116,13 +1129,14 @@ function fhLetreiro() {
     <span class="fh-luz-placa" aria-hidden="true"></span>`;
 }
 function lojaFarmacia(l) {
+  INTERIOR[l.slug] = { salas: () => [`<div class="pl-fundo fh-sala">${fhSala()}</div><div class="pl-gente fh-meio">${fhMeio()}</div><div class="pl-frente fh-vit">${fhVitrine()}</div>`] };
   return `<a class="bay loja-baia fh" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"
     style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
     <div class="parede"></div><div class="rodape"></div>
     <div class="pilar"><span class="mao e"></span><span class="mao d"></span><i></i></div>
     <span class="luminaria"></span><span class="cone"></span>
     ${fhLetreiro()}
-    <div class="vitrine"><div class="interior"><div class="pl-fundo fh-sala">${fhSala()}</div><div class="pl-gente fh-meio">${fhMeio()}</div><div class="pl-frente fh-vit">${fhVitrine()}</div></div><span class="vidro"></span><span class="enrolar"></span></div>
+    <div class="vitrine"><div class="interior"></div><span class="vidro"></span><span class="enrolar"></span></div>
     ${fhFachada()}
     <span class="fh-viga" aria-hidden="true"></span><span class="fh-poste" style="--x:-172" aria-hidden="true"></span><span class="fh-poste" style="--x:-50" aria-hidden="true"></span><span class="fh-poste" style="--x:172" aria-hidden="true"></span>
     <span class="fh-porta" aria-hidden="true"><i></i></span>
@@ -2066,15 +2080,17 @@ function ggCalcada() {
 }
 
 /* uma vitrine com os três planos; o prédio do Grupo Guaratiba tem uma por vão (o.vitrines) */
-const lrVitrine = (sala, meio, frente, cls = "") => `<div class="vitrine${cls ? " " + cls : ""}"><div class="interior"><div class="pl-fundo">${sala}</div><div class="pl-gente">${meio}</div><div class="pl-frente">${frente}</div></div><span class="vidro"></span><span class="enrolar"></span></div>`;
+const lrPlanos = (sala, meio, frente) => `<div class="pl-fundo">${sala}</div><div class="pl-gente">${meio}</div><div class="pl-frente">${frente}</div>`;
+const lrVitrine = (planos, cls = "") => `<div class="vitrine${cls ? " " + cls : ""}"><div class="interior">${planos}</div><span class="vidro"></span><span class="enrolar"></span></div>`;
 function lojaReal(l, o) {
+  if (o.salas) INTERIOR[l.slug] = { salas: o.salas };
   return `<a class="bay loja-baia lr ${o.cls}" id="b-${l.slug}" href="#/${l.slug}" data-slug="${l.slug}"${o.attrs || ""}
     style="--placa:${PLACA[l.logo]};--interior:${l.cor};--tinta-loja:${l.tinta}">
     <div class="parede"></div><div class="rodape"></div>
     <div class="pilar"><span class="mao e"></span><span class="mao d"></span><i></i></div>
     <span class="luminaria"></span><span class="cone"></span>
     ${o.letreiro}
-    ${o.vitrines ? o.vitrines.join("") : lrVitrine(o.sala, o.meio, o.frente)}
+    ${o.salas ? (o.vaos || [""]).map(c => lrVitrine("", c)).join("") : lrVitrine(lrPlanos("", "", ""))}
     ${o.fachada}
     <span class="lr-viga${o.viga ? " " + o.viga : ""}" aria-hidden="true"></span>${o.postes.map(([x, w, c]) => `<span class="lr-poste${c ? " " + c : ""}" style="--x:${x};--w:${w}" aria-hidden="true"></span>`).join("")}
     ${o.porta || ""}${o.calcada}${o.extra || ""}
@@ -2684,7 +2700,7 @@ FR["caldos-e-cia"].int.defs = `<pattern id="frAzul" width="10" height="10" patte
 function frLoja(l, o) {
   FR_INT[l.slug] = () => [...frInt(o.int, o.id), FR_VIDRO[l.slug] ? frDesenho(FR_VIDRO[l.slug](rnd(o.int.seed + 3))) : ""];
   return lojaReal(l, { cls: "fr fr-" + o.id, attrs: ` data-fr="${l.slug}"`,
-    letreiro: frPlaca(l), sala: "", meio: "", frente: "",
+    letreiro: frPlaca(l),
     fachada: lrFachada({ id: "fr" + o.id, vidros: [o.vidro], portas: [o.porta], extra: frPorta(o.porta[0], o.porta[1], o.abre) + (o.vinil || "") }) + (FR_VIDRO[l.slug] ? `<i class="fr-vaga" hidden></i>` : ""),
     postes: o.postes, viga: o.viga,
     calcada: lrCalcadaSvg((o.tapete ? frTapete(...o.tapete) : "") + o.calcada(rnd(o.int.seed + 7))), extra: o.band || "" });
@@ -2692,27 +2708,27 @@ function frLoja(l, o) {
 /* <<< fachadas reais */
 const LOJAS_REAIS = {
   "ip-moda-masculina": l => lojaReal(l, { cls: "ipm",
-    letreiro: lrIPLetreiro(0, "ipmL"), sala: ipmSala(), meio: ipmMeio(), frente: ipmFrente(),
+    letreiro: lrIPLetreiro(0, "ipmL"), salas: () => [lrPlanos(ipmSala(), ipmMeio(), ipmFrente())],
     fachada: lrFachada({ id: "ipmF", vidros: [[-178, 49]], portas: [[72, 184]] }),
     postes: [[-198, 40], [60, 23], [201, 34]],
     porta: `<span class="lr-porta ipm-porta" aria-hidden="true"><i></i></span>`,
     calcada: lrCalcadaSvg(lrG(-94, -26, `<g transform="scale(.88)">${ipmBanco()}</g>`) + lrTapete(78, 146)), extra: lrBandeira(0) }),
   "espaco-play-kids": l => lojaReal(l, { cls: "pk",
     letreiro: `<div class="lr-letreiro pk-letreiro" aria-hidden="true"><span class="lr-haste e"></span><span class="lr-haste d"></span><span class="pk-placa">${pkPlaca()}</span></div><span class="lr-luz-placa" aria-hidden="true"></span>`,
-    sala: pkSala(), meio: pkMeio(), frente: pkFrente(),
+    salas: () => [lrPlanos(pkSala(), pkMeio(), pkFrente())],
     fachada: lrFachada({ id: "pkF", vidros: [[-171, 24], [48, 163, 1]], portas: [[46, 165]],
       extra: `<rect x="47" y="-262" width="5" height="10" fill="#c9cdd0"/><rect x="47" y="-12" width="5" height="10" fill="#c9cdd0"/><rect x="158" y="-262" width="5" height="10" fill="#c9cdd0"/><rect x="158" y="-12" width="5" height="10" fill="#c9cdd0"/>` +
         `<g class="pk-puxador"><path d="M62 -84V-162M68 -84V-162" stroke="#d9dde0" stroke-width="2.4" stroke-linecap="round"/><path d="M62 -94h6M62 -152h6" stroke="#9aa1a6" stroke-width="2"/><rect x="48" y="-122" width="6" height="12" rx="1" fill="#1d1e20"/></g>` }),
     postes: [[-189, 36], [35, 22], [188, 46]],
     calcada: lrCalcadaSvg(`<g class="pk-jipes">${[[-122, -30, "#cf2422", "#a51a18"], [12, -30, "#e8409c", "#c22a7e"], [-55, -40, "#e8409c", "#c22a7e"]].map(([x, z, c1, c2]) => lrG(x, z, `<g transform="scale(.8)">${pkJipe(c1, c2)}</g>`)).join("")}</g>`) }),
   "ip-moda": l => lojaReal(l, { cls: "ipf",
-    letreiro: lrIPLetreiro(1, "ipfL"), sala: ipfSala(), meio: ipfMeio(), frente: ipfFrente(),
+    letreiro: lrIPLetreiro(1, "ipfL"), salas: () => [lrPlanos(ipfSala(), ipfMeio(), ipfFrente())],
     fachada: lrFachada({ id: "ipfF", vidros: [[-172, 51]], portas: [[75, 181]] }),
     postes: [[-197, 40], [63, 24], [198, 34]],
     porta: `<span class="lr-porta ipf-porta" aria-hidden="true"><i></i></span>`,
     calcada: lrCalcadaSvg(lrTapete(80, 148)), extra: lrBandeira(1) }),
   "grupo-guaratiba": l => lojaReal(l, { cls: "gg", letreiro: ggAlto() + ggPlaca(),
-    vitrines: ["e", "d"].map(v => lrVitrine(ggSala(v), ggMeio(v), ggFrente(v), "gg-v" + v)),
+    vaos: ["gg-ve", "gg-vd"], salas: () => ["e", "d"].map(v => lrPlanos(ggSala(v), ggMeio(v), ggFrente(v))),
     fachada: ggFachada(), postes: [[-412, 36], [0, 30], [412, 36]],
     porta: `<span class="lr-porta gg-porta" aria-hidden="true"><i></i></span>`, calcada: ggCalcada(), extra: ggBasculantes() }),
 };
@@ -2739,16 +2755,29 @@ NA_ORDEM.forEach((l, i) => {
 baysEl.innerHTML = html;
 /* fachadas reais: o interior desenhado entra quando a loja chega a uma tela de distância (ou quando se entra nela), e fica */
 function frMonta(b) {
+  const g = b && INTERIOR[b.dataset.slug];
+  if (g) {
+    delete INTERIOR[b.dataset.slug];
+    const s = g.salas(); b.querySelectorAll(".interior").forEach((el, n) => { el.innerHTML = s[n]; });
+    const vaga = b.querySelector(".vaga"); if (vaga) vaga.outerHTML = g.fora();
+    return;
+  }
   const f = b && FR_INT[b.dataset.slug]; if (!f) return; delete FR_INT[b.dataset.slug];
   b.querySelectorAll("img[loading=lazy]").forEach(i => { i.loading = "eager"; });   // a placa chega junto com o interior, uma tela antes
   const v = f(), i = b.querySelector(".interior"); ["pl-fundo", "pl-gente", "pl-frente"].forEach((c, n) => { i.querySelector("." + c).innerHTML = v[n]; });
   const vg = b.querySelector(".fr-vaga"); if (vg) vg.outerHTML = v[3];   // os adesivos desenhados dos vidros
 }
 (() => {
-  const bs = [...baysEl.querySelectorAll(".loja-baia[data-fr]")];
+  const bs = [...baysEl.querySelectorAll(".loja-baia")].filter(b => FR_INT[b.dataset.slug] || INTERIOR[b.dataset.slug]);
   if (!("IntersectionObserver" in window)) { bs.forEach(frMonta); return; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); frMonta(e.target); } }), { root: $("#walk"), rootMargin: "0px 100% 0px 100%" });
   bs.forEach(b => io.observe(b));
+  // as detalhadas são grandes: no primeiro gesto começam a ser montadas nas folgas do processador, para a caminhada não engasgar
+  const gestos = ["pointerdown", "touchstart", "wheel", "keydown"], fila = bs.filter(b => INTERIOR[b.dataset.slug]);
+  const proxima = () => { while (fila.length && !INTERIOR[fila[0].dataset.slug]) fila.shift(); const b = fila.shift(); if (!b) return; frMonta(b); io.unobserve(b); espera(); };
+  const espera = () => { if (window.requestIdleCallback) requestIdleCallback(proxima, { timeout: 3000 }); else setTimeout(proxima, 300); };
+  const comeca = () => { gestos.forEach(g => removeEventListener(g, comeca, true)); espera(); };
+  gestos.forEach(g => addEventListener(g, comeca, { capture: true, passive: true }));
 })();
 $("#totemSun").innerHTML = sol("#F4F1EA");
 $("#sun").innerHTML = sol("#FFF4D6", "sol");
@@ -2858,7 +2887,7 @@ const input = $("#hora");
 
 function posAstro(h, ini, fim) {
   const t = (h - ini) / (fim - ini);
-  const W = innerWidth, roof = parseFloat(getComputedStyle($(".roof")).top);
+  const W = TELA.W, roof = roofTop();
   const topo = Math.max(122, roof * 0.42), base = roof - 26;
   return { x: W * (0.08 + 0.84 * t), y: base - Math.sin(Math.PI * t) * (base - topo), vis: t >= 0 && t <= 1 };
 }
@@ -2884,9 +2913,6 @@ function elevacao(h) {
    enquanto se arrasta, e fica exata quando a pessoa solta. Valores repetidos não são reescritos. */
 const varCache = {};
 function setVar(k, v) { if (varCache[k] !== v) { varCache[k] = v; document.documentElement.style.setProperty(k, v); } }
-let roofTopCache = 0;
-const roofTop = () => roofTopCache || (roofTopCache = parseFloat(getComputedStyle($(".roof")).top));
-addEventListener("resize", () => { roofTopCache = 0; });
 let arrastandoHora = false, ultimoPesado = 0, pesadoT = 0, horaRaf = 0;
 function pedirHoraPesada() { ultimoPesado = 0; pedirHora(); }
 function pedirHora() { if (!horaRaf) horaRaf = requestAnimationFrame(() => { horaRaf = 0; aplicarHora({ leve: arrastandoHora }); }); }
@@ -2896,14 +2922,15 @@ function ligaLetreiro() {
   const el = $("#titulo"); if (!el) return;
   clearTimeout(letreiroT);
   letreiroT = setTimeout(() => {
-    el.classList.remove("ligando"); void el.offsetWidth; el.classList.add("ligando");
+    el.classList.remove("ligando");
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("ligando")));   // recomeça a animação sem forçar o navegador a remontar a página
     letreiroT = setTimeout(() => el.classList.remove("ligando"), 1600);
   }, letreiroVezes++ ? 150 : 1400);
 }
 function aplicarHora({ leve = false } = {}) {
   const n = noite(hora), dia = 1 - n;
   window.GSestado = { hora, noite: n, dia: diaVista };
-  const W = innerWidth, H = innerHeight;
+  const { W, H } = TELA;
   const s = posAstro(hora, 6, 18.5), sunEl = $("#sun");
   sunEl.style.transform = `translate3d(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px,0) translate(-50%,-50%)`;
   sunEl.style.opacity = s.vis ? 1 : 0; sunEl.style.pointerEvents = s.vis ? "auto" : "none";
@@ -3470,7 +3497,7 @@ const Postal = (() => {
   let raf = 0;
   walk.addEventListener("scroll", () => { if (esperaImagem) preparaImagem(); if (!raf) raf = requestAnimationFrame(() => { raf = 0; atualiza(); }); }, { passive: true });
   // a foto do cartão começa a baixar num momento livre, para não pesar na chegada ao fim da varanda
-  if ("requestIdleCallback" in window) requestIdleCallback(() => { if (!ativo) pinta(); }, { timeout: 9000 });
+  walk.addEventListener("scroll", () => { if ("requestIdleCallback" in window) requestIdleCallback(pinta, { timeout: 4000 }); else setTimeout(pinta, 1500); }, { once: true, passive: true });
   return { atualiza };
 })();
 
