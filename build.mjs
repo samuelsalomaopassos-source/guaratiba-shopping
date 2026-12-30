@@ -47,7 +47,8 @@ ess.push(...lista("assets/tex").map(f => "assets/tex/" + f));
 ess.push(...lista("assets/logos").filter(f => usado.includes(`"${f.replace(/\.webp$/, "")}"`)).map(f => "assets/logos/" + f));
 ess.push(...lista("assets/marca").filter(f => usado.includes(f)).map(f => "assets/marca/" + f));
 ess.push("assets/coqueiro-copa-p.webp");   // as copas da frente têm 3 tamanhos: o service worker guarda só o que o aparelho usar
-ess = ess.filter(e => e === "./" || fs.existsSync(path.join(DST, e.split("?")[0])));
+// sem repetidos: com um item em dobro o addAll falha e o service worker não instala
+ess = [...new Set(ess)].filter(e => e === "./" || fs.existsSync(path.join(DST, e.split("?")[0])));
 fs.writeFileSync(path.join(DST, "sw.js"), ler("sw.js").replace("__VERSAO__", ver).replace("__ESSENCIAL__", JSON.stringify(ess)));
 esb("sw.js", []);
 console.log("sw", ver, ess.length, "itens");

@@ -29,7 +29,7 @@ ess+=['assets/tex/'+f for f in sorted(os.listdir('assets/tex'))]
 ess+=['assets/logos/'+f for f in sorted(os.listdir('assets/logos'))]
 ess+=['assets/marca/'+f for f in sorted(os.listdir('assets/marca'))]
 ess+=['assets/coqueiro-copa-p.webp']
-ess=[e for e in ess if e in ('./',) or os.path.exists(e.split('?')[0])]
+ess=[e for e in dict.fromkeys(ess) if e in ('./',) or os.path.exists(e.split('?')[0])]
 s=open('sw.js').read().replace('__VERSAO__',ver).replace('__ESSENCIAL__',json.dumps(ess))
 open('sw.js','w').write(s); print('sw', ver, len(ess), 'itens')
 PY
